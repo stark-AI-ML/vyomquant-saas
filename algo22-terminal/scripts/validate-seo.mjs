@@ -520,6 +520,7 @@ const H1_SOURCES = Object.freeze({
   '/legal/refund': ['src/components/legal/LegalPage.jsx'],
   '/signin': ['src/pages/AuthPage.jsx'],
   '/signup': ['src/pages/AuthPage.jsx'],
+  '/features/backtesting': ['src/components/features/BacktestingPage.jsx'],
 });
 
 function checkHeadings() {
