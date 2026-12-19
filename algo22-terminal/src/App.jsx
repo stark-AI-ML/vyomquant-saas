@@ -70,6 +70,9 @@ import { getAuthRedirectUrl, AUTH_REDIRECT_PATH } from './config';
 // Public routes (lazy)
 const LandingPage    = lazy(() => import('./components/landing/LandingPage'));
 const DownloadPage   = lazy(() => import('./components/download/DownloadPage'));
+// SEO-04: the first commercial product page. Lazy like every other public route,
+// so it stays out of the authenticated application's bundle.
+const BacktestingPage = lazy(() => import('./components/features/BacktestingPage'));
 const NotFound       = lazy(() => import('./pages/NotFound'));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 const AdminMarketplaceReview = lazy(() => import('./pages/AdminMarketplaceReview'));
@@ -987,6 +990,7 @@ export default function AppWrapper() {
           {/* Browser: the landing page. Desktop app: straight to sign-in. See `RootRoute`. */}
           <Route path="/" element={<RootRoute />} />
           <Route path="/download" element={<Suspense fallback={PUBLIC_FALLBACK}><DownloadPage /></Suspense>} />
+          <Route path="/features/backtesting" element={<Suspense fallback={PUBLIC_FALLBACK}><BacktestingPage /></Suspense>} />
           {/* Legal.
               LEGAL-01: `/legal` used to render a SECOND, different set of legal
               documents from src/pages/LegalPage.jsx, which contradicted the

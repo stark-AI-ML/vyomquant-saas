@@ -197,6 +197,28 @@ export const PUBLIC_PAGES = Object.freeze([
     sitemap: { changefreq: 'yearly', priority: '0.3' },
   },
   {
+    path: '/features/backtesting',
+    title: 'Crypto Strategy Backtesting on vectorbt — VyomQuant',
+    description:
+      'Backtest crypto trading strategies over historical candles with commission and '
+      + 'slippage applied per trade. Reports Sharpe, Sortino, Calmar, maximum drawdown and '
+      + 'separate in-sample and out-of-sample figures.',
+    /*
+     * `sitemap: null` ON PURPOSE, AND TEMPORARILY.
+     *
+     * The page is reachable in the application the moment this route merges, but
+     * `spa-rewrite-v2.js` only learned about /features/* in an UNPUBLISHED change. Until
+     * that function is published, production rewrites this path to /404.html -- so
+     * advertising it in sitemap.xml would send crawlers to a URL that serves the branded
+     * "Page not found". The self-referencing canonical IS still emitted, which is what
+     * stops the page being folded into the homepage once it becomes reachable.
+     *
+     * Flip this to a sitemap entry in the same change that publishes spa-rewrite v2.1, and
+     * not before.
+     */
+    sitemap: null,
+  },
+  {
     path: '/signin',
     title: 'Sign in — VyomQuant',
     description:

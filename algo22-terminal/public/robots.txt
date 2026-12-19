@@ -20,6 +20,7 @@ User-agent: *
 Allow: /
 Allow: /download
 Allow: /marketplace
+Allow: /features/backtesting
 Allow: /signin
 Allow: /signup
 Allow: /legal
