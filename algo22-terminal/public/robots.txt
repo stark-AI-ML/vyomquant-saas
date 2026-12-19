@@ -28,6 +28,9 @@ Allow: /legal/*
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -42,6 +45,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -56,6 +62,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -70,6 +79,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -85,6 +97,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -99,6 +114,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -113,6 +131,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
@@ -126,6 +147,9 @@ Allow: /
 Disallow: /app
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /rest
+Disallow: /storage
 Disallow: /reset-password
 Disallow: /2fa
 Disallow: /wizard
