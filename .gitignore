@@ -375,6 +375,12 @@ dwd.pdf
 reports/
 !reports/README.md
 !reports/LICENSE
+# Lighthouse CI writes one JSON report plus one HTML report PER RUN here, and the harness
+# runs three times per URL, so this fills with megabytes nobody should review in a diff.
+# The verdict belongs in the job log and the budget file; the reports are uploaded as a
+# workflow artifact when a budget is breached.
+.lighthouseci/
+**/.lighthouseci/
 certification/
 validation/
 audit/
