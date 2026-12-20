@@ -147,18 +147,32 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.path }}
         run: npx lhci collect --config=./lighthouserc.cjs
 
-      # Print the headline numbers into the job log and the run summary, so a reviewer can
-      # read the verdict without downloading an artifact and opening a 2 MB JSON file.
+      # `tee`, not `>>`, so the table lands in BOTH the rendered run summary and the step
+      # log. The first version redirected only to the summary file, and when the artifact
+      # upload silently produced nothing (see the next step) there was no second copy of
+      # the numbers anywhere -- a measurement job that had measured and reported nothing
+      # retrievable. The log is the copy that cannot be skipped by a path filter.
       - name: Summarise the measurement
         if: always()
-        run: node scripts/summarise-lighthouse.mjs >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/summarise-lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Always, not just on failure. A passing run's numbers are the baseline the next
       # budget revision is argued from, and they are gone once the runner is reclaimed.
+      #
+      # `include-hidden-files` IS LOAD-BEARING AND WAS THE FIRST RUN'S DEFECT. Lighthouse
+      # CI writes to `.lighthouseci/`, a dot-directory, and this action excludes hidden
+      # paths by default -- so it found no files, said so in a WARNING, and exited
+      # SUCCESSFULLY. The run was green, every step was green, and the artifact list was
+      # empty: a measurement job that measured and kept nothing. A green step is not
+      # evidence that it did anything.
       - name: Upload the Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-reports
           path: algo22-terminal/.lighthouseci/
+          include-hidden-files: true
           retention-days: 14
+          # Fail rather than warn when the directory is empty. With the default, the only
+          # signal is a warning nobody reads on a green run.
+          if-no-files-found: error
