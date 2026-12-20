@@ -241,7 +241,7 @@ jobs:
         run: |
           EXPECTED="home/index.html download/index.html marketplace/index.html \
             legal/terms/index.html legal/privacy/index.html legal/risk/index.html \
-            legal/refund/index.html 404.html"
+            legal/refund/index.html features/backtesting/index.html 404.html"
           MISSING=""
           for f in $EXPECTED; do
             [ -f "dist/$f" ] || MISSING="$MISSING $f"
@@ -250,7 +250,7 @@ jobs:
             echo "::error title=Prerender incomplete::missing:$MISSING"
             exit 1
           fi
-          echo "All 8 prerendered documents present."
+          echo "All $(echo $EXPECTED | wc -w) prerendered documents present."
 
           # The shell must still be the shell. If the homepage were prerendered into it, every
           # application route would be served landing-page markup the moment this syncs.
@@ -266,7 +266,7 @@ jobs:
           # Nothing outside the known set. A stray prerendered document for a private route
           # would be a public copy of an authenticated page.
           UNEXPECTED=$(find dist -name 'index.html' -not -path 'dist/index.html' \
-            | grep -vE 'dist/(home|download|marketplace|legal/(terms|privacy|risk|refund))/index.html' \
+            | grep -vE 'dist/(home|download|marketplace|features/backtesting|legal/(terms|privacy|risk|refund))/index.html' \
             || true)
           if [ -n "$UNEXPECTED" ]; then
             echo "::error title=Unexpected prerendered document::$UNEXPECTED"
