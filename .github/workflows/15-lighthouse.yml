@@ -1,0 +1,193 @@
+# ═════════════════════════════════════════════════════════════════════════════
+# 15 Lighthouse — SEO-06's performance ratchet for the public pages
+# ═════════════════════════════════════════════════════════════════════════════
+#
+# WHAT THIS MEASURES THAT NOTHING ELSE DOES
+# ----------------------------------------------------------------------------
+# `01 PR Check` proves the frontend builds and its unit tests pass. `11 Layout` and
+# `14 Accessibility` drive a real browser, but they assert GEOMETRY and ACCESSIBLE NAMES --
+# neither has any notion of how long the page took, how many bytes it cost, or whether a
+# release added a render-blocking request. `scripts/validate-seo.mjs` reads the built
+# documents for canonical/robots/sitemap correctness, which is machine-readability, not
+# speed.
+#
+# So the gap this closes is narrow and real: a commit can double the JavaScript the landing
+# page downloads, or push Largest Contentful Paint out by two seconds, and every existing
+# gate stays green.
+#
+# WHAT IT AUDITS
+# ----------------------------------------------------------------------------
+# The PRERENDERED documents, not the SPA shell -- see the long comment in
+# `algo22-terminal/lighthouserc.cjs` for which four and why. That is why this job runs
+# `npm run prerender` after `npm run build`: `vite build` empties `dist/`, so the order is
+# load-bearing and reversing it leaves the collector with nothing to audit but a 404. That
+# is not hypothetical -- it is exactly how this config failed the first time it was run.
+#
+# WHAT IT GATES
+# ----------------------------------------------------------------------------
+# Nothing, yet, and deliberately. `03 Deploy`'s pre-deployment gate reads `01 PR Check`'s
+# conclusion alone, so a red run here blocks no merge and no release. `11-layout.yml`
+# records the reasoning this follows: a browser-measured sweep earns a track record of not
+# flaking before it is allowed to stop a shipment.
+#
+# NO `push:` TRIGGER, unlike 14-a11y.yml. That workflow needs a verdict for every commit on
+# `main` because the deploy gate reads it per-SHA. Nothing reads this one, so a push run
+# would be four minutes of runner time producing a number no process consumes. The
+# pull-request run is where a regression has to be caught, and `workflow_dispatch` covers
+# "measure main right now".
+
+name: 15 Lighthouse
+
+on:
+  pull_request:
+    paths:
+      - 'algo22-terminal/**'
+      - '.github/workflows/15-lighthouse.yml'
+  workflow_dispatch:
+
+# A second push to the same branch makes the first run's numbers irrelevant.
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  lighthouse:
+    name: Lighthouse (4 prerendered public documents, 3 runs each)
+    # PINNED to 24.04 for the reason `11-layout.yml` documents at length, and
+    # `tests/test_browser_workflows_pin_the_runner.py` enforces across every workflow that
+    # installs a browser: `ubuntu-latest` rolled to 26.04, which the pinned Playwright has
+    # no dependency list for, and `playwright install --with-deps` fails outright there.
+    runs-on: ubuntu-24.04
+    # Measured locally: build 1m40s, prerender 40s, and 12 Lighthouse runs at roughly 20s
+    # each. 25 minutes leaves room for `npm ci` and a cold browser download while still
+    # killing a genuine hang well short of the 360-minute default.
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: algo22-terminal
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: algo22-terminal/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Same cache key as `11 Layout` and `14 Accessibility`, so all three share one
+      # download instead of paying for it three times. The key is the RESOLVED version from
+      # the lockfile, because a range keeps serving a stale browser after a bump.
+      - name: Resolve the Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      # `--with-deps` is needed even on a cache hit: it installs the system libraries
+      # chromium links against, and those live outside the cached directory.
+      - name: Install chromium
+        run: npx playwright install --with-deps chromium
+
+      # ─────────────────────────────────────────────────────────────────────────────
+      # WHY LIGHTHOUSE IS POINTED AT PLAYWRIGHT'S CHROMIUM AND NOT THE RUNNER'S CHROME
+      #
+      # `ubuntu-24.04` ships a preinstalled Google Chrome and Lighthouse would find it on
+      # its own. That browser is updated by GitHub on GitHub's schedule, which means the
+      # measurement this job defends a budget with could move several points because the
+      # image rolled -- a budget breach with no commit behind it, which is how a gate earns
+      # a reputation for crying wolf and gets switched off.
+      #
+      # Playwright's chromium is pinned by `package-lock.json`, so the browser version now
+      # changes only in a commit that changes the lockfile: reviewable, bisectable, and
+      # landing with its own measurement. Same instinct as pinning the runner above.
+      # ─────────────────────────────────────────────────────────────────────────────
+      - name: Resolve the pinned chromium binary
+        id: chrome
+        run: |
+          set -euo pipefail
+          BIN=$(node -e "console.log(require('@playwright/test').chromium.executablePath())")
+          test -x "$BIN"
+          echo "Using $BIN"
+          "$BIN" --version
+          echo "path=$BIN" >> "$GITHUB_OUTPUT"
+
+      # NO `VITE_*` CREDENTIALS, and that is a measurement decision rather than an
+      # oversight. Passing the real Supabase/API secrets would make these numbers depend on
+      # whether the run can read secrets, and would put a live Sentry DSN in a throwaway
+      # build. The cost is stated in lighthouserc.cjs: the measured bundle carries no Google
+      # tag and no Sentry loader, so the numbers are optimistic against production by
+      # whatever those two cost. That makes this a REGRESSION detector for our own code,
+      # which is what a budget is for, and not a field measurement.
+      - name: Build the frontend
+        run: npm run build
+
+      # AFTER the build, never before: `vite build` empties `dist/`, which would delete
+      # every document this job exists to audit.
+      - name: Prerender the public documents
+        run: npm run prerender
+
+      - name: Collect Lighthouse reports
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.path }}
+        run: npx lhci collect --config=./lighthouserc.cjs
+
+      # SEPARATE FROM COLLECT, and after the summary below would be wrong -- this is the
+      # step allowed to fail, so the summary and the artifact upload both carry
+      # `if: always()` to run regardless of its verdict. Collapsing the two into one
+      # `lhci autorun` would throw away the reports on the one occasion they are needed
+      # most, which is when a budget has just been breached and someone has to see by how
+      # much.
+      #
+      # `continue-on-error`, because this workflow gates nothing yet (see the header). The
+      # step's own conclusion still shows as failed on the run page, so a breach is visible
+      # without blocking a merge during the period this job is earning trust. Removing this
+      # line is the one-line change that promotes the budgets to blocking.
+      - name: Assert the performance budgets
+        continue-on-error: true
+        run: npx lhci assert --config=./lighthouserc.cjs
+
+      # `tee`, not `>>`, so the table lands in BOTH the rendered run summary and the step
+      # log. The first version redirected only to the summary file, and when the artifact
+      # upload silently produced nothing (see the next step) there was no second copy of
+      # the numbers anywhere -- a measurement job that had measured and reported nothing
+      # retrievable. The log is the copy that cannot be skipped by a path filter.
+      - name: Summarise the measurement
+        if: always()
+        run: node scripts/summarise-lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Always, not just on failure. A passing run's numbers are the baseline the next
+      # budget revision is argued from, and they are gone once the runner is reclaimed.
+      #
+      # `include-hidden-files` IS LOAD-BEARING AND WAS THE FIRST RUN'S DEFECT. Lighthouse
+      # CI writes to `.lighthouseci/`, a dot-directory, and this action excludes hidden
+      # paths by default -- so it found no files, said so in a WARNING, and exited
+      # SUCCESSFULLY. The run was green, every step was green, and the artifact list was
+      # empty: a measurement job that measured and kept nothing. A green step is not
+      # evidence that it did anything.
+      - name: Upload the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: algo22-terminal/.lighthouseci/
+          include-hidden-files: true
+          retention-days: 14
+          # Fail rather than warn when the directory is empty. With the default, the only
+          # signal is a warning nobody reads on a green run.
+          if-no-files-found: error
