@@ -229,19 +229,22 @@ export const PUBLIC_PAGES = Object.freeze([
       + 'slippage applied per trade. Reports Sharpe, Sortino, Calmar, maximum drawdown and '
       + 'separate in-sample and out-of-sample figures.',
     /*
-     * `sitemap: null` ON PURPOSE, AND TEMPORARILY.
+     * ADVERTISED, because the edge now serves it. The `sitemap: null` this replaces was
+     * conditional on one thing: `spa-rewrite` rewriting /features/* to /404.html. That
+     * condition is gone. Published 2026-12-20, verified three ways rather than assumed:
      *
-     * The page is reachable in the application the moment this route merges, but
-     * `spa-rewrite-v2.js` only learned about /features/* in an UNPUBLISHED change. Until
-     * that function is published, production rewrites this path to /404.html -- so
-     * advertising it in sitemap.xml would send crawlers to a URL that serves the branded
-     * "Page not found". The self-referencing canonical IS still emitted, which is what
-     * stops the page being folded into the homepage once it becomes reachable.
+     *   - `describe-function --stage LIVE` reports "... + notfound mark (v2.1)"
+     *   - `scripts/test_cloudfront_function.py LIVE` passes 41/41 against the real
+     *     TestFunction API, including this path resolving to its own document
+     *   - the production URL returns the prerendered document, and a real browser renders
+     *     the H1 "Test a crypto strategy against history, with the costs included" with a
+     *     self-referencing canonical and no console errors
      *
-     * Flip this to a sitemap entry in the same change that publishes spa-rewrite v2.1, and
-     * not before.
+     * `monthly` and 0.7: below /download and /marketplace, which are conversion surfaces
+     * kept at 0.8, and well above the legal documents at 0.3. The copy describes a shipped
+     * capability that changes when the capability does, not on a publication schedule.
      */
-    sitemap: null,
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {
     path: '/signin',
