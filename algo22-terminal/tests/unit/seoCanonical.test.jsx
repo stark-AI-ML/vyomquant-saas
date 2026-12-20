@@ -263,6 +263,23 @@ describe('robots.txt', () => {
   });
 
   /*
+   * NAMED, not derived from the array, and that is the whole point of this test.
+   *
+   * Every other assertion in this block reads `PRIVATE_PATH_PREFIXES` and checks robots.txt
+   * agrees with it, so all of them stay green if a prefix is DELETED from the array -- the
+   * file would be regenerated without it and the two would agree about an open door. These
+   * three are the ones that door opens onto: AWS-SELFHOST-01 moved Auth, REST and Storage
+   * onto this origin, so `/auth/v1/*`, `/rest/v1/*` and `/storage/v1/*` are served by real
+   * services on the canonical SEO hostname with no React route behind them.
+   */
+  it('closes the self-hosted Auth, REST and Storage prefixes by name', () => {
+    for (const prefix of ['/auth', '/rest', '/storage']) {
+      expect(PRIVATE_PATH_PREFIXES).toContain(prefix);
+      expect(ROBOTS).toMatch(new RegExp(`^Disallow:\\s*${prefix}\\s*$`, 'm'));
+    }
+  });
+
+  /*
    * THIS TEST USED TO COMPARE THE SET OF `Disallow` VALUES TO `PRIVATE_PATH_PREFIXES`.
    * That worked while robots.txt had exactly one group, and stopped meaning anything the
    * moment it had eleven: with a block per crawler the values repeat, so the set no longer

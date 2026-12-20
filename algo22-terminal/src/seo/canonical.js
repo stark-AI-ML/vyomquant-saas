@@ -100,11 +100,36 @@ export const OG_LOCALE = 'en_IN';
  * two agree, so adding a private area to one without the other fails the suite. `/api` is
  * here because CloudFront proxies it to the ALB on this same origin, so it is a crawlable
  * path on this hostname even though no React route serves it.
+ *
+ * `/auth`, `/rest` and `/storage` are here for the SAME REASON AS `/api`, and they were
+ * missing. AWS-SELFHOST-01 (see `src/supabase.js`) moved Auth, REST and Storage off the
+ * hosted Supabase project and onto this product's own origin, so three more service
+ * prefixes became crawlable paths on the canonical SEO hostname without any React route
+ * existing for them. MEASURED on 2026-12-19, as Googlebot, against production:
+ *
+ *     https://www.vyomquant.in/auth/v1/health   200 application/json  {"name":"GoTrue"}
+ *     https://www.vyomquant.in/rest/v1/         401 application/json  "No API key found"
+ *     https://www.vyomquant.in/storage/v1/      404 application/json  "Route GET:/ ..."
+ *
+ * Not an exposure — every one of them refuses an unauthenticated caller — but they are
+ * crawl budget spent on JSON errors, and an indexable `401` body on the hostname the whole
+ * SEO programme is pointed at. The same three answer identically on `app.vyomquant.in`,
+ * which serves this same generated robots.txt from the same bucket, so one file closes
+ * both origins.
+ *
+ * `/functions` and `/realtime` are DELIBERATELY ABSENT. supabase-js derives those URLs
+ * client-side from the same base origin, so they look like they belong in this list, but
+ * nothing is deployed behind them: both return the branded 404 SPA shell (11,239 bytes of
+ * `text/html`), not a service. Listing a prefix here is a statement that something is
+ * listening there, and these are the paths where nothing is.
  */
 export const PRIVATE_PATH_PREFIXES = Object.freeze([
   '/app',
   '/admin',
   '/api',
+  '/auth',
+  '/rest',
+  '/storage',
   '/reset-password',
   '/2fa',
   '/wizard',
