@@ -26,10 +26,10 @@
  * `/`, `/download` and `/marketplace` are each their own page and each an acquisition
  * surface, so each is measured on its own.
  *
- * `/features/backtesting` is ABSENT, and must be added the day it is advertised. It carries
- * `sitemap: null`, so `prerender.mjs` does not snapshot it and there is no document here to
- * audit. `tests/unit/lighthouseConfig.test.js` fails if a prerendered page is missing from
- * this list, which is what will catch that.
+ * `/features/backtesting` WAS absent while it carried `sitemap: null`, because nothing
+ * prerendered it and there was no document to audit. It was advertised on 2026-12-20, which
+ * made `prerender.mjs` snapshot it, and `tests/unit/lighthouseConfig.test.js` failed until
+ * it was added here -- which is precisely the drift that test exists to catch.
  *
  * WHAT A GREEN RUN DOES NOT MEAN
  * ==============================
@@ -48,10 +48,11 @@
 // Measured, not guessed: `npm run prerender` writes exactly these paths, and the CloudFront
 // function maps the public URL in the comment onto each one.
 const PRERENDERED_DOCUMENTS = [
-  'home/index.html', //        -> /
-  'download/index.html', //    -> /download
-  'marketplace/index.html', // -> /marketplace
-  'legal/terms/index.html', // -> /legal/terms
+  'home/index.html', //                 -> /
+  'download/index.html', //             -> /download
+  'marketplace/index.html', //          -> /marketplace
+  'legal/terms/index.html', //          -> /legal/terms
+  'features/backtesting/index.html', // -> /features/backtesting
 ];
 
 /*
@@ -221,9 +222,17 @@ module.exports = {
           },
         },
         {
-          // Everything else, bounded by the heaviest of the three: `/legal/terms` at
+          // Everything else, bounded by the heaviest of the four: `/legal/terms` at
           // 485,239 bytes total, `/download` at 299,537 bytes of script.
-          matchingUrlPattern: '.*/(download|marketplace|legal/terms)/index\\.html$',
+          // `/features/backtesting` joined this group when it was advertised. Measured at
+          // 415,656 total and 265,040 script -- the lightest document of the five, inside
+          // both ceilings with room. Bytes are quoted from a local collect rather than from
+          // a CI run, which is sound ONLY because transfer size is the reproducible part
+          // (spread was 0 across three CI runs for three of four documents); its TIMINGS
+          // from that same local run are not quoted anywhere, for the reason the header
+          // gives.
+          matchingUrlPattern:
+            '.*/(download|marketplace|legal/terms|features/backtesting)/index\\.html$',
           assertions: {
             ...SHARED_ASSERTIONS,
             'categories:performance': ['error', { minScore: 0.7 }],

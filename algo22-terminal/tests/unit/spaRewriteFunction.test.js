@@ -825,24 +825,42 @@ describe('the deployable artifact', () => {
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * SEO-04. Product pages reach the shell instead of the 404.
+ * SEO-04. Product pages reach a document if one exists, the shell otherwise.
  *
- * WHY THIS IS SHELL ROUTING AND NOT PRERENDERING. A product page needs its own document to
- * be worth prerendering, and there is no room left in this function for the map that would
- * point at one: a computed resolver plus a BLOG_PRERENDERED-style guard measured 965 bytes
- * against 595 free, and enumerating the eleven proposed pages costs 641. So these routes
- * join the shell list, which is what blog routes do while their own guard is off -- the
- * page is reachable the day its React route merges, Google renders it, and a prerendered
- * document can be introduced later once space is reclaimed from this file's comments.
+ * WHY BOTH, AND WHY THE SPLIT MOVED. The first version of this shelled EVERY product path,
+ * because enumerating all eleven proposed pages costs 641 bytes against 595 free and a
+ * computed resolver plus a BLOG_PRERENDERED-style guard measured 965. That arithmetic was
+ * about ELEVEN pages. One WRITTEN page costs 126 bytes across the two maps, which fits --
+ * so a page is enumerated when it is written, and the pattern catches the rest.
  *
- * The alternative was leaving them as unknown navigation, which serves the branded 404 to
- * a page that exists. That is the defect these cases exist to prevent.
+ * This matters beyond tidiness. `prerender.mjs` iterates SITEMAP_PAGES, so the moment a
+ * product page is advertised in the sitemap it also GETS a prerendered document; shelling
+ * it anyway would build that document, ship it to S3, and never serve it, while leaving the
+ * advertised URL dependent on the crawler executing JavaScript. Several of the AI crawlers
+ * this programme courts do not.
+ *
+ * The alternative for an UNWRITTEN slug is leaving it as unknown navigation, which serves
+ * the branded 404 to a path the router does answer for. That is the defect the shell cases
+ * below exist to prevent.
  * ──────────────────────────────────────────────────────────────────────────── */
 
 describe('product pages', () => {
-  it('serve the shell for a well-formed /features and /integrations slug', () => {
+  it('serves its own document for a product page that has been written', () => {
+    // Branch 6 (the static map) runs before the shell condition, so an enumerated page wins
+    // over the pattern. This is the assertion that the two cannot be reordered.
+    expect(resolvedUri('/features/backtesting')).toBe('/features/backtesting/index.html');
+  });
+
+  it('redirects the document key of a written product page to its clean URL', () => {
+    // Every other prerendered document has this hop; without it the page is reachable at
+    // two URLs and the `.html` one is an orphaned duplicate.
+    const out = route('/features/backtesting/index.html');
+    expect(out.statusCode).toBe(301);
+    expect(out.headers.location.value).toBe('https://www.vyomquant.in/features/backtesting');
+  });
+
+  it('serves the shell for a well-formed slug that has no document yet', () => {
     for (const uri of [
-      '/features/backtesting',
       '/features/strategy-builder',
       '/features/paper-trading',
       '/integrations/exchanges',
