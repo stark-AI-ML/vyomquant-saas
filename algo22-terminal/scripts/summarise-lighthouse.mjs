@@ -31,7 +31,20 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPORT_DIR = path.join(ROOT, '.lighthouseci');
+
+/*
+ * The directory to read, defaulting to where `lhci collect` writes.
+ *
+ * The optional argument is what makes a DOWNLOADED artifact readable: the budgets in
+ * `lighthouserc.cjs` have to come from numbers measured on a runner, so the normal way to
+ * revise them is `gh run download --name lighthouse-reports` followed by this script
+ * pointed at the unzipped directory. Without the argument that means copying files around
+ * until they land where the script insists on looking, which is how reports get mixed
+ * between a local run and a CI run and a budget gets set from the wrong machine.
+ */
+const REPORT_DIR = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : path.join(ROOT, '.lighthouseci');
 
 /**
  * The metrics worth a column.

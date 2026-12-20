@@ -147,6 +147,21 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.path }}
         run: npx lhci collect --config=./lighthouserc.cjs
 
+      # SEPARATE FROM COLLECT, and after the summary below would be wrong -- this is the
+      # step allowed to fail, so the summary and the artifact upload both carry
+      # `if: always()` to run regardless of its verdict. Collapsing the two into one
+      # `lhci autorun` would throw away the reports on the one occasion they are needed
+      # most, which is when a budget has just been breached and someone has to see by how
+      # much.
+      #
+      # `continue-on-error`, because this workflow gates nothing yet (see the header). The
+      # step's own conclusion still shows as failed on the run page, so a breach is visible
+      # without blocking a merge during the period this job is earning trust. Removing this
+      # line is the one-line change that promotes the budgets to blocking.
+      - name: Assert the performance budgets
+        continue-on-error: true
+        run: npx lhci assert --config=./lighthouserc.cjs
+
       # `tee`, not `>>`, so the table lands in BOTH the rendered run summary and the step
       # log. The first version redirected only to the summary file, and when the artifact
       # upload silently produced nothing (see the next step) there was no second copy of

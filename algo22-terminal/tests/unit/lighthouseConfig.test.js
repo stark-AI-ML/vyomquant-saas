@@ -117,6 +117,63 @@ describe('lighthouserc.cjs', () => {
     expect(config.ci.upload.target).toBe('filesystem');
   });
 
+  it('gives every audited document exactly one budget group', () => {
+    /*
+     * THE SILENT FAILURE THIS CATCHES: a URL added to `collect.url` that no
+     * `matchingUrlPattern` matches is collected, reported, and asserted against NOTHING.
+     * `lhci assert` exits 0, the job is green, and the new page has no budget at all.
+     *
+     * Two groups matching the same document is the opposite mistake and is also caught:
+     * the stricter one silently wins, so the looser one reads as the budget while not
+     * being it.
+     */
+    for (const url of config.ci.collect.url) {
+      const matches = config.ci.assert.assertMatrix.filter((group) =>
+        new RegExp(group.matchingUrlPattern).test(url),
+      );
+      expect(matches, `${url} matched ${matches.length} budget groups`).toHaveLength(1);
+    }
+  });
+
+  it('keeps every assertion inside the matrix', () => {
+    // `lhci assert` REFUSES A CONFIG that has both -- "Cannot use assertMatrix with other
+    // options" -- and refuses it at run time, so the mistake surfaces as a red job with a
+    // cryptic message rather than as anything a reader would spot in review. This file had
+    // exactly that shape first.
+    expect(config.ci.assert.assertions).toBeUndefined();
+    expect(config.ci.assert.preset).toBeUndefined();
+    expect(config.ci.assert.assertMatrix.length).toBeGreaterThan(0);
+  });
+
+  it('applies the document-independent rules to every group', () => {
+    // The shared rules are spread into each group from one constant. If a future edit
+    // replaces a spread with a hand-written list, this fails rather than letting one group
+    // quietly stop checking SEO or accessibility.
+    for (const group of config.ci.assert.assertMatrix) {
+      expect(group.assertions['categories:seo']).toEqual(['error', { minScore: 1 }]);
+      expect(group.assertions['categories:accessibility']).toEqual(['error', { minScore: 1 }]);
+      expect(group.assertions['cumulative-layout-shift']).toBeDefined();
+    }
+  });
+
+  it('budgets the bytes it claims to budget', () => {
+    // The byte budgets are the error-level gate (see PERFORMANCE-BUDGETS.md), so their
+    // absence is the regression that matters most, and a missing key in a config object is
+    // invisible.
+    for (const group of config.ci.assert.assertMatrix) {
+      for (const key of [
+        'resource-summary:total:size',
+        'resource-summary:script:size',
+        'resource-summary:font:size',
+      ]) {
+        const assertion = group.assertions[key];
+        expect(assertion, `${group.matchingUrlPattern} is missing ${key}`).toBeDefined();
+        expect(assertion[0]).toBe('error');
+        expect(assertion[1].maxNumericValue).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('is the file the workflow actually names', () => {
     // The workflow passes `--config=./lighthouserc.cjs` rather than relying on Lighthouse
     // CI's auto-discovery order, so a second config file appearing in this directory

@@ -22,7 +22,7 @@
     "validate:seo": "node scripts/validate-seo.mjs",
     "prerender": "node scripts/prerender.mjs",
     "feeds": "node scripts/generate-rss.mjs",
-    "audit:lighthouse": "lhci collect --config=./lighthouserc.cjs",
+    "audit:lighthouse": "lhci collect --config=./lighthouserc.cjs && lhci assert --config=./lighthouserc.cjs",
     "audit:lighthouse:summary": "node scripts/summarise-lighthouse.mjs"
   },
   "dependencies": {
