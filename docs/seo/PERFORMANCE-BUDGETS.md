@@ -21,6 +21,23 @@ Measured by GitHub Actions run **50657155179**, workflow `15 Lighthouse`, runner
 
 Byte figures are transfer sizes from the `resource-summary` audit.
 
+### How much of this is noise
+
+A second run of the same commit (**50663295572**) gives the spread the budgets have to
+tolerate:
+
+| Document | Perf, run A → run B | Per-run perf within run B | LCP A → B |
+|---|---|---|---|
+| `/` | 64 → 69 | 63, 69, 73 | 5104 → 5194 ms |
+| `/download` | 82 → 79 | 79, 79, 79 | 3990 → 3989 ms |
+| `/legal/terms` | 78 → 75 | 75, 75, 75 | 4409 → 4398 ms |
+| `/marketplace` | 82 → 79 | 79, 79, 82 | 4071 → 4073 ms |
+
+The performance *score* moves by up to 10 points on the homepage across runs of an identical
+commit, while LCP moves by under 100 ms and bytes not at all. That is the evidence behind
+setting the score floors far below measured (0.55 and 0.70) and gating bytes tightly: a
+score is a weighted blend that inherits every metric's noise at once.
+
 ### Why these numbers and not a local run's
 
 A local run of the same commit reported `/download` at **performance 29** with **8,970 ms**
@@ -81,10 +98,26 @@ Unmutated, `lhci assert` exits 0.
 
 Recorded here rather than wrapped in a passing badge. None of these is fixed by this change.
 
-1. **The homepage shifts layout: CLS 0.190.** Past Google's 0.1 "good" threshold and
-   therefore a Core Web Vitals failure on the most-visited page. One shift event is
-   responsible. The gate is set at the 0.25 "poor" boundary so it fails only on a genuine
-   worsening; closing the gap to 0.1 is its own change.
+1. **The homepage shifts layout intermittently: CLS 0.190 on some loads, 0.000 on others.**
+
+   Stated carefully, because the first draft of this file called it a constant 0.190 and the
+   next CI run disproved that. Per-run values, run 50663295572:
+
+   | Document | run 1 | run 2 | run 3 |
+   |---|---|---|---|
+   | `/` | 0.000 | 0.000 | **0.190** |
+   | `/download` | 0.000 | **0.053** | 0.000 |
+   | `/legal/terms` | 0.000 | 0.000 | 0.000 |
+   | `/marketplace` | 0.009 | 0.009 | 0.009 |
+
+   So the shift is real and it is **bimodal**: on the loads where it happens, the homepage
+   fails Google's 0.1 "good" threshold outright; on the others there is no shift at all. A
+   race, most likely font swap or image decode, rather than a fixed layout bug. The median
+   therefore moved from 0.190 (run 50657155179) to 0.000 (run 50663295572) with no code
+   change between them, which also means **a median-based CLS budget cannot be tightened
+   usefully here** — it would pass or fail on which side of the race the runner landed. The
+   gate stays at the 0.25 "poor" boundary and the fix has to be diagnosed from the shift
+   event itself, not from this number.
 2. **LCP is 5.1 s on the homepage,** against a 2.5 s "good" threshold. The largest element
    was not isolated in this pass.
 3. **Google Fonts is render-blocking.** `fonts.googleapis.com/css2?...` was measured at

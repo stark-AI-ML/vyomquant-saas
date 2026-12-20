@@ -137,10 +137,13 @@ const SHARED_ASSERTIONS = {
   /*
    * CLS AT THE "POOR" BOUNDARY, NOT THE "GOOD" ONE.
    *
-   * Google's thresholds are 0.1 (good) and 0.25 (poor). The homepage measures 0.190, so a
-   * gate at 0.1 would be red on arrival and stay red until a separate change fixed it --
-   * a broken gate, not a strict one. 0.25 fails only on a genuine worsening, and the 0.190
-   * is carried as named debt instead of hidden behind a passing badge.
+   * Google's thresholds are 0.1 (good) and 0.25 (poor). The homepage shifts by 0.190 on
+   * SOME loads and not at all on others -- 1 run in 3 in run 50663295572, enough runs for a
+   * 0.190 median in run 50657155179, with no code change between them. A gate at 0.1 would
+   * therefore pass or fail on which side of that race the runner landed, which is a coin
+   * toss wearing a threshold's clothes. 0.25 fails only on a genuine worsening, and the
+   * shift is carried as named debt in docs/seo/PERFORMANCE-BUDGETS.md with the per-run
+   * numbers, instead of being hidden behind a passing badge.
    */
   'cumulative-layout-shift': ['error', { maxNumericValue: 0.25 }],
 
