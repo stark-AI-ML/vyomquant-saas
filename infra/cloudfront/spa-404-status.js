@@ -16,12 +16,17 @@
 // this is no change, never a regression. That is what makes it safe to prove in production
 // rather than on a scratch distribution.
 //
-// DIAGNOSTIC HEADERS ARE DELIBERATE. Whether a request header set in viewer-request reaches
-// viewer-response is not documented clearly enough to bet a release on, and `test-function`
-// cannot answer it because it only replays an event the caller invents. So this reports what
-// it actually saw. They are cheap, they are not secret, and they are how the first production
-// request after publication tells us whether the mechanism works. Remove them once the
-// behaviour is confirmed and recorded in the architecture doc.
+// THE DIAGNOSTIC HEADERS ARE GONE, BECAUSE THEY DID THEIR JOB. `x-vq-saw-uri`,
+// `x-vq-saw-mark` and `x-vq-origin-status` existed to answer, from one curl after
+// publication, whether a request header set in viewer-request reaches viewer-response --
+// which `test-function` cannot answer, since it replays an event the caller invents. It
+// does: measured on 2026-12-21, including on a cache hit (`RefreshHit from cloudfront`).
+// The answers and the evidence are recorded in docs/cloudfront-404-architecture.md, so the
+// headers were removed rather than left naming internals on every public response.
+//
+// `x-vq-softnotfound` STAYS. It is not a diagnostic of the unknown: it rides only on the
+// responses this function actually promoted, so it is the one cheap way to tell a real 404
+// from a promoted one when reading a log or a header dump.
 
 var MARK_HEADER = 'x-vq-notfound';
 var NOT_FOUND_DOCUMENT = '/404.html';
@@ -31,14 +36,7 @@ function handler(event) {
     var response = event.response;
     var headers = (request && request.headers) || {};
 
-    // What this event actually exposes. Read before deciding anything, so a failed
-    // deployment is diagnosable from one curl instead of guesswork.
-    var sawUri = (request && request.uri) || '(none)';
     var sawMark = headers[MARK_HEADER] ? headers[MARK_HEADER].value : '(absent)';
-
-    response.headers['x-vq-saw-uri'] = { value: sawUri };
-    response.headers['x-vq-saw-mark'] = { value: sawMark };
-    response.headers['x-vq-origin-status'] = { value: String(response.statusCode) };
 
     // Only ever promote a 200 to a 404. If the origin already failed, or the response is a
     // redirect, leave it alone - rewriting a 301 or a 503 into a 404 would hide a real fault.

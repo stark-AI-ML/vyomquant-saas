@@ -117,26 +117,51 @@ describe('it fails safe in every case it cannot be sure about', () => {
   });
 });
 
-/* ───────────────────────── diagnostics ───────────────────────── */
+/* ───────────────────────── what it tells the client ─────────────────────────
+ *
+ * THESE TESTS USED TO ASSERT THREE DIAGNOSTIC HEADERS, and they were right to: before the
+ * function was associated, nobody could prove that a request header set in viewer-request
+ * reaches viewer-response, and `test-function` cannot prove it because it replays an event
+ * the caller invents. `x-vq-saw-uri`, `x-vq-saw-mark` and `x-vq-origin-status` existed to
+ * answer that from one curl after publication.
+ *
+ * It was answered on 2026-12-21: the mark arrives, including on a cache hit, and the status
+ * is writable. Evidence is recorded in docs/cloudfront-404-architecture.md. The headers were
+ * then removed, because they cost bytes on every public response and name internals -- which
+ * the function's own comment said to do once the answer was in.
+ *
+ * So these now assert the OPPOSITE, and that is deliberate: a reader who finds the headers
+ * described in the architecture doc should not be able to reintroduce them silently, and the
+ * one header that stayed should not be allowed to spread to responses it has no business on.
+ * ──────────────────────────────────────────────────────────────────────────── */
 
-describe('it reports what the event actually exposed', () => {
-  it('echoes the URI and mark it saw', () => {
+describe('it says only what it still needs to say', () => {
+  it('no longer emits the three diagnostic headers', () => {
     const r = respond({ uri: '/404.html', mark: '1' });
-    expect(r.headers['x-vq-saw-uri'].value).toBe('/404.html');
-    expect(r.headers['x-vq-saw-mark'].value).toBe('1');
-    expect(r.headers['x-vq-origin-status'].value).toBe('200');
+    for (const header of ['x-vq-saw-uri', 'x-vq-saw-mark', 'x-vq-origin-status']) {
+      expect(r.headers[header], `${header} is back`).toBeUndefined();
+    }
   });
 
-  it('says so plainly when the mark is missing', () => {
-    // This is the header that will answer the open question on the first production request:
-    // whether viewer-request's mark survives into viewer-response.
-    expect(respond({ mark: null }).headers['x-vq-saw-mark'].value).toBe('(absent)');
+  it('marks the responses it promoted, and only those', () => {
+    // The surviving header. It rides only on a promoted response, so a header dump or a log
+    // line distinguishes a promoted 404 from one the origin produced itself.
+    expect(respond({ mark: '1' }).headers['x-vq-softnotfound'].value).toBe('promoted');
+
+    for (const sample of [{ mark: null }, { mark: '0' }, { mark: '1', status: 301 },
+      { mark: '1', status: 503 }]) {
+      expect(
+        respond(sample).headers['x-vq-softnotfound'],
+        `promotion claimed for ${JSON.stringify(sample)}`,
+      ).toBeUndefined();
+    }
   });
 
-  it('reports diagnostics even when it declines to act', () => {
+  it('returns a declined response otherwise untouched', () => {
+    // Nothing added, nothing changed, when the function decides not to act.
     const r = respond({ mark: '1', status: 503 });
-    expect(r.headers['x-vq-origin-status'].value).toBe('503');
     expect(r.statusCode).toBe(503);
+    expect(Object.keys(r.headers).filter((h) => h.startsWith('x-vq-'))).toEqual([]);
   });
 });
 
