@@ -1,12 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import * as Sentry from "@sentry/react";
 import App from "./App";
 import { ThemeProvider } from "./design/theme";
 import './App.css';
 
-// Initialize Sentry dynamically for Aerora Observability Certification
+// Initialize Sentry dynamically after first paint so @sentry/react (tracing + replay)
+// stays out of the critical public entry bundle.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
 const isDummySentry = !sentryDsn ||
   sentryDsn.indexOf("dummy") !== -1 ||
@@ -14,16 +14,25 @@ const isDummySentry = !sentryDsn ||
   sentryDsn.indexOf("test") !== -1;
 
 if (!isDummySentry) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration(),
-    ],
-    tracesSampleRate: 1.0,
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
-  });
+  const loadSentry = () => {
+    import("@sentry/react").then((Sentry) => {
+      Sentry.init({
+        dsn: sentryDsn,
+        integrations: [
+          Sentry.browserTracingIntegration(),
+          Sentry.replayIntegration(),
+        ],
+        tracesSampleRate: 1.0,
+        replaysSessionSampleRate: 0.1,
+        replaysOnErrorSampleRate: 1.0,
+      });
+    }).catch(() => {});
+  };
+  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+    window.requestIdleCallback(loadSentry, { timeout: 3000 });
+  } else {
+    setTimeout(loadSentry, 0);
+  }
 }
 
 // THEME-01: `ThemeProvider` is OUTSIDE `BrowserRouter` on purpose. The theme is
