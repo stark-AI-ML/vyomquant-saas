@@ -53,7 +53,11 @@ describe('App.jsx catch-alls render NotFound rather than redirecting', () => {
   });
 
   it('the app catch-all renders the in-shell NotFound', () => {
-    expect(app).toMatch(/<Route path="\/app\/\*" element=\{<Suspense[^>]*><NotFound variant="app" \/><\/Suspense>\} \/>/);
+    // SEO-07 (2388d5b8): shell routes no longer each carry a `<Suspense>`; the shell wraps its
+    // `<Outlet />` in one, so a lazy in-shell 404 still has a fallback. Both halves checked.
+    expect(app).toMatch(/<Route path="\/app\/\*" element=\{(?:<Suspense[^>]*>)?<NotFound variant="app" \/>(?:<\/Suspense>)?\} \/>/);
     expect(app).not.toMatch(/<Route path="\/app\/\*" element=\{<Navigate/);
+    const shell = readFileSync(resolve(__dirname, '../../../src/components/shell/AuthenticatedShell.jsx'), 'utf8');
+    expect(shell).toMatch(/<Suspense fallback=\{SHELL_FALLBACK\}>\s*<Outlet \/>\s*<\/Suspense>/);
   });
 });

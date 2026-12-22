@@ -184,9 +184,10 @@ describe('LAYOUT-01: the shell contract the fix depends on', () => {
     here rather than left as a comment.
   */
   const mainBlock = () => {
-    const lines = codeWithStrings('App.jsx').split('\n');
+    // SEO-07 (2388d5b8) moved the shell, and its one <main>, out of App.jsx.
+    const lines = codeWithStrings('components/shell/AuthenticatedShell.jsx').split('\n');
     const start = lines.findIndex((line) => line.includes('id="main-content"'));
-    expect(start, 'the <main id="main-content"> landmark is gone from App.jsx').toBeGreaterThan(-1);
+    expect(start, 'the <main id="main-content"> landmark is gone from AuthenticatedShell.jsx').toBeGreaterThan(-1);
     // The style object follows the opening tag; 60 lines covers it and its comments.
     return lines.slice(start, start + 60).join('\n');
   };

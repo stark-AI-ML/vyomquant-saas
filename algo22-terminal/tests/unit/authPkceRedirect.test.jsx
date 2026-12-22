@@ -182,9 +182,12 @@ describe('FE-01: AuthGuard waits out a pending PKCE exchange instead of bouncing
 
     renderGuard(AuthGuard);
 
-    // Not bounced to /signin while the exchange is outstanding.
+    // Not bounced to /signin while the exchange is outstanding. Since SEO-07 the guard
+    // reaches supabase through a dynamic `import('./supabase')`, so the call lands a tick
+    // after render: wait for it, then check the user is STILL not bounced while it pends.
     expect(screen.queryByText('signin page')).toBeNull();
-    expect(supabase.auth.getSession).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(supabase.auth.getSession).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('signin page')).toBeNull();
 
     // The exchange fails to match any locally-held verifier (an attacker's own `code`,
     // or simply no live project here to exchange a real one against) -- no session
@@ -224,7 +227,7 @@ describe('FE-01: AuthGuard waits out a pending PKCE exchange instead of bouncing
     expect(screen.getByText('signin page')).toBeDefined();
   });
 
-  it('with an existing sessionStorage token, renders immediately with no wait -- the fast path is unchanged', () => {
+  it('with an existing sessionStorage token, renders immediately with no wait -- the fast path is unchanged', async () => {
     sessionStorage.setItem('token', REAL_TOKEN());
     setLocation('/app/dashboard');
     supabase.auth.getSession = vi.fn();
@@ -232,6 +235,8 @@ describe('FE-01: AuthGuard waits out a pending PKCE exchange instead of bouncing
     renderGuard(AuthGuard);
 
     expect(screen.getByText('protected content')).toBeDefined();
+    // Give a dynamic import the time it would need, so "not called" is not just "not yet".
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
     expect(supabase.auth.getSession).not.toHaveBeenCalled();
   });
 });

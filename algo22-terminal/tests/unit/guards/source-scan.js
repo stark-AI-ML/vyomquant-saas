@@ -68,6 +68,9 @@ export function collect(dir, extensions, out = []) {
 /** Complete same-line `'…'` / `"…"` spans. Used only to locate `//`. */
 const SAME_LINE_QUOTED = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g;
 
+/** Complete same-line `"…"` spans. Used only to tell a `/*` in a string from a comment. */
+const SAME_LINE_DOUBLE_QUOTED = /"(?:[^"\\\n]|\\.)*"/g;
+
 /**
  * Blank out comments, preserving length and line breaks so that reported line
  * numbers still line up with the file on disk.
@@ -112,8 +115,18 @@ export function stripComments(source, { lineComments = true } = {}) {
     }
   };
 
+  // `/*` inside a complete same-line DOUBLE-quoted span is text, not a comment start:
+  // `<Route path="/app/*" …>` near the end of `App.jsx` otherwise opened a "comment" that
+  // ran to the end of the file and blanked every line after it, so no guard saw that code.
+  // Double quotes only: an apostrophe in JSX text or in prose (`Don't`) is not a string
+  // opener, and pairing two of them could hide a real `/*` between them.
+  const inDoubleQuoted = new Uint8Array(source.length);
+  for (const m of source.matchAll(SAME_LINE_DOUBLE_QUOTED)) {
+    inDoubleQuoted.fill(1, m.index, m.index + m[0].length);
+  }
+
   for (let i = 0; i < source.length - 1; i += 1) {
-    if (source[i] === '/' && source[i + 1] === '*') {
+    if (source[i] === '/' && source[i + 1] === '*' && !inDoubleQuoted[i]) {
       let j = i + 2;
       while (j < source.length && !(source[j] === '*' && source[j + 1] === '/')) j += 1;
       j = Math.min(source.length, j + 2);

@@ -640,7 +640,8 @@ describe('nav-contract: the route table', () => {
     // which by definition is not a destination anyone navigates TO.
     expect(ROUTE_SOURCE).toMatch(/path="\/app"\s+element=\{<Navigate\b/);
     expect(ROUTE_SOURCE).toMatch(
-      /path="\/app\/\*"\s+element=\{(?:<Navigate\b|<Suspense[^>]*><NotFound variant="app")/,
+      // `<Suspense>` optional: since SEO-07 the shell's one `<Suspense>` wraps every route.
+      /path="\/app\/\*"\s+element=\{(?:<Navigate\b|(?:<Suspense[^>]*>)?<NotFound variant="app")/,
     );
   });
 
