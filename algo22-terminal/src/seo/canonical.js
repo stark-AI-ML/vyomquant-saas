@@ -162,31 +162,28 @@ export const CANONICAL_REDIRECTS = Object.freeze({
 export const PUBLIC_PAGES = Object.freeze([
   {
     path: '/',
-    // The homepage keeps index.html's existing title and description verbatim. Both were
-    // written and reviewed against what this product actually does (see index.html's
-    // "Primary SEO Meta Tags" comment on why "institutional" and "AI" are absent), and
-    // rewording them here would relitigate that without cause.
+    // The same title and description as index.html. See that file's "Primary SEO Meta Tags"
+    // comment on why "institutional" and "AI" are absent. Search results cut a description
+    // near 160 characters, so every entry in this table stays under that.
     title: 'VyomQuant — Build, Backtest & Automate Crypto Trading Strategies',
     description:
-      'Design systematic crypto trading strategies on a visual canvas, backtest them on '
-      + 'vectorbt, rehearse in paper trading, then automate them on your own exchange '
-      + 'account. Paper trading is the default. Free tier, no card required.',
+      'Build crypto trading strategies on a visual canvas, backtest them, rehearse in paper '
+      + 'trading, then automate them on your own exchange account. Free tier.',
     sitemap: { changefreq: 'weekly', priority: '1.0' },
   },
   {
     path: '/download',
     title: 'Download VyomQuant Terminal — Windows, macOS & Linux Beta',
     description:
-      'The VyomQuant desktop terminal for Windows, macOS and Linux, published by Aerora '
-      + 'Dynamics. An early beta: not yet code-signed, so your operating system will warn '
-      + 'you on first launch.',
+      'The VyomQuant desktop terminal for Windows, macOS and Linux. An early beta: not yet '
+      + 'code-signed, so your operating system will warn you on first launch.',
     sitemap: { changefreq: 'monthly', priority: '0.8' },
   },
   {
     path: '/marketplace',
     title: 'Strategy Marketplace — VyomQuant',
     description:
-      'Browse systematic crypto trading strategies published by other VyomQuant traders, '
+      'Browse systematic crypto trading strategies published by VyomQuant traders, '
       + 'with their backtested performance, and subscribe to the ones you want to follow.',
     sitemap: { changefreq: 'daily', priority: '0.8' },
   },
@@ -225,9 +222,8 @@ export const PUBLIC_PAGES = Object.freeze([
     path: '/features/backtesting',
     title: 'Crypto Strategy Backtesting on vectorbt — VyomQuant',
     description:
-      'Backtest crypto trading strategies over historical candles with commission and '
-      + 'slippage applied per trade. Reports Sharpe, Sortino, Calmar, maximum drawdown and '
-      + 'separate in-sample and out-of-sample figures.',
+      'Backtest crypto strategies on historical candles with commission and slippage per '
+      + 'trade. Reports Sharpe, Sortino, Calmar, drawdown and out-of-sample results.',
     /*
      * ADVERTISED, because the edge now serves it. The `sitemap: null` this replaces was
      * conditional on one thing: `spa-rewrite` rewriting /features/* to /404.html. That

@@ -23,7 +23,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -37,6 +37,7 @@ import {
   assertNoPublicPageIsBlocked,
   parseRobotsGroups,
 } from '../../src/seo/crawlers.js';
+import NotFound from '../../src/pages/NotFound.jsx';
 import RouteMetadata, {
   applyRouteMetadata,
   resetMetadataDefaultsForTests,
@@ -137,14 +138,11 @@ describe('canonical host', () => {
     expect(match[1]).toBe('https://www.vyomquant.in/sitemap.xml');
   });
 
-  it('index.html declares the canonical, og:url and twitter:url on the www host', () => {
-    const canonical = INDEX_HTML.match(/<link rel="canonical" href="([^"]+)"/);
-    const og = INDEX_HTML.match(/<meta property="og:url" content="([^"]+)"/);
-    const tw = INDEX_HTML.match(/<meta property="twitter:url" content="([^"]+)"/);
-
-    expect(canonical[1]).toBe(`${CANONICAL_ORIGIN}/`);
-    expect(og[1]).toBe(`${CANONICAL_ORIGIN}/`);
-    expect(tw[1]).toBe(`${CANONICAL_ORIGIN}/`);
+  it('index.html names no page, because it is served for many', () => {
+    // It is the shell for /signin, /signup, /blog and the application. The homepage canonical
+    // it used to carry declared each of them a duplicate of the homepage.
+    expect(INDEX_HTML).not.toMatch(/<link\s[^>]*rel="canonical"/);
+    expect(INDEX_HTML).not.toMatch(/<meta\s[^>]*property="(?:og|twitter):url"/);
   });
 
   it('no apex-host URL survives anywhere in the SEO configuration', () => {
@@ -419,6 +417,8 @@ describe('per-route canonical URLs', () => {
       expect(meta.title.length).toBeGreaterThan(10);
       expect(meta.description.length).toBeGreaterThan(30);
       titles.add(meta.title);
+      // Search results cut a longer one mid-sentence.
+      expect(meta.description.length, page.path).toBeLessThanOrEqual(160);
       descriptions.add(meta.description);
     }
     expect(titles.size).toBe(PUBLIC_PAGES.length);
@@ -519,6 +519,17 @@ describe('document head on navigation', () => {
     expect(canonicalHref()).toBe(`${CANONICAL_ORIGIN}/download`);
   });
 
+  it('adds the canonical and share URLs to a document that starts without them', () => {
+    // What index.html now is.
+    for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]', 'meta[property="twitter:url"]']) {
+      document.head.querySelector(selector)?.remove();
+    }
+    applyRouteMetadata('/signin');
+    expect(canonicalHref()).toBe(`${CANONICAL_ORIGIN}/signin`);
+    expect(metaContent('meta[property="og:url"]')).toBe(`${CANONICAL_ORIGIN}/signin`);
+    expect(metaContent('meta[property="twitter:url"]')).toBe(`${CANONICAL_ORIGIN}/signin`);
+  });
+
   it('leaves an unknown path without a canonical and without noindex', () => {
     // NotFound renders here. No canonical, because it is not a duplicate of anything; no
     // noindex either, because guessing in that direction risks deindexing a real page that
@@ -568,6 +579,35 @@ describe('RouteMetadata mounted in a router', () => {
 
     expect(canonicalHref()).toBeNull();
     expect(metaContent('meta[name="robots"]')).toBe('noindex, nofollow');
+  });
+
+  it('gives the 404 page its own title and noindex, and takes both back on the way out', () => {
+    let go;
+    function Grab() {
+      go = useNavigate();
+      return null;
+    }
+    render(
+      <MemoryRouter initialEntries={['/nope']}>
+        <RouteMetadata />
+        <Grab />
+        <Routes>
+          <Route path="/download" element={<h1>download</h1>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(document.title).toBe('Page not found — VyomQuant');
+    expect(metaContent('meta[name="robots"]')).toBe('noindex');
+    expect(canonicalHref()).toBeNull();
+
+    act(() => go('/also-nope'));
+    expect(document.title).toBe('Page not found — VyomQuant');
+    expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+
+    act(() => go('/download'));
+    expect(document.title).toContain('Download VyomQuant Terminal');
+    expect(head('meta[name="robots"]')).toBeNull();
   });
 
   it('is inert when it renders nothing', () => {
