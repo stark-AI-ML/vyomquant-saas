@@ -172,9 +172,12 @@
  * *Enter 6-Digit Email Code* is four words and loses the transform: a four-word instruction
  * in capitals loses word-shape recognition and gains nothing, which is the mechanism that
  * clause is about. *Password*, *Confirm Password*, *Password Strength* and *OR* are one and
- * two words and keep it. The clause is about the CSS transform; the four shouting button
- * labels (*SIGN IN →*, *CREATE ACCOUNT & SEND OTP →*, *VERIFY & CONTINUE →*) are literal copy
- * rather than a transform of it, and copy is Requirement 19.6's, not this pass's.
+ * two words and kept it. Phase 4 (auth, AU-4) then dropped it from *Password*, *Confirm
+ * Password* and *Referral code* so the field labels match `ds/Field`'s *Email Address*;
+ * *Password Strength* and *OR* keep it. The clause is about the CSS transform; the four shouting button
+ * labels (*SIGN IN →*, *CREATE ACCOUNT & SEND OTP →*, *VERIFY & CONTINUE →*) were literal copy
+ * rather than a transform of it, and copy is Requirement 19.6's, not this pass's. Phase 4 (auth,
+ * AU-2) took that copy pass: *Sign in*, *Create account and send code*, *Verify and continue*.
  *
  * ═══════════════════════════════════════════════════════════════════════════
  * THE 30 COLOUR LITERALS (Requirements 5.1, 5.2, 5.3)
@@ -1152,8 +1155,9 @@ export default function AuthPage({ mode = "signin" }) {
     "w-full rounded-lg border bg-surface-inset px-3 py-2 pr-12 font-mono text-body text-content-primary outline-none";
   /* fontSize: 9 ×2 → --text-small (label — Q4, taken one step above `micro` so the three
      field labels in this column agree; `ds/Field` owns the third and this page cannot move
-     it). One and two words, so Requirement 3.3 leaves the transform alone. */
-  const passwordLabelClass = "text-small font-medium uppercase tracking-wide text-content-secondary";
+     it). The uppercase transform was dropped in Phase 4 (auth, AU-4), so these labels match
+     `ds/Field`'s *Email Address*. */
+  const passwordLabelClass = "text-small font-medium text-content-secondary";
 
   return (
     <div
@@ -1226,7 +1230,7 @@ export default function AuthPage({ mode = "signin" }) {
               a code was sent when the dispatch said otherwise — see the header. */}
           <p className="mt-1.5 text-body leading-relaxed text-content-secondary">
             {!isOtpStage ? (
-              "Institutional Password + Email OTP Authentication"
+              "Your password, then a one-time code sent to your email"
             ) : otpDispatched ? (
               <span>
                 A 6-digit verification code has been sent to{" "}
@@ -1274,7 +1278,7 @@ export default function AuthPage({ mode = "signin" }) {
                 </label>
                 {/* The word, not an asterisk — `ds/Field`'s treatment, so the three fields
                     in this form say "required" the same way. */}
-                <span className="text-micro uppercase tracking-wide text-content-muted">Required</span>
+                <span className="text-micro uppercase tracking-wide text-content-secondary">Required</span>
               </div>
               <div className="relative flex items-center">
                 <input
@@ -1312,7 +1316,7 @@ export default function AuthPage({ mode = "signin" }) {
                   <label htmlFor="auth-confirm-password" className={passwordLabelClass}>
                     Confirm Password
                   </label>
-                  <span className="text-micro uppercase tracking-wide text-content-muted">Required</span>
+                  <span className="text-micro uppercase tracking-wide text-content-secondary">Required</span>
                 </div>
                 <div className="relative flex items-center">
                   <input
@@ -1370,7 +1374,7 @@ export default function AuthPage({ mode = "signin" }) {
                   <label htmlFor="auth-referral-code" className={passwordLabelClass}>
                     Referral code
                   </label>
-                  <span className="text-micro uppercase tracking-wide text-content-muted">Optional</span>
+                  <span className="text-micro uppercase tracking-wide text-content-secondary">Optional</span>
                 </div>
                 <input
                   id="auth-referral-code"
@@ -1397,7 +1401,7 @@ export default function AuthPage({ mode = "signin" }) {
                   }}
                 />
                 {referralStatus === "checking" && (
-                  <p id="auth-referral-code-status" className="text-body text-content-muted">Checking code…</p>
+                  <p id="auth-referral-code-status" className="text-body text-content-secondary">Checking code…</p>
                 )}
                 {referralMessage && referralStatus !== "checking" && (
                   <p
@@ -1498,7 +1502,7 @@ export default function AuthPage({ mode = "signin" }) {
               disabledReason={passwordSubmitReason}
               className="mt-1 w-full justify-center"
             >
-              {isUp ? "CREATE ACCOUNT & SEND OTP →" : "SIGN IN →"}
+              {isUp ? "Create account and send code" : "Sign in"}
             </CommandButton>
 
             {/* FORGOT PASSWORD — sign-in only. On the sign-up form there is no account to
@@ -1534,7 +1538,7 @@ export default function AuthPage({ mode = "signin" }) {
               <div className="h-px flex-1" style={{ background: token.line.default }} />
               {/* fontSize: 10 → --text-micro (Q9: connective text has no row in the role
                   set; taken at the label step and recorded). One word, transform kept. */}
-              <span className="text-micro uppercase tracking-wide text-content-muted">OR</span>
+              <span className="text-micro uppercase tracking-wide text-content-secondary">OR</span>
               <div className="h-px flex-1" style={{ background: token.line.default }} />
             </div>
 
@@ -1612,7 +1616,7 @@ export default function AuthPage({ mode = "signin" }) {
               {cooldown > 0 ? (
                 /* → --text-body (sentence). The `00:` prefix is carried across unchanged and
                    named in the header: at 60 seconds it reads `00:60`. */
-                <span className="text-body text-content-muted">Resend code in {formattedCooldown}</span>
+                <span className="text-body text-content-secondary">Resend code in {formattedCooldown}</span>
               ) : (
                 <CommandButton
                   intent="ghost"
@@ -1650,7 +1654,7 @@ export default function AuthPage({ mode = "signin" }) {
               }
               className="w-full justify-center"
             >
-              VERIFY &amp; CONTINUE →
+              Verify and continue
             </CommandButton>
           </form>
         )}
@@ -1667,7 +1671,7 @@ export default function AuthPage({ mode = "signin" }) {
         {/* Auth Mode Toggle Footer */}
         {!isOtpStage && (
           /* fontSize: 10 → --text-body (sentence). */
-          <p className="mt-6 text-center text-body text-content-muted">
+          <p className="mt-6 text-center text-body text-content-secondary">
             {isUp ? "Already registered on VyomQuant? " : "No account yet? "}
             <button
               type="button"
@@ -1710,16 +1714,16 @@ export default function AuthPage({ mode = "signin" }) {
         {/* Legal Links Footer. fontSize: 9 ×4 → --text-micro (Q9: the role set has no row
             for a standing navigation link either; taken at the label step and recorded). */}
         <div className="mt-4 flex justify-center gap-4 border-t border-line-default pt-4">
-          <Link to="/legal/terms" className="text-micro text-content-muted underline">
+          <Link to="/legal/terms" className="text-micro text-content-secondary underline">
             Terms
           </Link>
-          <Link to="/legal/privacy" className="text-micro text-content-muted underline">
+          <Link to="/legal/privacy" className="text-micro text-content-secondary underline">
             Privacy
           </Link>
-          <Link to="/legal/risk" className="text-micro text-content-muted underline">
+          <Link to="/legal/risk" className="text-micro text-content-secondary underline">
             Risk Disclosure
           </Link>
-          <Link to="/legal/refund" className="text-micro text-content-muted underline">
+          <Link to="/legal/refund" className="text-micro text-content-secondary underline">
             Refunds
           </Link>
         </div>

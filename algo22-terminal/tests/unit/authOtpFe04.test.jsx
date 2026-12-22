@@ -62,7 +62,7 @@ describe('FE-04: the OTP step is a real gate, not decoration', () => {
     );
     fireEvent.change(screen.getByPlaceholderText('trader@vyomquant.io'), { target: { value: email } });
     fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: password } });
-    fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
   };
 
   it('signs out the interim session the moment the password check succeeds', async () => {

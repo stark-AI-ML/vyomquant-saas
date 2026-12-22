@@ -67,7 +67,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       const passwordInput = screen.getByLabelText(/^Password$/i);
       expect(passwordInput).toBeDefined();
       expect(passwordInput.type).toBe('password');
-      expect(screen.getByRole('button', { name: /SIGN IN →/i })).toBeDefined();
+      expect(screen.getByRole('button', { name: /^Sign in$/i })).toBeDefined();
     });
 
     it('toggles password visibility when eye toggle button is clicked', () => {
@@ -98,7 +98,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
         </MemoryRouter>
       );
 
-      const submitButton = screen.getByRole('button', { name: /SIGN IN →/i });
+      const submitButton = screen.getByRole('button', { name: /^Sign in$/i });
       fireEvent.click(submitButton);
 
       expect(signInWithPasswordSpy).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(emailInput, { target: { value: 'trader@vyomquant.io' } });
       fireEvent.change(passwordInput, { target: { value: 'WrongPassword123' } });
 
-      const submitButton = screen.getByRole('button', { name: /SIGN IN →/i });
+      const submitButton = screen.getByRole('button', { name: /^Sign in$/i });
       fireEvent.click(submitButton);
 
       expect(
@@ -172,7 +172,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(passwordInput, { target: { value: 'short' } });
       fireEvent.change(confirmInput, { target: { value: 'different' } });
 
-      const submitBtn = screen.getByRole('button', { name: /CREATE ACCOUNT & SEND OTP/i });
+      const submitBtn = screen.getByRole('button', { name: /Create account and send code/i });
       fireEvent.click(submitBtn);
 
       expect(await screen.findByText(/Please choose a stronger password/i)).toBeDefined();
@@ -257,7 +257,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /agree to the/i }));
       fireEvent.click(screen.getByRole('checkbox', { name: /at least 18/i }));
       fireEvent.change(screen.getByLabelText(/which country are you in/i), { target: { value: 'IN' } });
-      fireEvent.click(screen.getByRole('button', { name: /CREATE ACCOUNT & SEND OTP/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Create account and send code/i }));
       expect(await screen.findByText(/referral code isn't valid/i)).toBeDefined();
       expect(signUpSpy).not.toHaveBeenCalled();
       expect(pr.readPendingReferral()).toBeNull();
@@ -283,7 +283,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /agree to the/i }));
       fireEvent.click(screen.getByRole('checkbox', { name: /at least 18/i }));
       fireEvent.change(screen.getByLabelText(/which country are you in/i), { target: { value: 'IN' } });
-      fireEvent.click(screen.getByRole('button', { name: /CREATE ACCOUNT & SEND OTP/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Create account and send code/i }));
       expect(await screen.findByRole('heading', { name: /Verify Your Identity/i })).toBeDefined();
       expect(pr.readPendingReferral()).toBe('GOOD1234');
       fetchSpy.mockRestore();
@@ -308,7 +308,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /agree to the/i }));
       fireEvent.click(screen.getByRole('checkbox', { name: /at least 18/i }));
       fireEvent.change(screen.getByLabelText(/which country are you in/i), { target: { value: 'IN' } });
-      fireEvent.click(screen.getByRole('button', { name: /CREATE ACCOUNT & SEND OTP/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Create account and send code/i }));
       expect(await screen.findByText(/already exists\. Sign in instead/i)).toBeDefined();
       expect(screen.queryByRole('heading', { name: /Verify Your Identity/i })).toBeNull();
       expect(signOutSpy).toHaveBeenCalled();
@@ -341,7 +341,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(emailInput, { target: { value: email } });
       fireEvent.change(passwordInput, { target: { value: 'ValidPass123!' } });
 
-      fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
       await screen.findByRole('heading', { name: /Verify Your Identity/i });
       return utils;
@@ -359,7 +359,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
     it('allows entering 6 digits across inputs and enables submit button', async () => {
       await performSuccessfulPasswordStep();
 
-      const verifyButton = screen.getByRole('button', { name: /VERIFY & CONTINUE/i });
+      const verifyButton = screen.getByRole('button', { name: /Verify and continue/i });
       expect(verifyButton.disabled).toBe(true);
 
       for (let i = 0; i < 6; i++) {
@@ -385,7 +385,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
         expect(input.value).toBe('938104'[i]);
       }
 
-      const verifyButton = screen.getByRole('button', { name: /VERIFY & CONTINUE/i });
+      const verifyButton = screen.getByRole('button', { name: /Verify and continue/i });
       expect(verifyButton.disabled).toBe(false);
     });
 
@@ -436,7 +436,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(passwordInput, { target: { value: 'ValidPass123!' } });
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+        fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
       });
 
       expect(screen.getByText(/Resend code in 00:/i)).toBeDefined();
@@ -488,7 +488,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(emailInput, { target: { value: 'quant@vyomquant.io' } });
       fireEvent.change(passwordInput, { target: { value: 'SecurePassword123!' } });
 
-      fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
       await screen.findByRole('heading', { name: /Verify Your Identity/i });
 
@@ -520,7 +520,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(screen.getByLabelText(/^Password$/i), {
         target: { value: 'SecurePassword123!' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
       await screen.findByRole('heading', { name: /Verify Your Identity/i });
 
@@ -528,7 +528,7 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       const firstInput = screen.getByLabelText('Digit 1 of 6');
       fireEvent.paste(firstInput, { clipboardData: { getData: () => '000000' } });
 
-      fireEvent.click(screen.getByRole('button', { name: /VERIFY & CONTINUE/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Verify and continue/i }));
 
       expect(
         await screen.findByText(/Invalid verification code. Please check your email or request a new code/i)
@@ -561,14 +561,14 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(screen.getByLabelText(/^Password$/i), {
         target: { value: 'SecurePassword123!' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
       await screen.findByRole('heading', { name: /Verify Your Identity/i });
 
       const firstInput = screen.getByLabelText('Digit 1 of 6');
       fireEvent.paste(firstInput, { clipboardData: { getData: () => '112233' } });
 
-      fireEvent.click(screen.getByRole('button', { name: /VERIFY & CONTINUE/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Verify and continue/i }));
 
       expect(
         await screen.findByText(/The verification code has expired. Please request a new code/i)
@@ -607,14 +607,14 @@ describe('Phase Auth — Password + Email OTP Authentication', () => {
       fireEvent.change(screen.getByLabelText(/^Password$/i), {
         target: { value: 'SecurePassword123!' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /SIGN IN →/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
       await screen.findByRole('heading', { name: /Verify Your Identity/i });
 
       const firstInput = screen.getByLabelText('Digit 1 of 6');
       fireEvent.paste(firstInput, { clipboardData: { getData: () => '749102' } });
 
-      fireEvent.click(screen.getByRole('button', { name: /VERIFY & CONTINUE/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Verify and continue/i }));
 
       await waitFor(() => {
         expect(verifyOtpSpy).toHaveBeenCalledWith({

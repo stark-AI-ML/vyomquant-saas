@@ -140,7 +140,7 @@ describe('Google OAuth Authentication Integration', () => {
       target: { value: 'SecureQuant2026!' },
     });
 
-    const submitBtn = screen.getByRole('button', { name: /SIGN IN →/i });
+    const submitBtn = screen.getByRole('button', { name: /^Sign in$/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {

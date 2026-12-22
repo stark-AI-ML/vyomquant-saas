@@ -518,7 +518,9 @@ export default function Wizard() {
           heading element at all — the first thing in the tree is the progress `<ol>` — so the
           mark is the only thing that can carry the name, and a decorative one would leave a
           screen-reader user on step one of account setup with no statement of whose setup it
-          is. If a heading is added to this route later, revisit this `alt` with it. */}
+          is. Phase 4 (auth, AU-5) made each step's title an `<h1>`, but that heading names the
+          STEP ("Secure Your Account"), not the product, so this mark is still the only thing
+          naming it and the `alt` stays. */}
       <VyomQuantLogo height={34} className="mb-8" />
 
       {/* ── Progress ──────────────────────────────────────────────────────── */}
@@ -550,7 +552,7 @@ export default function Wizard() {
                     cheapest layout yield, so the +1px has somewhere to go. */}
                 <span
                   aria-current={current ? "step" : undefined}
-                  className={`mt-1 text-center font-mono text-micro ${
+                  className={`mt-1 text-center text-micro ${
                     current ? "text-content-primary" : "text-content-secondary"
                   }`}
                 >
@@ -577,9 +579,9 @@ export default function Wizard() {
           <div>
             {/* fontSize: 18 → --text-section (heading — Q8, it names the step region).
                 `ds/SectionHeader` is not used for this pair; see the header's finding. */}
-            <h2 className="mb-1 text-section font-semibold text-content-primary">
+            <h1 className="mb-1 text-section font-semibold text-content-primary">
               Secure Your Account
-            </h2>
+            </h1>
             {/* fontSize: 11 → --text-body (sentence — Q1, and Requirement 2.3's floor). */}
             <p className="mb-5 text-body text-content-secondary">
               These settings protect your funds. Please complete all steps.
@@ -674,9 +676,9 @@ export default function Wizard() {
         {step === 1 && (
           <div>
             {/* fontSize: 18 → --text-section (heading — Q8). */}
-            <h2 className="mb-1 text-section font-semibold text-content-primary">
+            <h1 className="mb-1 text-section font-semibold text-content-primary">
               Run Your First Backtest
-            </h2>
+            </h1>
             {/* fontSize: 11 → --text-body (sentence — Q1). */}
             <p className="mb-5 text-body text-content-secondary">
               See how a simple MACD crossover strategy would have performed on BTC/USDT over the
@@ -776,9 +778,9 @@ export default function Wizard() {
         {step === 2 && (
           <div>
             {/* fontSize: 18 → --text-section (heading — Q8). */}
-            <h2 className="mb-1 text-section font-semibold text-content-primary">
+            <h1 className="mb-1 text-section font-semibold text-content-primary">
               Connect Your Exchange
-            </h2>
+            </h1>
             {/* FE-07: the exchange-select buttons, the two "API Key"/"Secret Key" `Field`s
                 and the "Test Connection" button that used to live here had no `onClick` /
                 `value` / `onChange` at all -- nothing tracked which exchange was picked,
@@ -823,9 +825,9 @@ export default function Wizard() {
         {step === 3 && (
           <div>
             {/* fontSize: 18 → --text-section (heading — Q8). */}
-            <h2 className="mb-1 text-center text-section font-semibold text-content-primary">
+            <h1 className="mb-1 text-center text-section font-semibold text-content-primary">
               Choose Your Plan
-            </h2>
+            </h1>
             {/* fontSize: 11 → --text-body (sentence — Q1). */}
             <p className="mb-6 text-center text-body text-content-secondary">
               Select a plan to unlock powerful features.
