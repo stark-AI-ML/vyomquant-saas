@@ -785,6 +785,7 @@ const tdStyle = {
   // this cell does not grow and §2.5's first yield is not owed: `whiteSpace: 'nowrap'` stays, and
   // the column alignment that carries meaning across rows is unchanged.
   fontSize: token.text.small,
+  fontFamily: token.font.mono,
   whiteSpace: 'nowrap',
 };
 
@@ -794,7 +795,6 @@ const tableCaptionStyle = {
   color: token.content.secondary,
   // fontSize: 9 → --text-micro (label)
   fontSize: token.text.micro,
-  fontFamily: token.font.mono,
   letterSpacing: 1,
   textTransform: 'uppercase',
   paddingBottom: 6,
@@ -1228,7 +1228,7 @@ const PanelNotice = ({ tone, Icon, heading, testId, children, code = null, foote
               marginTop: 4,
             }}
           >
-            Reported by the server as <code>{code}</code>.
+            Reported by the server as <code style={{ fontFamily: token.font.mono }}>{code}</code>.
           </div>
         ) : null}
       </div>
@@ -3424,30 +3424,30 @@ export default function PaperTrading() {
           >
             <li>
               Outstanding:{' '}
-              <span style={{ color: token.content.primary }}>
+              <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                 {Array.isArray(stopReport.outstanding) && stopReport.outstanding.length
                   ? stopReport.outstanding.join(', ')
                   : 'none reported'}
               </span>
             </li>
             <li>
-              Finals committed: <span style={{ color: token.content.primary }}>{String(stopReport.finals_committed)}</span>
+              Finals committed: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{String(stopReport.finals_committed)}</span>
             </li>
             <li>
-              Finals reason: <span style={{ color: token.content.primary }}>{stopReport.finals_reason ?? 'none'}</span>
+              Finals reason: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{stopReport.finals_reason ?? 'none'}</span>
             </li>
             <li>
               Finals stale:{' '}
-              <span style={{ color: token.content.primary }}>
+              <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                 {stopReport.stale === null || stopReport.stale === undefined ? NOT_REPORTED : String(stopReport.stale)}
               </span>
             </li>
             <li>
-              Loop settled: <span style={{ color: token.content.primary }}>{String(stopReport.loop_settled)}</span>
+              Loop settled: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{String(stopReport.loop_settled)}</span>
             </li>
             <li>
               Channel registrations closed:{' '}
-              <span style={{ color: token.content.primary }}>
+              <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                 {stopReport.registrations_closed === null || stopReport.registrations_closed === undefined
                   ? NOT_REPORTED
                   : formatCount(stopReport.registrations_closed)}
@@ -3511,19 +3511,19 @@ export default function PaperTrading() {
           >
             <li>
               Restored capital:{' '}
-              <span style={{ color: token.content.primary }}>
+              <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                 {formatMinorUnits(resetReport.initial_capital_minor, sessionCurrency) ?? NOT_REPORTED} {sessionCurrency}
               </span>
             </li>
             <li>
-              Orders cancelled: <span style={{ color: token.content.primary }}>{formatCount(resetReport.cancelled_orders?.length) ?? '0'}</span>
+              Orders cancelled: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{formatCount(resetReport.cancelled_orders?.length) ?? '0'}</span>
             </li>
             <li>
               Orders not cancellable:{' '}
-              <span style={{ color: token.content.primary }}>{formatCount(resetReport.orders_not_cancellable?.length) ?? '0'}</span>
+              <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{formatCount(resetReport.orders_not_cancellable?.length) ?? '0'}</span>
             </li>
             <li>
-              Positions closed: <span style={{ color: token.content.primary }}>{formatCount(resetReport.closed_positions?.length) ?? '0'}</span>
+              Positions closed: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{formatCount(resetReport.closed_positions?.length) ?? '0'}</span>
             </li>
           </ul>
           </ReportDetail>
@@ -3582,7 +3582,7 @@ export default function PaperTrading() {
               <div style={{ color: token.content.secondary, fontSize: token.text.body }}>
                 {/* fontSize: 9 → --text-body (sentence). */}
                 Starting capital{' '}
-                <span style={{ color: token.content.primary }}>
+                <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                   {formatMinorUnits(session?.initial_capital_minor, sessionCurrency) ?? NOT_REPORTED} {sessionCurrency}
                 </span>
               </div>
@@ -4304,7 +4304,7 @@ export default function PaperTrading() {
                 {/* fontSize: 9 → --text-body (sentence). §2.6 groups this with the panel's notes
                     rather than with its labels: it is a prose line naming where the market data
                     came from, and it reads on the same line as the feed note above it. */}
-                Source: <span style={{ color: token.content.primary }}>{session?.market_data_source ?? NOT_REPORTED}</span>
+                Source: <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{session?.market_data_source ?? NOT_REPORTED}</span>
               </div>
               <SimulatedTag />
             </div>
@@ -4481,14 +4481,14 @@ export default function PaperTrading() {
                     }}
                   >
                     Keeping the latest{' '}
-                    <span style={{ color: token.content.primary }}>
+                    <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                       {formatCount(retained.events.length)} / {formatCount(MAX_RETAINED_EVENTS)} events
                     </span>
                     ,{' '}
-                    <span style={{ color: token.content.primary }}>
+                    <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>
                       {formatCount(retained.ticks.length)} / {formatCount(MAX_RETAINED_TICKS)} ticks
                     </span>
-                    , and up to <span style={{ color: token.content.primary }}>{formatCount(MAX_CHART_POINTS_PER_SERIES)}</span>{' '}
+                    , and up to <span style={{ color: token.content.primary, fontFamily: token.font.mono }}>{formatCount(MAX_CHART_POINTS_PER_SERIES)}</span>{' '}
                     points per chart. The oldest are discarded first.
                     {retained.eventsDiscarded > 0 || retained.ticksDiscarded > 0
                       ? ` ${formatCount(retained.eventsDiscarded)} event(s) and ${formatCount(retained.ticksDiscarded)} tick(s) have been discarded by that bound — they remain readable from the session's event log.`

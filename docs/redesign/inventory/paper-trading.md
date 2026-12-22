@@ -106,3 +106,12 @@ Screenshots are in `docs/redesign/phase4/paper/`:
 - **Screenshots:** in `phase4/paper/final/`.
 - **Landing:** untouched by this diff, so landing LCP, CLS and bundle size were not re-measured.
 - **Still unverified:** every populated state (Q1).
+
+### Reviewer agent (separate session)
+
+The reviewer found one high, one medium and two low issues. Every change below came after the review, and build, lint, the matrix and Playwright were re-run with the same results.
+- **High (fixed).** Table cells had lost monospace and the table caption had gained it, because I swapped two neighbouring styles while editing. `tdStyle` is mono again, and the caption is sans.
+- **Medium (fixed).** Reported values shown inside sentences now render in the mono token. There are 15 spans: the stop and reset reports, starting capital, retention counts and the market data source.
+- **Medium (kept as is).** Timestamps and figures inside hint sentences, such as "Candle …" and "… below the peak", are prose with a figure in them. They stay sans, with tabular numerals.
+- **Low (fixed).** The server refusal `<code>` uses the mono token.
+- **Low (fixed).** The caption is sans, as the High fix above describes.
