@@ -4,7 +4,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 
 ## Current phase
 
-**Phase 3 (the builder and app shell) is complete (2026-12-22).** Every step is on `main`: 3e scroll fix (#582), 3a (#584), 3c, 3b and 3d together (#609; they had been merged into the stacked branches, not main), and the rest of 3e (#610). Next: Phase 4 (remaining pages, one PR per page), which needs its own plan and approval first.
+**Phase 3 (the builder and app shell) is complete (2026-12-22).** Every step is on `main`: 3e scroll fix (#582), 3a (#584), 3c, 3b and 3d together (#609; they had been merged into the stacked branches, not main), and the rest of 3e (#610). Next: Phase 4 (remaining pages, one PR per page). Its plan is written (`phase4-plan.md`) and awaits approval.
 
 ## Done
 
@@ -35,7 +35,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 - [x] Phase 3, step 4 (3b) merged (PR #609): one zoom cluster, on the canvas (the toolbar's zoom in, zoom out and fit view are gone, Q4), restyled to tokens in both themes with the attribution kept; React Flow's interactivity toggle removed, because it could turn dragging and connecting back on under a deployed version's read-only lock; every fit capped at 100%, so a first drop lands at natural size (was up to 2x); lane labels never ellipsised (a lane too narrow for its name, as at 1024, shows its icon and number, with the full label kept in its accessible text and title). Also fixed: in review mode (768–1023px) the canvas rendered 0px wide on `main`, so a strategy opened there showed nothing; a new layout spec covers it. Screenshots are in `phase3/3b/`.
 - [x] Phase 3, step 5 (3d) merged (PR #609): the empty canvas offers two actions instead of a monospace hint: "Add a data block" (opens the library, clears a search that hides Market Data, expands it and focuses its first add button, so Enter adds a block; a ring marks it after a pointer click too) and "Start from a template" (`/app/strategies?templates=1`, the F1 quick start). The DATA sentence is unchanged under them. Review mode keeps its own sentence with no actions. Screenshots are in `phase3/3d/`.
 - [x] Phase 3, step 6 (rest of 3e) merged (PR #610): twelve sidebar entries, a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill names the price stream. Screenshots are in `phase3/3e/`.
-- [ ] Phase 4: remaining pages, one PR per page.
+- [ ] Phase 4: remaining pages, one PR per page. Inventory (`inventory/pages.md`) and plan (`phase4-plan.md`) written 2026-12-22; plan awaiting approval and answers to Q1–Q5.
 
 ## Decisions
 
