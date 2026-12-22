@@ -851,20 +851,22 @@ Four mechanisms, all structural:
 
 ### 6.3 Sidebar information architecture (Requirements 2.1, 2.3, 2.4)
 
-Requirement 2.1 fixes the set to exactly ten entries. Grouped by trading workflow:
+Requirement 2.1 fixes the set. It was ten entries; Portfolio was later removed (PORTFOLIO-REMOVED-01), and Phase 3e of the redesign added TradingView alerts, Leaderboard and Copy trading (decision Q1, 2026-12-17), so it is now twelve. Grouped by trading workflow:
 
 | Group | Entries | Route |
 | --- | --- | --- |
 | **Monitor** | Dashboard | `/app/dashboard` |
 | | Live Trading | `/app/live-trading` |
-| | Portfolio | `/app/portfolio` |
 | **Build & Test** | Strategies | `/app/strategies` |
 | | Strategy Builder | `/app/builder` |
 | | Backtester | `/app/backtest` |
+| | TradingView alerts | `/app/tradingview` |
 | **Review** | Signal Trace | `/app/signal-trace` |
 | | Trade History | `/app/trades` |
 | **Practise & Discover** | Paper Trading | `/app/paper-trading` |
 | | Marketplace | `/app/marketplace` |
+| | Leaderboard | `/app/leaderboard` |
+| | Copy trading | `/app/copy-trading` |
 
 Group order follows the trader's loop: *is everything OK → build and validate → understand what happened → rehearse and find more.* `Portfolio` sits under Monitor rather than Review because Requirement 10 frames it as current exposure, not history.
 

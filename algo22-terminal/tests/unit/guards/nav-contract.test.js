@@ -167,10 +167,13 @@ const REQUIREMENT_2_1_LABELS = Object.freeze([
   'Strategies',
   'Strategy Builder',
   'Backtester',
+  'TradingView alerts', // Phase 3e (Q1)
   'Live Trading',
   'Signal Trace',
   'Trade History',
   'Marketplace',
+  'Leaderboard', // Phase 3e (Q1)
+  'Copy trading', // Phase 3e (Q1)
   'Paper Trading',
 ]);
 
@@ -188,10 +191,13 @@ const SIDEBAR_IA = Object.freeze([
   Object.freeze({ id: 'strategies', label: 'Strategies', path: '/app/strategies' }),
   Object.freeze({ id: 'builder', label: 'Strategy Builder', path: '/app/builder' }),
   Object.freeze({ id: 'backtest', label: 'Backtester', path: '/app/backtest' }),
+  Object.freeze({ id: 'tradingview', label: 'TradingView alerts', path: '/app/tradingview' }),
   Object.freeze({ id: 'signal-trace', label: 'Signal Trace', path: '/app/signal-trace' }),
   Object.freeze({ id: 'trades', label: 'Trade History', path: '/app/trades' }),
   Object.freeze({ id: 'paper-trading', label: 'Paper Trading', path: '/app/paper-trading' }),
   Object.freeze({ id: 'marketplace', label: 'Marketplace', path: '/app/marketplace' }),
+  Object.freeze({ id: 'leaderboard', label: 'Leaderboard', path: '/app/leaderboard' }),
+  Object.freeze({ id: 'copy-trading', label: 'Copy trading', path: '/app/copy-trading' }),
 ]);
 
 /** The five keys §6.3's declaration gives an entry. Nothing else is an entry field. */
@@ -515,7 +521,7 @@ describe('nav-contract: the ten entries', () => {
     // requirement is still a failure.
     expect(new Set(NAV_ENTRIES.map((e) => e.label))).toEqual(new Set(REQUIREMENT_2_1_LABELS));
     expect(new Set(SIDEBAR_IA.map((e) => e.label))).toEqual(new Set(REQUIREMENT_2_1_LABELS));
-    expect(REQUIREMENT_2_1_LABELS).toHaveLength(9); // less Portfolio (PORTFOLIO-REMOVED-01)
+    expect(REQUIREMENT_2_1_LABELS).toHaveLength(12); // less Portfolio (PORTFOLIO-REMOVED-01), plus Phase 3e's three (Q1)
   });
 });
 
