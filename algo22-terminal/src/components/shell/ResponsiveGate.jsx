@@ -748,7 +748,10 @@ export function ResponsiveGate({ pathname, children }) {
             variant="strip"
             title={`Monitoring only. Trading controls need a screen at least ${VIEWPORT[MINIMUM_SUPPORTED_VIEWPORT].min}px wide.`}
           >
-            Figures here are live. Deploying, pausing, stopping and order actions are
+            {/* Phase 4 (PT-5): Paper Trading's figures are simulated, so "live" there would
+                misstate them. Every other read-only route keeps the sentence unchanged. */}
+            {activeNavId(pathname) === 'paper-trading' ? 'Figures here are simulated.' : 'Figures here are live.'}
+            {' '}Deploying, pausing, stopping and order actions are
             withheld on this screen size — open the terminal on a tablet or larger to act.
           </Alert>
         ) : null}

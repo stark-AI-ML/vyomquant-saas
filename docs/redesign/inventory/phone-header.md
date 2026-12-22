@@ -41,6 +41,7 @@ Below 768px, `ds/PageHeader` let the title yield to the controls beside it. At 3
 - **Matrix:** six routes at 1440, 1280, 1024, 768, 430, 390 and 320, in dark and light, with reduced motion on and off.
   - 0 horizontal overflow.
   - The header is 64px everywhere.
-  - axe is clean, apart from the 22 Paper Trading contrast nodes that #619 fixes; this branch starts from `main`.
+  - axe is clean, apart from the 22 Paper Trading contrast nodes that #619 fixes; this branch started from the older `main`. After `main` (with #619) was merged in, Paper Trading at 320, 390 and 1440 shows 0 axe serious or critical, 0 overflow, the full title, and the stream chip in the phone row (`paper-trading-390-dark-merged.jpg`).
 - **Screenshots:** phone captures in `phase4/phone-header/`, with the full table in `matrix.txt`.
+- **Reviewer agent:** no high or medium findings. Its one low finding, a comment left behind when the chip moved, is fixed.
 - **Unverified:** populated states (Q1).

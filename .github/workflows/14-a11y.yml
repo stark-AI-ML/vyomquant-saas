@@ -85,9 +85,13 @@ on:
   push:
     branches: [main]
 
-# A second push to the same branch makes the first run's answer irrelevant.
+# On a pull request, a second push makes the first run's answer irrelevant, so it is cancelled.
+# On `main` every commit gets its own group: the deploy gates need a verdict for the exact SHA,
+# and a second merge used to cancel the first one's run and so block its deploy. Turning
+# cancel-in-progress off would not be enough, because GitHub still drops a QUEUED run when a
+# newer one joins the same group.
 concurrency:
-  group: a11y-${{ github.ref }}
+  group: a11y-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 permissions:

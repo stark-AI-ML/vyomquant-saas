@@ -514,3 +514,20 @@ describe('width observation', () => {
   });
 });
 
+describe('read-only banner wording (Phase 4, PT-5)', () => {
+  it('says the figures are simulated on Paper Trading and live on every other read-only route', () => {
+    setWidth(390);
+    const paper = render(<ResponsiveGate pathname="/app/paper-trading"><AppContent /></ResponsiveGate>);
+    expect(paper.container.textContent).toContain('Figures here are simulated.');
+    expect(paper.container.textContent).not.toContain('Figures here are live.');
+    paper.unmount();
+
+    for (const id of READ_ONLY_ROUTES.filter((route) => route !== 'paper-trading')) {
+      const entry = NAV_ENTRIES.find((nav) => nav.id === id);
+      const other = render(<ResponsiveGate pathname={entry.path}><AppContent /></ResponsiveGate>);
+      expect(other.container.textContent).toContain('Figures here are live.');
+      expect(other.container.textContent).not.toContain('Figures here are simulated.');
+      other.unmount();
+    }
+  });
+});

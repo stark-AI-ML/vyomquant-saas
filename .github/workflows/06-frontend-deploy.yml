@@ -16,6 +16,14 @@ on:
         type: boolean
         default: false
 
+# One frontend deploy at a time, in order. Two merges close together can both pass the gate, and
+# without this they would sync the same bucket at once, or the older one could finish last.
+# A running deploy is never cancelled half-way through a sync. If several commits queue behind
+# it, GitHub keeps only the newest, which contains the others.
+concurrency:
+  group: frontend-deploy-production
+  cancel-in-progress: false
+
 env:
   AWS_REGION: ap-southeast-1
   S3_BUCKET: vyomquant-frontend
