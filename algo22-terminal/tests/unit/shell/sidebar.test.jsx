@@ -73,7 +73,7 @@ describe('Sidebar: the entries come from NAV_GROUPS', () => {
     const links = navLinks();
 
     expect(links).toHaveLength(NAV_ENTRIES.length);
-    expect(links).toHaveLength(9);
+    expect(links).toHaveLength(12);
     expect(links.map((a) => a.getAttribute('data-nav-id'))).toEqual(
       NAV_ENTRIES.map((e) => e.id),
     );

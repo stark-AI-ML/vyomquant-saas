@@ -48,11 +48,14 @@
  * `activeNavId` answer differently on consecutive calls with the same input.
  *
  * ---------------------------------------------------------------------------
- * THE SET IS FIXED AT NINE (Requirement 2.1, less Portfolio)
+ * THE SET IS FIXED AT TWELVE (Requirement 2.1, less Portfolio, plus Phase 3e)
  * ---------------------------------------------------------------------------
  * Requirement 2.1 named ten entries; PORTFOLIO-REMOVED-01 (2026-11-15) dropped
  * `portfolio` -- an investor's holdings view on an algo-trading platform, every figure of
- * which the Dashboard, Live Trading and Paper Trading already show -- so nine remain.
+ * which the Dashboard, Live Trading and Paper Trading already show -- so nine remained.
+ * Redesign Phase 3e (Q1, 2026-12-17) added `tradingview` under Build & Test and
+ * `leaderboard` and `copy-trading` under Practise & Discover: three working routes the
+ * sidebar could not reach.
  * `tests/unit/guards/nav-contract.test.js` (task 8.2) holds this file to that number and to an icon plus a label on each one
  * (Requirement 2.4). Changes from the thirteen entries `Sidebar.jsx` renders today:
  *
@@ -80,8 +83,11 @@ import {
   Layers,
   LayoutDashboard,
   Radio,
+  Copy,
   Receipt,
   Store,
+  Trophy,
+  Webhook,
   Workflow,
 } from 'lucide-react';
 
@@ -139,8 +145,10 @@ export const NAV_GROUPS = freezeNavGroups([
         icon: Layers,
         path: '/app/strategies',
         // `(\/|$)` is what picks up `/app/strategies/:strategyId` → `StrategyDetail`.
-        // F4: TradingView alerts are a way of creating and driving a strategy.
-        matches: [/^\/app\/strategies(\/|$)/i, /^\/app\/tradingview(\/|$)/i],
+        // `/app/tradingview` used to be matched here too (F4); Phase 3e gave it its own
+        // entry, which also takes it out of the phone read-only tier `strategies` is in
+        // (MOBILE-RO-01): the page creates webhook URLs, and no audit approved it.
+        matches: [/^\/app\/strategies(\/|$)/i],
       },
       {
         id: 'builder',
@@ -159,6 +167,14 @@ export const NAV_GROUPS = freezeNavGroups([
         // `(er)?` is the `/app/backtester` alias `App.jsx` declares alongside
         // `/app/backtest`. Both render `Backtester`; both must highlight this entry.
         matches: [/^\/app\/backtest(er)?(\/|$)/i],
+      },
+      {
+        // Phase 3e (Q1): F4's page had a route and no way in from the sidebar.
+        id: 'tradingview',
+        label: 'TradingView alerts',
+        icon: Webhook,
+        path: '/app/tradingview',
+        matches: [/^\/app\/tradingview(\/|$)/i],
       },
     ],
   },
@@ -199,15 +215,30 @@ export const NAV_GROUPS = freezeNavGroups([
         label: 'Marketplace',
         icon: Store,
         path: '/app/marketplace',
-        // F3: the leaderboard is the marketplace ranked by verified results; F5: copy trading.
-        matches: [/^\/app\/marketplace(\/|$)/i, /^\/app\/leaderboard(\/|$)/i, /^\/app\/copy-trading(\/|$)/i],
+        matches: [/^\/app\/marketplace(\/|$)/i],
+      },
+      {
+        // Phase 3e (Q1): F3 and F5 get their own entries. Until then both highlighted
+        // Marketplace and neither was reachable from the sidebar.
+        id: 'leaderboard',
+        label: 'Leaderboard',
+        icon: Trophy,
+        path: '/app/leaderboard',
+        matches: [/^\/app\/leaderboard(\/|$)/i],
+      },
+      {
+        id: 'copy-trading',
+        label: 'Copy trading',
+        icon: Copy,
+        path: '/app/copy-trading',
+        matches: [/^\/app\/copy-trading(\/|$)/i],
       },
     ],
   },
 ]);
 
 /**
- * The nine entries, group structure flattened away, in sidebar order. What the
+ * The twelve entries, group structure flattened away, in sidebar order. What the
  * `nav-contract` guard counts and what anything needing "every nav destination" — the
  * responsive sweep's route registry, Property 3's generator — should iterate.
  */

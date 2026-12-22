@@ -464,13 +464,14 @@ const APP_ROUTES = appRoutes(DECLARED_ROUTES);
 
 describe('nav-contract: the ten entries', () => {
   it('flattens to exactly ten, with no duplicate id, label or path', () => {
-    // Nine since PORTFOLIO-REMOVED-01 dropped `portfolio`.
-    expect(NAV_ENTRIES).toHaveLength(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.id)).size).toBe(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.label)).size).toBe(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.path)).size).toBe(9);
+    // Nine since PORTFOLIO-REMOVED-01 dropped `portfolio`; twelve since redesign Phase 3e
+    // added TradingView alerts, Leaderboard and Copy trading (Q1).
+    expect(NAV_ENTRIES).toHaveLength(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.id)).size).toBe(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.label)).size).toBe(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.path)).size).toBe(12);
     // The flatten is the whole table, not one group of it.
-    expect(NAV_GROUPS.reduce((n, g) => n + g.entries.length, 0)).toBe(9);
+    expect(NAV_GROUPS.reduce((n, g) => n + g.entries.length, 0)).toBe(12);
   });
 
   it('is §6.3 ids, no more and no fewer', () => {
