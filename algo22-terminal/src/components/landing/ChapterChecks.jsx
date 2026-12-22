@@ -100,6 +100,7 @@ export default function ChapterChecks() {
             title="Designed to break your strategy, not flatter it"
             body="A single backtest is the easiest number in finance to fool yourself with. Monte Carlo re-runs it under randomised execution conditions and walk-forward refuses to score a parameter on the data that chose it."
             cta="Run a backtest"
+            more={{ label: 'What a backtest measures, and what it cannot', to: '/features/backtesting' }}
           />
         </div>
       </div>

@@ -20,8 +20,10 @@
  *
  * SCROLL BEHAVIOUR
  * ----------------
- * `scrollIntoView` relies on `html { scroll-behavior: smooth }` from `index.css`, which the global
- * `prefers-reduced-motion` block in `tokens.css` already collapses. Nothing extra is needed here.
+ * The section entries are real links to `/#<id>`, not buttons. This header is also on `/download`,
+ * `/marketplace` and `/features/backtesting`, where the sections do not exist: a button that looked
+ * for `#pricing` there did nothing, and a crawler could not follow it anywhere. `LandingPage` owns
+ * the scroll, through `useHashScroll`.
  *
  * The mobile sheet closes on Escape and locks body scroll while open — it covers the viewport, so
  * a page scrolling behind it is a trap rather than an affordance.
@@ -35,12 +37,13 @@ import { ArrowRight, Menu, X } from 'lucide-react'
 // lazy: both are above the fold on every public route and neither carries runtime state.
 import SocialMediaLinks from '../brand/SocialMediaLinks'
 import VyomQuantLogo from '../brand/VyomQuantLogo'
+import { sectionPath } from './sectionLinks'
 
 /**
  * The page's bands, in order (direction B, docs/redesign/phase1-plan.md). Every `href` must
  * resolve on `/`; `landingSections.test.jsx` › `resolves every in-page scroll target` holds that.
  *
- * Seven buttons plus Download do not fit beside the brand and the two account controls below
+ * Seven links plus Download do not fit beside the brand and the two account controls below
  * 1024px, so from 768px to 1023px the burger menu carries them and only the account controls
  * stay in the bar. That band used to fit five buttons (LAYOUT-OVF-05, below).
  */
@@ -56,6 +59,9 @@ const SECTIONS = [
 
 /** D8: the desktop app is offered from the nav and the footer only, as a route, never a file. */
 const DOWNLOAD = { label: 'Download', to: '/download' }
+
+/** A route, like Download. In the bar from 1280px, where the row has room for a ninth entry. */
+const BACKTESTING = { label: 'Backtesting', to: '/features/backtesting' }
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -81,12 +87,6 @@ export default function Navbar() {
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [menuOpen])
-
-  const goToSection = (href) => {
-    setMenuOpen(false)
-    const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
-  }
 
   return (
     <>
@@ -143,15 +143,20 @@ export default function Navbar() {
             */}
             <div className="hidden items-center gap-4 lg:flex xl:gap-6">
               {SECTIONS.map(({ label, href }) => (
-                <button
+                <Link
                   key={label}
-                  type="button"
-                  onClick={() => goToSection(href)}
+                  to={sectionPath(href)}
                   className="whitespace-nowrap text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
                 >
                   {label}
-                </button>
+                </Link>
               ))}
+              <Link
+                to={BACKTESTING.to}
+                className="hidden text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary xl:inline"
+              >
+                {BACKTESTING.label}
+              </Link>
               <Link
                 to={DOWNLOAD.to}
                 className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
@@ -193,15 +198,22 @@ export default function Navbar() {
         <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-canvas px-6 pb-10 pt-24 lg:hidden">
           <div className="flex flex-col gap-1">
             {SECTIONS.map(({ label, href }) => (
-              <button
+              <Link
                 key={label}
-                type="button"
-                onClick={() => goToSection(href)}
+                to={sectionPath(href)}
+                onClick={() => setMenuOpen(false)}
                 className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
               >
                 {label}
-              </button>
+              </Link>
             ))}
+            <Link
+              to={BACKTESTING.to}
+              onClick={() => setMenuOpen(false)}
+              className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
+            >
+              {BACKTESTING.label}
+            </Link>
             <Link
               to={DOWNLOAD.to}
               onClick={() => setMenuOpen(false)}

@@ -6,6 +6,7 @@ import VyomQuantLogo from './components/brand/VyomQuantLogo';
 import CookieConsent from './components/legal/CookieConsent';
 import PageViewTracker from './analytics/PageViewTracker';
 import RouteMetadata from './seo/RouteMetadata';
+import ScrollToTop from './components/ScrollToTop';
 import { AUTH_REDIRECT_PATH } from './config';
 
 // Public routes (lazy)
@@ -393,6 +394,7 @@ export default function AppWrapper() {
       <CookieConsent />
       <PageViewTracker />
       <RouteMetadata />
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<RootRoute />} />
         <Route path="/download" element={<Suspense fallback={PUBLIC_FALLBACK}><DownloadPage /></Suspense>} />
