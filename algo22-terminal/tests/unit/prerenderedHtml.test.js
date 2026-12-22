@@ -35,6 +35,7 @@ import {
   canonicalUrlFor,
   pageMetaFor,
 } from '../../src/seo/canonical.js';
+import { checkLinks, findErrorStates } from '../../src/seo/prerenderedChecks.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -115,6 +116,37 @@ describe('prerender wiring', () => {
     }
     // The shell the function sends application routes to is the untouched index.html.
     expect(fn).toContain("var SHELL_DOCUMENT = '/index.html'");
+  });
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * The checks themselves — always runs, so a check that cannot fail is caught here
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+describe('prerendered document checks', () => {
+  const home = '<a href="/download">D</a><h2 id="pricing">P</h2>';
+
+  it('finds an error by its panel state and by its headline', () => {
+    expect(findErrorStates('<section data-panel-state="error"></section>')).toHaveLength(1);
+    expect(findErrorStates('<p>Could not load the marketplace</p>')).toHaveLength(1);
+    expect(findErrorStates('<section data-panel-state="loading"><p>Ready</p></section>')).toEqual([]);
+  });
+
+  it('does not mistake prose or script for an error', () => {
+    expect(findErrorStates('<p>Why it says Could not load the marketplace, sometimes.</p>')).toEqual([]);
+    expect(findErrorStates('<script>"Could not load the marketplace"</script>')).toEqual([]);
+  });
+
+  it('finds an orphan, an unknown page and a missing section', () => {
+    const { broken, orphans } = checkLinks(new Map([
+      ['/', `${home}<a href="/nope">x</a><a href="/#gone">y</a>`],
+      ['/download', '<a class="b" href="https://www.vyomquant.in/#pricing">P</a>'],
+      ['/marketplace', '<a href="https://example.com/x">out</a><a href="/downloads/a.exe">f</a>'],
+    ]));
+    expect(broken).toHaveLength(2);
+    expect(broken.join()).toContain('/nope');
+    expect(broken.join()).toContain('#gone');
+    expect(orphans).toEqual(['/marketplace']);
   });
 });
 
@@ -265,11 +297,43 @@ whenPrerendered('prerendered documents', () => {
     }
   });
 
-  it('render the 404 document from the app, with no canonical', () => {
+  it('publish no error state', () => {
+    // /marketplace shipped "Could not load the marketplace" as its only content.
+    for (const page of SITEMAP_PAGES) {
+      expect(findErrorStates(read(documentFor(page.path))), page.path).toEqual([]);
+    }
+  });
+
+  it('introduce the marketplace without a request, and claim no listing count', () => {
+    const html = read(documentFor('/marketplace'));
+    expect(html).toContain('How the strategy marketplace works');
+    expect(html).toMatch(/aria-label="Main Navigation"/);
+    expect(html).not.toMatch(/>\s*0 (?:featured|trending|on this page)/);
+  });
+
+  it('offer every platform on /download and detect none', () => {
+    const html = read(documentFor('/download'));
+    for (const platform of ['windows', 'macos', 'linuxAppImage', 'linuxDeb']) {
+      expect(html).toContain(`data-download-platform="${platform}"`);
+    }
+    expect(html).not.toContain('Detected your Operating System');
+  });
+
+  it('link only to pages that exist, and leave none unlinked', () => {
+    const { broken, orphans } = checkLinks(
+      new Map(SITEMAP_PAGES.map((page) => [page.path, read(documentFor(page.path))])),
+    );
+    expect(broken).toEqual([]);
+    expect(orphans).toEqual([]);
+  });
+
+  it('render the 404 document from the app, with its own title, noindex and no canonical', () => {
     const notFound = read(path.join(DIST, '404.html'));
     expect(notFound).toMatch(/<h1[\s>]/);
     // canonical.js returns null for an unknown path and RouteMetadata removes the tag, so a
     // 404 must not claim to be a duplicate of the homepage.
     expect(count(notFound, /rel="canonical"/g)).toBe(0);
+    expect(notFound).toMatch(/<title>Page not found/);
+    expect(notFound).toMatch(/<meta name="robots" content="noindex">/);
   });
 });

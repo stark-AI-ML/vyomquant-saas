@@ -53,7 +53,7 @@
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -445,6 +445,44 @@ describe('Marketplace: a schema fault is not an empty catalogue', () => {
       expect(document.querySelector('[data-empty-variant]')).not.toBeNull();
     });
     expect(document.querySelector('[data-panel-state="unavailable"]')).toBeNull();
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────────────────────────
+// BLOCK 3b — the first load arrives once, instead of being pushed down the screen
+// ────────────────────────────────────────────────────────────────────────────────────────
+
+describe('Marketplace: the catalogue waits for the sections above it', () => {
+  it('holds one skeleton, and claims no count, until the curated reads answer', async () => {
+    let answer;
+    library.trending.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    mount();
+    await waitFor(() => expect(library.browse).toHaveBeenCalled());
+    await act(async () => {});
+
+    expect(document.querySelectorAll('[data-panel-state="loading"]')).toHaveLength(1);
+    expect(document.querySelector('[data-listing-card]')).toBeNull();
+    expect(pageText()).not.toMatch(/\d+ (featured|trending|on this page)/);
+
+    await act(async () => answer({ items: [TRENDING] }));
+    await screen.findByRole('button', { name: /Helios Reversion/i });
+    expect(document.querySelector('[data-listing-card="trending"]')).not.toBeNull();
+    expect(pageText()).toContain('1 trending');
+  });
+
+  it('does not wait forever for a curated read that never answers', async () => {
+    library.featured.mockReturnValue(new Promise(() => {}));
+    mount();
+    await screen.findByRole('button', { name: /Helios Reversion/i }, { timeout: 4000 });
+  });
+
+  it('shows a failed catalogue at once, without waiting for the curated reads', async () => {
+    library.featured.mockReturnValue(new Promise(() => {}));
+    library.browse.mockRejectedValue(new Error('network'));
+    mount();
+    await waitFor(() =>
+      expect(document.querySelector('[data-panel-state="error"]')).not.toBeNull(),
+    );
   });
 });
 

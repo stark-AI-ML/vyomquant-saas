@@ -42,6 +42,7 @@ const SignalTrace         = lazy(() => import('./pages/SignalTrace'));
 const StrategyBuilder     = lazy(() => import('./pages/StrategyBuilder'));
 const Backtester          = lazy(() => import('./pages/Backtester'));
 const StrategyMarketplace = lazy(() => import('./pages/StrategyMarketplace'));
+const PublicMarketplace = lazy(() => import('./pages/PublicMarketplace'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const TradingView = lazy(() => import('./pages/TradingView'));
 const CopyTrading = lazy(() => import('./pages/CopyTrading'));
@@ -405,7 +406,7 @@ export default function AppWrapper() {
         <Route path="/legal/risk" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="risk" /></Suspense>} />
         <Route path="/legal/refund" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="refund" /></Suspense>} />
 
-        <Route path="/marketplace" element={<Suspense fallback={PUBLIC_FALLBACK}><StrategyMarketplace /></Suspense>} />
+        <Route path="/marketplace" element={<Suspense fallback={PUBLIC_FALLBACK}><PublicMarketplace /></Suspense>} />
 
         <Route path="/blog" element={<Suspense fallback={PUBLIC_FALLBACK}><BlogHome /></Suspense>} />
         <Route path="/blog/category/:category" element={<Suspense fallback={PUBLIC_FALLBACK}><BlogCategory /></Suspense>} />
