@@ -50,7 +50,7 @@ This initiative redefines the frontend UX direction: VyomQuant is an intelligent
 
 #### Acceptance Criteria
 
-1. THE Application_Shell SHALL render a sidebar containing exactly these navigation entries, grouped by trading workflow: Dashboard, Strategies, Strategy Builder, Backtester, Live Trading, Signal Trace, Portfolio, Trade History, Marketplace, Paper Trading.
+1. THE Application_Shell SHALL render a sidebar containing exactly these navigation entries, grouped by trading workflow: Dashboard, Strategies, Strategy Builder, Backtester, TradingView alerts, Live Trading, Signal Trace, Trade History, Marketplace, Leaderboard, Copy trading, Paper Trading. (Portfolio removed by PORTFOLIO-REMOVED-01; TradingView alerts, Leaderboard and Copy trading added by redesign Phase 3e, decision Q1.)
 2. WHEN a trader navigates between any two in-scope pages, THE Application_Shell SHALL keep the sidebar and top bar dimensions and position unchanged, producing no layout shift of shell elements.
 3. WHEN a trader is on an in-scope page, THE Application_Shell SHALL display a visually distinct active state on the corresponding navigation entry.
 4. THE Application_Shell SHALL display each navigation entry with both an icon and a text label.

@@ -48,6 +48,8 @@ import { alpha } from '../design/alpha';
 // PROFILE-REORG-01 / Task 10: preferences live with the notifications they govern, not on
 // Profile. Self-contained — it reads and writes its own settings, so this page passes nothing.
 import { NotificationPreferences } from './NotificationPreferences';
+import { PageHeader } from './ds/PageHeader';
+import { CommandButton } from './ds/CommandButton';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CATEGORY CONFIGURATION
@@ -296,114 +298,40 @@ function NotificationCenter() {
     }}>
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ background: `${alpha(token.brand.base, 8)}`, border: `1px solid ${alpha(token.brand.base, 25)}`, borderRadius: 10, padding: 8 }}>
-              <Bell size={24} color={token.brand.base} />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <h1 style={{ fontSize: token.text.page /* was 22: h1 page title */, fontWeight: 800, color: token.content.primary, margin: 0, letterSpacing: '-0.02em' }}>
-                  Notifications
-                </h1>
-                {unreadCount > 0 && (
-                  <span style={{
-                    background: token.brand.base,
-                    // `content.inverse` (#080A0E) is the declared colour for a glyph on a
-                    // brand fill. This was pure `#000`, which is not in the palette — the
-                    // same substitution `pages/Billing.jsx` and `pages/Wizard.jsx` made.
-                    color: token.content.inverse,
-                    fontSize: token.text.micro /* was 11: unread count chip */,
-                    padding: '2px 8px',
-                    borderRadius: 12,
-                    fontWeight: 700
-                  }}>
-                    {unreadCount} unread
-                  </span>
-                )}
-              </div>
-              {/*
-                A11Y-01: `content.secondary`, not `content.muted`. `tokens.css` declares
-                `--color-content-muted` NON-TEXT ONLY, and its light-theme ratio was measured
-                against the panel (#FFFFFF); on the app canvas (#F4F6F8) this measures 4.46:1
-                against the 4.5:1 body minimum, which axe reported on this route.
-              */}
-              <p style={{ margin: '2px 0 0', fontSize: token.text.body /* was 13: sentence */, color: token.content.secondary }}>
-                Trade, strategy, risk and account alerts
-              </p>
-            </div>
-          </div>
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            {/* The "STREAM LIVE" / "OFFLINE" pill is removed, with the shell's "IDLE" pill: it
-                said OFFLINE whenever the live socket was idle, which is most of the time, and
-                read as the notification service being down. */}
-            <button
-              onClick={handleRefresh}
-              disabled={refreshing}
-              style={{
-                background: token.surface.raised,
-                border: `1px solid ${token.line.default}`,
-                borderRadius: 8,
-                padding: '8px 12px',
-                color: token.content.secondary,
-                cursor: refreshing ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: token.text.body /* was 12: control */,
-                fontWeight: 600
-              }}
-            >
-              <RefreshCw size={13} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
-              Refresh
-            </button>
-            
-            {unreadCount > 0 && (
-              <button
-                onClick={markAllAsRead}
-                style={{
-                  background: `${alpha(token.brand.base, 8)}`,
-                  border: `1px solid ${alpha(token.brand.base, 31)}`,
-                  borderRadius: 8,
-                  padding: '8px 14px',
-                  color: token.brand.base,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: token.text.body /* was 12: control */,
-                  fontWeight: 700
-                }}
-              >
-                <Check size={14} />
-                Mark All Read
-              </button>
-            )}
-
-            {notifications.length > 0 && (
-              <button
-                onClick={deleteAllNotifications}
-                style={{
-                  background: 'transparent',
-                  border: `1px solid ${token.line.default}`,
-                  borderRadius: 8,
-                  padding: '8px 12px',
-                  color: token.content.muted,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: token.text.body /* was 12: control */
-                }}
-                title="Clear all notifications"
-              >
-                <Trash2 size={13} />
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
+        {/*
+          Phase 3e (S2): the shared `ds/PageHeader`, as on the other shell pages. This was the
+          last of them with a hand-rolled `<h1>` (800 weight, its own letter-spacing, a 24px
+          bell tile) and no fixed header height. The words and the three actions are the
+          page's own and unchanged; the unread count moves into `meta`, beside the actions.
+          Clear keeps its own confirmation (`deleteAllNotifications`), untouched here.
+        */}
+        <PageHeader
+          className="mb-4"
+          title="Notifications"
+          subtitle="Trade, strategy, risk and account alerts"
+          meta={unreadCount > 0 ? (
+            <span className="text-small font-semibold text-brand" data-testid="notifications-unread">
+              {unreadCount} unread
+            </span>
+          ) : null}
+          actions={(
+            <>
+              <CommandButton intent="secondary" icon={RefreshCw} loading={refreshing} loadingLabel="Refresh" onClick={handleRefresh}>
+                Refresh
+              </CommandButton>
+              {unreadCount > 0 && (
+                <CommandButton intent="primary" icon={Check} onClick={markAllAsRead}>
+                  Mark All Read
+                </CommandButton>
+              )}
+              {notifications.length > 0 && (
+                <CommandButton intent="ghost" icon={Trash2} onClick={deleteAllNotifications} title="Clear all notifications">
+                  Clear
+                </CommandButton>
+              )}
+            </>
+          )}
+        />
 
         {/* Filter Controls Bar */}
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 14 }}>
@@ -574,7 +502,8 @@ function NotificationCenter() {
             <h3 style={{ color: token.content.primary, fontSize: token.text.title /* was 15: unavailable marker heading */, fontWeight: 700, marginBottom: 6 }}>
               Notifications Unavailable
             </h3>
-            <p style={{ color: token.content.muted, fontSize: token.text.body /* was 13: sentence */, maxWidth: 380, margin: '0 auto' }}>
+            {/* Phase 3e: `content.secondary`; `content.muted` is non-text only (3.01:1 here, axe). */}
+            <p style={{ color: token.content.secondary, fontSize: token.text.body /* was 13: sentence */, maxWidth: 380, margin: '0 auto' }}>
               Your notification feed could not be read, so it is not shown. This is not a
               statement that you have none, and it says nothing about whether your strategies
               are running.

@@ -31,10 +31,13 @@ describe('NAV_GROUPS', () => {
       'strategies',
       'builder',
       'backtest',
+      'tradingview',
       'signal-trace',
       'trades',
       'paper-trading',
       'marketplace',
+      'leaderboard',
+      'copy-trading',
     ]);
   });
 

@@ -618,7 +618,7 @@ describe('AccountMenu: inside the sidebar’s footer slot', () => {
     const navHrefs = within(screen.getByRole('navigation', { name: 'Main' }))
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
-    expect(navHrefs).toHaveLength(9);
+    expect(navHrefs).toHaveLength(12);
     for (const path of ACCOUNT_MENU_PATHS) expect(navHrefs).not.toContain(path);
   });
 });

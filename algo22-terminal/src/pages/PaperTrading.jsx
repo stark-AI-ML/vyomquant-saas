@@ -2981,7 +2981,10 @@ export default function PaperTrading() {
             <StatusPill
               tone={socketConnected ? 'good' : 'warn'}
               Icon={socketConnected ? Wifi : WifiOff}
-              label={socketConnected ? 'Live updates connected' : 'Live updates disconnected'}
+              // Phase 3e (Q5): "live" belongs to real-money trading on this product; on a paper
+              // page the word read as a claim about the account. What this socket carries is
+              // the price stream, so that is what the pill names.
+              label={socketConnected ? 'Price stream connected' : 'Price stream disconnected'}
               title={`websocketClient status: ${socketStatus}`}
             />
           )}

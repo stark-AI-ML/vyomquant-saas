@@ -167,10 +167,13 @@ const REQUIREMENT_2_1_LABELS = Object.freeze([
   'Strategies',
   'Strategy Builder',
   'Backtester',
+  'TradingView alerts', // Phase 3e (Q1)
   'Live Trading',
   'Signal Trace',
   'Trade History',
   'Marketplace',
+  'Leaderboard', // Phase 3e (Q1)
+  'Copy trading', // Phase 3e (Q1)
   'Paper Trading',
 ]);
 
@@ -188,10 +191,13 @@ const SIDEBAR_IA = Object.freeze([
   Object.freeze({ id: 'strategies', label: 'Strategies', path: '/app/strategies' }),
   Object.freeze({ id: 'builder', label: 'Strategy Builder', path: '/app/builder' }),
   Object.freeze({ id: 'backtest', label: 'Backtester', path: '/app/backtest' }),
+  Object.freeze({ id: 'tradingview', label: 'TradingView alerts', path: '/app/tradingview' }),
   Object.freeze({ id: 'signal-trace', label: 'Signal Trace', path: '/app/signal-trace' }),
   Object.freeze({ id: 'trades', label: 'Trade History', path: '/app/trades' }),
   Object.freeze({ id: 'paper-trading', label: 'Paper Trading', path: '/app/paper-trading' }),
   Object.freeze({ id: 'marketplace', label: 'Marketplace', path: '/app/marketplace' }),
+  Object.freeze({ id: 'leaderboard', label: 'Leaderboard', path: '/app/leaderboard' }),
+  Object.freeze({ id: 'copy-trading', label: 'Copy trading', path: '/app/copy-trading' }),
 ]);
 
 /** The five keys §6.3's declaration gives an entry. Nothing else is an entry field. */
@@ -464,13 +470,14 @@ const APP_ROUTES = appRoutes(DECLARED_ROUTES);
 
 describe('nav-contract: the ten entries', () => {
   it('flattens to exactly ten, with no duplicate id, label or path', () => {
-    // Nine since PORTFOLIO-REMOVED-01 dropped `portfolio`.
-    expect(NAV_ENTRIES).toHaveLength(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.id)).size).toBe(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.label)).size).toBe(9);
-    expect(new Set(NAV_ENTRIES.map((e) => e.path)).size).toBe(9);
+    // Nine since PORTFOLIO-REMOVED-01 dropped `portfolio`; twelve since redesign Phase 3e
+    // added TradingView alerts, Leaderboard and Copy trading (Q1).
+    expect(NAV_ENTRIES).toHaveLength(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.id)).size).toBe(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.label)).size).toBe(12);
+    expect(new Set(NAV_ENTRIES.map((e) => e.path)).size).toBe(12);
     // The flatten is the whole table, not one group of it.
-    expect(NAV_GROUPS.reduce((n, g) => n + g.entries.length, 0)).toBe(9);
+    expect(NAV_GROUPS.reduce((n, g) => n + g.entries.length, 0)).toBe(12);
   });
 
   it('is §6.3 ids, no more and no fewer', () => {
@@ -514,7 +521,7 @@ describe('nav-contract: the ten entries', () => {
     // requirement is still a failure.
     expect(new Set(NAV_ENTRIES.map((e) => e.label))).toEqual(new Set(REQUIREMENT_2_1_LABELS));
     expect(new Set(SIDEBAR_IA.map((e) => e.label))).toEqual(new Set(REQUIREMENT_2_1_LABELS));
-    expect(REQUIREMENT_2_1_LABELS).toHaveLength(9); // less Portfolio (PORTFOLIO-REMOVED-01)
+    expect(REQUIREMENT_2_1_LABELS).toHaveLength(12); // less Portfolio (PORTFOLIO-REMOVED-01), plus Phase 3e's three (Q1)
   });
 });
 

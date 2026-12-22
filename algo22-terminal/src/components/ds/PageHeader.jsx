@@ -338,8 +338,11 @@ export function PageHeader({
               is worse than a shortened one. At `md` and wider `shrink-0` returns and the
               title holds its full width exactly as it always did.
           */}
+          {/* `font-sans` is explicit (Phase 3e, S2): a page whose own wrapper set a monospace
+              family (Paper Trading's) passed it into its title, so one header rendered in a
+              second face. One family for every page title, decided here. */}
           {hasText(title) ? (
-            <h1 className="min-w-0 truncate text-page font-semibold text-content-primary md:shrink-0">{title}</h1>
+            <h1 className="min-w-0 truncate font-sans text-page font-semibold text-content-primary md:shrink-0">{title}</h1>
           ) : null}
           {showsEnvironment ? (
             <TradingEnvironmentBadge environment={environment} variant="chip" />
@@ -365,7 +368,7 @@ export function PageHeader({
               budget is unchanged — this hides prose that was already counted rather than
               adding any. */}
           {hasText(subtitle) ? (
-            <p className="hidden truncate text-body text-content-secondary md:block">{subtitle}</p>
+            <p className="hidden truncate font-sans text-body text-content-secondary md:block">{subtitle}</p>
           ) : null}
         </div>
       </div>

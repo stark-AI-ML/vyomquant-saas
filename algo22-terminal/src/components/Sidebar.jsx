@@ -134,7 +134,7 @@
  * notification count, no timer — it renders a frozen table and one `useLocation()`.
  */
 
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 // `PanelLeftClose`/`PanelLeftOpen` are lucide's own pair for exactly this control, so the
 // collapsed and expanded states are distinguished by SHAPE and not only by rotation —
@@ -210,6 +210,30 @@ function fixedWidth(px) {
  */
 function NavEntry({ entry, active, rail }) {
   const Icon = entry.icon;
+  // Phase 3e (S5): where the rail's keyboard-focus label is drawn, or `null` when hidden.
+  const [tip, setTip] = useState(null);
+  const showTip = (event) => {
+    if (!rail) return;
+    const target = event.currentTarget;
+    // Keyboard focus only: a pointer click also focuses the link, and the pointer already
+    // has `title`.
+    if (!target.matches?.(':focus-visible')) return;
+    const box = target.getBoundingClientRect();
+    setTip({ left: box.right + 8, top: box.top + box.height / 2 });
+  };
+  const hideTip = () => setTip(null);
+  // The position is measured once, on focus, so anything that moves the link hides the
+  // label rather than leave it pointing at the wrong row: a scroll of the nav (or the page;
+  // capture, because `scroll` does not bubble), and the rail giving way to the full sidebar,
+  // which would otherwise bring a stale position back when the rail returns.
+  useEffect(() => {
+    if (!rail) setTip(null);
+  }, [rail]);
+  useEffect(() => {
+    if (!tip) return undefined;
+    window.addEventListener('scroll', hideTip, true);
+    return () => window.removeEventListener('scroll', hideTip, true);
+  }, [tip]);
 
   return (
     <li>
@@ -222,6 +246,10 @@ function NavEntry({ entry, active, rail }) {
         // The pointer tooltip at rail width. Omitted when the label is on screen, where
         // it would only repeat what is already legible.
         title={rail ? entry.label : undefined}
+        // Phase 3e (S5): `title` is raised by a pointer only, so a keyboard user tabbing the
+        // rail saw icons with no names. Keyboard focus draws the same label beside the icon.
+        onFocus={showTip}
+        onBlur={hideTip}
         data-nav-id={entry.id}
         data-active={active ? 'true' : 'false'}
         className={
@@ -259,6 +287,38 @@ function NavEntry({ entry, active, rail }) {
             track must lose characters, not widen the shell. */}
         <span className={rail ? 'sr-only' : 'truncate'}>{entry.label}</span>
       </Link>
+      {rail && tip ? (
+        /*
+          `aria-hidden`: the `sr-only` span above already gives the link its name, so this
+          copy is for sighted users only and must not double the announcement. A sibling of
+          the link, not its child, so the link's own text stays the label once. `fixed`,
+          measured from the link, because the nav list scrolls and would clip an absolutely
+          positioned bubble; it is not `ds/Tooltip` for the reason in the docblock.
+        */
+        <span
+          aria-hidden="true"
+          data-testid="rail-tip"
+          className="text-small"
+          style={{
+            position: 'fixed',
+            left: tip.left,
+            top: tip.top,
+            transform: 'translateY(-50%)',
+            zIndex: cssVar('z.dropdown'),
+            padding: '4px 8px',
+            borderRadius: cssVar('radius.sm'),
+            background: cssVar('color.surface-raised'),
+            color: cssVar('color.content-primary'),
+            border: `1px solid ${cssVar('color.line-default')}`,
+            boxShadow: cssVar('shadow.raised'),
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            fontWeight: 500,
+          }}
+        >
+          {entry.label}
+        </span>
+      ) : null}
     </li>
   );
 }
