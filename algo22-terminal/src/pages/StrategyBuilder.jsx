@@ -117,6 +117,7 @@ import React, {
 import { useNavigate, useLocation } from 'react-router-dom';
 import ReactFlow, {
   Background,
+  ControlButton,
   Controls,
   Handle,
   Position,
@@ -126,8 +127,10 @@ import ReactFlow, {
   MiniMap,
   useNodesInitialized,
   useReactFlow,
+  useStore,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import '../components/builder/canvasChrome.css';
 import {
   AlertTriangle, ArrowLeft, BarChart2, ChevronDown, ChevronRight, Maximize,
   PanelLeft, PanelRight, RefreshCw, Redo, Rocket, Save, Search, Trash2, Undo, ZoomIn, ZoomOut,
@@ -135,6 +138,7 @@ import {
 import { Inp, Tag2 } from '../components/common/primitives';
 import { Button } from '../components/ui/Button';
 import { CommandButton } from '../components/ds/CommandButton';
+import { ActionControl } from '../components/ds/ActionControl';
 import { Field } from '../components/ds/Field';
 import { SectionHeader } from '../components/ds/SectionHeader';
 /*
@@ -166,7 +170,11 @@ import { DeployConfirmation } from '../components/deploy/DeployConfirmation';
 */
 import {
   DeployedLockNotice,
+  LOCAL_CHECK_NOTE,
   ValidationSurface,
+  provenanceRail,
+  surfaceIcon,
+  surfaceRole,
   surfaceTreatment,
 } from '../components/builder/validationSurfaces';
 /*
@@ -585,6 +593,20 @@ export const saveConfirmation = (label) =>
  * the gate, the strip and these refusals together.
  */
 export const BUILDER_ROUTE_PATH = '/app/builder';
+/** Phase 3d: the palette section the empty canvas's first action opens (the registry's `DATA`). */
+const EMPTY_CANVAS_SECTION_ID = 'DATA';
+/** Phase 3d: the F1 template quick start, the same destination the Wizard links to. */
+const EMPTY_CANVAS_TEMPLATES_PATH = '/app/strategies?templates=1';
+
+/** Phase 3b (B8): every fit of the canvas stops at natural size, the initial one included. */
+const CANVAS_FIT_OPTIONS = Object.freeze({ maxZoom: 1, padding: 0.2 });
+
+/** Whether the viewer asked for reduced motion; false where `matchMedia` is unavailable. */
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export const REVIEW_MODE_MIN_WIDTH_PX =
   VIEWPORT[ROUTE_MIN_VIEWPORT[BUILDER_ROUTE_PATH] ?? 'LAPTOP'].min;
 
@@ -861,6 +883,14 @@ const ApiSyncIndicator = ({ color, text, active = true }) => (
  * Each lane's icon is its band's first category's icon — `Activity` for Transform, whose three
  * categories keep their own icons on the nodes themselves (`Activity`, `Sigma`, `Cpu`).
  */
+/*
+ * Phase 3b (B5): no lane label is cut short. A lane wide enough for its label shows it whole;
+ * a lane too narrow for it (1024 with both side panels open) shows its icon and number only,
+ * and the name moves into visually hidden text and the lane's `title`, so nothing is
+ * ellipsised into "1 · MARKET D…" and a screen reader still hears "1 · Market data". The
+ * switch is a CSS container query on each lane (`canvasChrome.css`), so the strip neither
+ * scrolls nor takes a tab stop.
+ */
 const StageLaneStrip = ({ bands }) => (
   <ul
     data-testid="stage-lane-strip"
@@ -888,6 +918,8 @@ const StageLaneStrip = ({ bands }) => (
           data-stage-id={band.id}
           data-stage-order={band.order}
           data-categories={band.categories.join(' ')}
+          className="vq-stage-lane"
+          title={`${band.order} · ${band.label}`}
           style={{
             flex: 1,
             minWidth: 0,
@@ -917,11 +949,10 @@ const StageLaneStrip = ({ bands }) => (
               letterSpacing: 1,
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
             }}
           >
-            {band.order} · {band.label}
+            {band.order}
+            <span className="vq-stage-lane__name"> · {band.label}</span>
           </span>
         </li>
       );
@@ -1337,7 +1368,7 @@ const SEVERITY_COLOUR = {
  * list is keyboard-navigable and each entry is a way to reach the thing it is complaining
  * about. Severity is spelled out in text and in `data-severity`, never colour alone.
  */
-const ValidationIssueRow = ({ issue, onFocus }) => {
+const ValidationIssueRow = ({ issue, onFocus, nodeLabel = null }) => {
   const severity = issue.severity;
   /*
     `token.content.secondary` for a severity word this build does not know — NOT the hue
@@ -1348,7 +1379,11 @@ const ValidationIssueRow = ({ issue, onFocus }) => {
     true, which is that the row is being shown and its severity is unclassified.
   */
   const colour = SEVERITY_COLOUR[severity] || token.content.secondary;
-  const target = issue.edge_id ? `connection ${issue.edge_id}` : issue.node_id ? `block ${issue.node_id}` : 'the whole strategy';
+  const target = issue.edge_id
+    ? `connection ${issue.edge_id}`
+    : issue.node_id
+      ? (nodeLabel ? `${nodeLabel} (${issue.node_id})` : `block ${issue.node_id}`)
+      : 'the whole strategy';
   /*
     Requirements 3.1 and 3.3 across this row, which holds three of the pages 14 monospace sites
     and one of its 13 uppercase sites, and resolves them four different ways:
@@ -1474,7 +1509,16 @@ const RefusedConnectionRow = ({ issue }) => {
  * record of it is the client-side refusal that stopped it, and `§9.3` asks for that record to
  * outlive the transient callout that announced it.
  */
-const ValidationIssuePanel = ({ markers, stale, refusals, onFocusNode, onFocusEdge }) => {
+const ValidationIssuePanel = ({
+  markers,
+  stale,
+  refusals,
+  onFocusNode,
+  onFocusEdge,
+  nodeLabels = {},
+  collapsed,
+  onCollapsedChange,
+}) => {
   /*
     `useState` runs BEFORE the early-return guard below, on purpose: React's Rules of
     Hooks require every hook to execute on every render of this component, and the guard
@@ -1494,9 +1538,12 @@ const ValidationIssuePanel = ({ markers, stale, refusals, onFocusNode, onFocusEd
     author who has not opened it can still see the total at a glance without the list
     itself claiming any canvas space.
   */
-  const [collapsed, setCollapsed] = useState(true);
-
+  /*
+    Phase 3c: the collapse is the page's, not this panel's, so the validation summary line in
+    the header can open the list. Still collapsed by default — the page's state starts `true`.
+  */
   if (markers.issues.length === 0 && refusals.length === 0) return null;
+  const setCollapsed = (update) => onCollapsedChange(typeof update === 'function' ? update(collapsed) : update);
   const nodeMarkers = Object.values(markers.nodes);
   const edgeMarkers = Object.values(markers.edges);
 
@@ -1642,15 +1689,19 @@ const ValidationIssuePanel = ({ markers, stale, refusals, onFocusNode, onFocusEd
             // so the shortest form of this heading is five words and the usual one is more. The
             // second reason is the stronger one: `marker.id` is a node id, and all-caps rendered
             // it in a case the canvas, the payload and the backend report never use.
-            style={{ color: token.content.muted, margin: '4px 0 0' }}
+            style={{ color: token.content.secondary, margin: '4px 0 0' }}
           >
-            Block {marker.id} — {markerLabel(marker)}
+            {/* Phase 3c (B6): the block's name on the canvas, then the id the report keys it by,
+                so a row says WHERE as well as what. A node the canvas no longer holds (a stale
+                report) keeps the bare id rather than borrowing a label it does not have. */}
+            {nodeLabels[marker.id] ? `${nodeLabels[marker.id]} (${marker.id})` : `Block ${marker.id}`} — {markerLabel(marker)}
           </h4>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {marker.issues.map((issue, index) => (
               <ValidationIssueRow
                 key={`${marker.id}-${issue.code}-${index}`}
                 issue={issue}
+                nodeLabel={nodeLabels[marker.id]}
                 onFocus={() => onFocusNode(marker.id)}
               />
             ))}
@@ -1685,6 +1736,140 @@ const ValidationIssuePanel = ({ markers, stale, refusals, onFocusNode, onFocusEd
         </section>
       ))}
       </div>
+    </div>
+  );
+};
+
+/**
+ * The validation summary line (Phase 3c, B6).
+ *
+ * Replaces the two full-width banners — the local advisory ("6 errors: Node has no incoming
+ * connections") and "Validation unavailable" — which together pushed the canvas down about
+ * 120px whenever a graph had an issue, which mid-edit is most of the time. This is one line in
+ * the header's refusal row, which is always there, so an issue appearing moves nothing.
+ *
+ * It says WHAT (the counts and the first message, verbatim), WHERE (the block's name on the
+ * canvas) and offers the jump: "Go to <block>" selects the block, centres the canvas on it and
+ * moves focus to the inspector; pressed again it steps to the next block with an issue. "Show
+ * list" opens the issue panel when there is a report to list.
+ *
+ * One source at a time, as before: the backend's verdict when it applies to this graph, the
+ * local advisory check otherwise — never both (design.md, advisory vs authority). A local
+ * verdict still carries {@link LOCAL_CHECK_NOTE} verbatim, once for the whole line.
+ */
+const ValidationSummaryLine = ({
+  provenance,
+  errorCount,
+  warningCount,
+  firstMessage,
+  targets,
+  onGoTo,
+  onShowList,
+  unavailable,
+  localNoteShown,
+}) => {
+  const [cursor, setCursor] = useState(0);
+  const signature = targets.map((target) => target.id).join('\u0000');
+  const [seenSignature, setSeenSignature] = useState(signature);
+  if (seenSignature !== signature) {
+    // The set of blocks with issues changed: start again from the first.
+    setSeenSignature(signature);
+    setCursor(0);
+  }
+  const hasIssues = errorCount + warningCount > 0;
+  if (!hasIssues && !unavailable) return null;
+
+  const surface = errorCount > 0 ? 'error' : 'warning';
+  const IssueIcon = surfaceIcon(surface);
+  const issueFg = statusToken(surfaceTreatment(surface).tokenState).fg;
+  const UnavailableIcon = surfaceIcon('warning');
+  const warningFg = statusToken(surfaceTreatment('warning').tokenState).fg;
+  const index = targets.length === 0 ? 0 : cursor % targets.length;
+  const next = targets[index] || null;
+  const linkStyle = {
+    background: 'transparent',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    color: token.brand.base,
+    textDecoration: 'underline',
+    textUnderlineOffset: 2,
+    font: 'inherit',
+  };
+
+  return (
+    <div
+      data-testid="validation-summary"
+      data-provenance={provenance}
+      className="text-micro"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        columnGap: 12,
+        rowGap: 2,
+        minWidth: 0,
+        flex: '1 1 24rem',
+        paddingLeft: 8,
+        borderLeft: `2px ${provenanceRail(provenance)} ${hasIssues ? issueFg : warningFg}`,
+        color: token.content.secondary,
+      }}
+    >
+      {hasIssues ? (
+        <span
+          role={surfaceRole(surface)}
+          data-testid={provenance === 'local' ? 'local-advisory' : 'confirmed-verdict'}
+          data-surface={surface}
+          data-error-count={errorCount}
+          data-warning-count={warningCount}
+          style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 }}
+        >
+          <IssueIcon size={12} aria-hidden="true" style={{ color: issueFg, alignSelf: 'center' }} />
+          <span style={{ color: issueFg, fontWeight: 700 }}>
+            {errorCount > 0 ? `${errorCount} error${errorCount === 1 ? '' : 's'}` : null}
+            {errorCount > 0 && warningCount > 0 ? ' · ' : null}
+            {warningCount > 0 ? `${warningCount} warning${warningCount === 1 ? '' : 's'}` : null}
+          </span>
+          {firstMessage ? <span style={{ color: token.content.primary }}>— {firstMessage}</span> : null}
+          {localNoteShown ? <span data-ds="validation-provenance-note">{LOCAL_CHECK_NOTE}</span> : null}
+        </span>
+      ) : null}
+      {hasIssues && next ? (
+        <button
+          type="button"
+          data-testid="validation-summary-goto"
+          data-node-id={next.id}
+          onClick={() => {
+            onGoTo(next.id);
+            setCursor(index + 1);
+          }}
+          style={linkStyle}
+        >
+          {index === 0 ? `Go to ${next.label}` : `Next: ${next.label}`}
+          {targets.length > 1 ? ` (${index + 1} of ${targets.length})` : ''}
+        </button>
+      ) : null}
+      {hasIssues && onShowList ? (
+        <button type="button" data-testid="validation-summary-show-list" onClick={onShowList} style={linkStyle}>
+          Show list
+        </button>
+      ) : null}
+      {unavailable ? (
+        <span
+          role="status"
+          data-testid="validation-unavailable"
+          data-code={unavailable.code}
+          data-status={unavailable.status}
+          style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 }}
+        >
+          <UnavailableIcon size={12} aria-hidden="true" style={{ color: warningFg, alignSelf: 'center' }} />
+          <span style={{ color: warningFg, fontWeight: 700 }}>{unavailable.headline}</span>
+          {unavailable.detail ? <span>{unavailable.detail}</span> : null}
+          {localNoteShown && !hasIssues ? <span data-ds="validation-provenance-note">{LOCAL_CHECK_NOTE}</span> : null}
+        </span>
+      ) : null}
+      {/* The note sits INSIDE whichever announced span carries the verdict, so a screen reader
+          hears the provenance with the counts, not as a stray sibling. */}
     </div>
   );
 };
@@ -1925,7 +2110,7 @@ function StrategyBuilderCanvas({
     [onBacktestProp, navigate],
   );
 
-  const { zoomIn, zoomOut, fitView, screenToFlowPosition } = useReactFlow();
+  const { zoomIn, zoomOut, fitView, screenToFlowPosition, setCenter, getZoom, getNode } = useReactFlow();
   const nodesInitialized = useNodesInitialized();
 
   /* ── Task 24.7: the tablet review mode (§11.6, Requirements 17.4, 15.3) ─────────────────
@@ -1976,6 +2161,8 @@ function StrategyBuilderCanvas({
   const [deployTarget, setDeployTarget] = useState('');
   const [collapsedCategories, setCollapsedCategories] = useState({});
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  /** A pending "go to": move focus to the inspector once it shows this node (Phase 3c). */
+  const [inspectorFocusRequest, setInspectorFocusRequest] = useState(null);
   const [libraryOpen, setLibraryOpen] = useState(true);
   const [canvasNotice, setCanvasNotice] = useState(null);
   // CI-01: bumped after a custom indicator is saved, so the palette re-reads the library.
@@ -2742,8 +2929,14 @@ function StrategyBuilderCanvas({
   }, [redo, reviewMode]);
 
   const handleFitView = useCallback(() => {
-    fitView({ duration: 800 });
+    fitView({ ...CANVAS_FIT_OPTIONS, duration: prefersReducedMotion() ? 0 : 400 });
   }, [fitView]);
+  // The same limits React Flow's built-in buttons read, so Zoom in and Zoom out still say when
+  // they can do nothing more, to sight and to a screen reader.
+  const atMaxZoom = useStore((state) => state.transform[2] >= state.maxZoom);
+  const atMinZoom = useStore((state) => state.transform[2] <= state.minZoom);
+  const handleZoomIn = useCallback(() => zoomIn({ duration: prefersReducedMotion() ? 0 : 200 }), [zoomIn]);
+  const handleZoomOut = useCallback(() => zoomOut({ duration: prefersReducedMotion() ? 0 : 200 }), [zoomOut]);
 
   /*
     §11.6's "`fitView` on mount" for the review surface.
@@ -2770,7 +2963,7 @@ function StrategyBuilderCanvas({
     }
     if (reviewFittedRef.current || !nodesInitialized) return;
     reviewFittedRef.current = true;
-    fitView({ duration: 0 });
+    fitView({ ...CANVAS_FIT_OPTIONS, duration: 0 });
   }, [reviewMode, nodesInitialized, fitView]);
 
   const handleRetryRegistry = useCallback(async () => {
@@ -3182,7 +3375,60 @@ function StrategyBuilderCanvas({
   */
   const paletteShown = libraryOpen && !reviewMode;
   const inspectorTrackShown = inspectorShown && !reviewMode;
+
+  /*
+    Where a "go to" from the issue list or the summary line lands keyboard focus: the inspector's
+    heading, once it shows the node that was asked for. In the drawer (narrow widths), the
+    drawer moves focus itself.
+  */
+  const inspectorHeadingRef = useRef(null);
+  useEffect(() => {
+    if (!inspectorFocusRequest) return;
+    // A request that cannot be honoured now is dropped, never parked: a parked one would fire on a
+    // later mouse selection and move focus as a side effect of a click.
+    if (!inspectorTrackShown || !selectedNode || selectedNode.id !== inspectorFocusRequest.nodeId) {
+      setInspectorFocusRequest(null);
+      return;
+    }
+    if (inspectorHeadingRef.current) inspectorHeadingRef.current.focus();
+    setInspectorFocusRequest(null);
+  }, [inspectorFocusRequest, inspectorTrackShown, selectedNode]);
   const inspectorDrawerOpen = reviewMode && inspectorShown;
+
+  /*
+    Phase 3d (B7): the empty canvas's "Add a data block". It opens the library, shows the Market
+    Data section (clearing a search that hides it and expanding it if it was collapsed) and puts
+    keyboard focus on that section's first add button, so Enter is the next keystroke that puts a
+    block on the canvas (the keyboard path from 3a). Focus waits for the render that shows the
+    section; a request that still cannot be honoured after that render is dropped, never parked.
+  */
+  const paletteRef = useRef(null);
+  const [paletteFocusRequest, setPaletteFocusRequest] = useState(null);
+  const requestDataBlockFocus = useCallback(() => {
+    setLibraryOpen(true);
+    setSearchQuery('');
+    setCollapsedCategories((prev) => ({ ...prev, [EMPTY_CANVAS_SECTION_ID]: false }));
+    setPaletteFocusRequest({ sectionId: EMPTY_CANVAS_SECTION_ID });
+  }, []);
+  useEffect(() => {
+    if (!paletteFocusRequest) return;
+    const root = paletteRef.current;
+    const target = paletteShown && root
+      ? root.querySelector(
+        `[data-category-id="${paletteFocusRequest.sectionId}"] [data-testid="palette-block-add"]:not([aria-disabled="true"])`,
+      )
+      : null;
+    if (target) {
+      target.scrollIntoView?.({ block: 'nearest' });
+      // A pointer click on the action moves focus without `:focus-visible`, so the browser draws
+      // no ring and the jump is invisible. This marker draws one (canvasChrome.css) until the
+      // button loses focus, whichever device asked.
+      target.dataset.arrived = 'true';
+      target.addEventListener('blur', () => { delete target.dataset.arrived; }, { once: true });
+      target.focus();
+    }
+    setPaletteFocusRequest(null);
+  }, [paletteFocusRequest, paletteShown, visibleSections, collapsedCategories]);
 
   const selectedDescriptor = useMemo(() => {
     if (!selectedNode) return null;
@@ -3476,6 +3722,63 @@ function StrategyBuilderCanvas({
 
   const summary = useMemo(() => validationSummary(validation, markers), [validation, markers]);
 
+  /*
+    Phase 3c: what the header's validation summary line reports. One source, chosen by the
+    page's standing rule — the backend's report when it applies to this graph, the local advisory
+    check otherwise — so the line can never show two verdicts at once.
+  */
+  const [issuesCollapsed, setIssuesCollapsed] = useState(true);
+  const nodeLabels = useMemo(() => {
+    const labels = {};
+    for (const node of nodes) labels[node.id] = node.data?.label || node.data?.block_id || node.id;
+    return labels;
+  }, [nodes]);
+  const summaryLine = useMemo(() => {
+    const ordered = backendAuthoritative
+      ? [
+          // Errors first, as the local check orders them, so the quoted message never names a
+          // warning while errors exist. The sort is stable: report order holds within a severity.
+          ...markers.issues.filter((issue) => issue.severity === 'error'),
+          ...markers.issues.filter((issue) => issue.severity !== 'error'),
+        ].map((issue) => ({ nodeId: issue.node_id, text: issue.fix_hint || issue.message }))
+      : [...errors, ...warnings].map((entry) => ({ nodeId: entry.nodeId, text: entry.message }));
+    const seen = new Set();
+    const targets = [];
+    for (const { nodeId } of ordered) {
+      if (!nodeId || seen.has(nodeId) || !nodeLabels[nodeId]) continue;
+      seen.add(nodeId);
+      targets.push({ id: nodeId, label: nodeLabels[nodeId] });
+    }
+    return {
+      provenance: backendAuthoritative ? 'confirmed' : 'local',
+      errorCount: backendAuthoritative ? markers.errorCount : errors.length,
+      warningCount: backendAuthoritative ? markers.warningCount : warnings.length,
+      firstMessage: ordered.length > 0 ? ordered[0].text : '',
+      targets,
+    };
+  }, [backendAuthoritative, markers, errors, warnings, nodeLabels]);
+  const summaryUnavailable = validation.state === VALIDATION_STATES.UNAVAILABLE
+    ? {
+      headline: summary.headline,
+      detail: summary.detail,
+      code: validation.error ? validation.error.code : undefined,
+      status: validation.error && validation.error.status !== null ? validation.error.status : undefined,
+    }
+    : null;
+  const summaryLineVisible =
+    summaryUnavailable !== null || summaryLine.errorCount + summaryLine.warningCount > 0;
+  /** "Show list": open the issue panel and put focus on its header, where the list starts. */
+  const showIssueList = useCallback(() => {
+    setIssuesCollapsed(false);
+    window.requestAnimationFrame(() => {
+      const toggle = document.querySelector('[data-testid="validation-issues-toggle"]');
+      if (toggle) {
+        toggle.focus();
+        toggle.scrollIntoView?.({ block: 'nearest' });
+      }
+    });
+  }, []);
+
   /**
    * The market the graph names, read from the first DATA node's params. Unlike
    * `resolveMarketIdentity` this one does not refuse — the strip reports what is known, and
@@ -3532,11 +3835,30 @@ function StrategyBuilderCanvas({
     [observedTrainingBlock, trainingBlock],
   );
 
-  /** Select the node an issue names, so every issue row is a way to reach the problem. */
+  /**
+   * Go to the node an issue names, so every issue row is a way to reach the problem.
+   *
+   * Phase 3c (B6): it selects the node, CENTRES the canvas on it at the current zoom — an
+   * off-screen node used to stay off-screen — and asks for focus to move to the inspector, whose
+   * heading now names the block. This is an explicit "go to", never a side effect of selection:
+   * clicking a node on the canvas still selects without moving the view (task 24.2a, P8).
+   */
   const focusNode = useCallback((nodeId) => {
     setSelectedNodeId(nodeId);
     setInspectorOpen(true);
-  }, []);
+    const node = getNode(nodeId);
+    if (node) {
+      const origin = node.positionAbsolute || node.position || { x: 0, y: 0 };
+      const reduceMotion = prefersReducedMotion();
+      setCenter(origin.x + (node.width ?? 170) / 2, origin.y + (node.height ?? 60) / 2, {
+        zoom: getZoom(),
+        duration: reduceMotion ? 0 : 300,
+      });
+    }
+    // Only a node the canvas holds, and only where the inspector is a track (the drawer moves
+    // focus itself in review mode).
+    if (node && !reviewMode) setInspectorFocusRequest({ nodeId });
+  }, [getNode, getZoom, setCenter, reviewMode]);
 
   /** Select a connection: the edge is marked selected and its source node is inspected. */
   const focusEdge = useCallback((edgeId) => {
@@ -4155,17 +4477,15 @@ function StrategyBuilderCanvas({
               is on the identity group. */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', columnGap: '8px', rowGap: '8px', minWidth: 0 }}>
             {/*
-              Undo and redo replay graph edits, so review mode disables both (task 24.7). The zoom
-              cluster between the dividers does NOT change: §11.6 asks for pan, pinch/scroll zoom
-              and a zoom control cluster in review mode, and these three buttons plus React Flow's
-              own `<Controls />` are it. Zooming a canvas writes nothing.
+              Undo and redo replay graph edits, so review mode disables both (task 24.7).
+
+              Phase 3b (B5, Q4): the toolbar's zoom out, zoom in and fit view are gone. They
+              duplicated the cluster inside the canvas, which is where canvas tools are expected
+              and which now carries the same three names ("Zoom in", "Zoom out", "Fit view"). §11.6's
+              zoom control cluster in review mode is that one; zooming a canvas writes nothing.
             */}
             <Button variant="ghost" size="sm" Icon={Undo} onClick={handleUndo} disabled={!canUndo || reviewMode} title="Undo (Ctrl+Z)" aria-label="Undo" />
             <Button variant="ghost" size="sm" Icon={Redo} onClick={handleRedo} disabled={!canRedo || reviewMode} title="Redo (Ctrl+Shift+Z)" aria-label="Redo" />
-            <div style={{ width: 1, height: 24, background: token.line.default }} />
-            <Button variant="ghost" size="sm" Icon={ZoomOut} onClick={() => zoomOut()} title="Zoom Out" aria-label="Zoom out" />
-            <Button variant="ghost" size="sm" Icon={ZoomIn} onClick={() => zoomIn()} title="Zoom In" aria-label="Zoom in" />
-            <Button variant="ghost" size="sm" Icon={Maximize} onClick={handleFitView} title="Fit View" aria-label="Fit view" />
             <div style={{ width: 1, height: 24, background: token.line.default }} />
             {/*
               §11.6's "the palette collapses into a disabled trigger". The trigger stays on screen
@@ -4270,28 +4590,55 @@ function StrategyBuilderCanvas({
           reads it as part of the control the trader reached for. A `status` or `alert` here
           would announce the same three sentences a second time, unprompted.
         */}
-        {headerActionRefusals.length > 0 && (
+        {/*
+          Phase 3c: the row is shared. The validation summary sits on the left, the refusal
+          sentences keep their place on the right, and the row exists whenever either does — so
+          an issue appearing mid-edit adds words to a line, not a band above the canvas.
+        */}
+        {(headerActionRefusals.length > 0 || summaryLineVisible) && (
           <div
-            data-testid="builder-action-refusals"
-            data-refusal-count={headerActionRefusals.length}
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'flex-end',
-              columnGap: '16px',
-              rowGap: '2px',
-            }}
+            data-testid="builder-header-status-row"
+            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '16px', rowGap: '4px' }}
           >
-            {headerActionRefusals.map(({ action, reason }) => (
-              <span
-                key={action}
-                id={`${refusalIdPrefix}-refusal-${action}`}
-                data-action={action}
-                className="text-micro text-content-secondary"
+            <ValidationSummaryLine
+              provenance={summaryLine.provenance}
+              errorCount={summaryLine.errorCount}
+              warningCount={summaryLine.warningCount}
+              firstMessage={summaryLine.firstMessage}
+              targets={summaryLine.targets}
+              onGoTo={focusNode}
+              onShowList={backendAuthoritative && markers.issues.length > 0 ? showIssueList : null}
+              unavailable={summaryUnavailable}
+              localNoteShown={
+                summaryLine.provenance === 'local' &&
+                (summaryUnavailable !== null || summaryLine.errorCount + summaryLine.warningCount > 0)
+              }
+            />
+            {headerActionRefusals.length > 0 && (
+              <div
+                data-testid="builder-action-refusals"
+                data-refusal-count={headerActionRefusals.length}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'flex-end',
+                  marginLeft: 'auto',
+                  columnGap: '16px',
+                  rowGap: '2px',
+                }}
               >
-                {reason}
-              </span>
-            ))}
+                {headerActionRefusals.map(({ action, reason }) => (
+                  <span
+                    key={action}
+                    id={`${refusalIdPrefix}-refusal-${action}`}
+                    data-action={action}
+                    className="text-micro text-content-secondary"
+                  >
+                    {reason}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -4336,39 +4683,11 @@ function StrategyBuilderCanvas({
       {/*
         Blocking states, each stated in words with the node and field named.
 
-        The local advisory banner renders **only** while the backend has no verdict for this
-        graph. Once a report applies, the backend's verdict is the only verdict on screen, so
-        the author is never shown two answers that disagree (design.md → advisory vs authority).
+        The local advisory banner and the "Validation unavailable" banner that stood here are now
+        one line in the header's refusal row — `ValidationSummaryLine` (Phase 3c, B6). The same
+        rules hold there: the local verdict renders only while the backend has no verdict for
+        this graph, and a failed request is a warning, not an error.
       */}
-      {!backendAuthoritative && !isValid && errors.length > 0 && (
-        <ValidationSurface
-          surface="error"
-          provenance="local"
-          title={`${errors.length} error${errors.length !== 1 ? 's' : ''}: ${errors[0]?.message ?? ''}`}
-          data-testid="local-advisory"
-        />
-      )}
-
-      {/*
-        The validation request failed. The last known report is kept, and said to be old.
-
-        Warning, not error: nothing about the graph has been found wrong — the page failed to
-        ASK. And `status`, not `alert`, for the same reason (§9.3): a read that did not land is
-        not a verdict, so it does not earn the right to interrupt a screen reader mid-sentence.
-        `local`, because the sentence is the page's own account of its failed request.
-      */}
-      {validation.state === VALIDATION_STATES.UNAVAILABLE && (
-        <ValidationSurface
-          surface="warning"
-          provenance="local"
-          title={summary.headline}
-          data-testid="validation-unavailable"
-          data-code={validation.error ? validation.error.code : undefined}
-          data-status={validation.error && validation.error.status !== null ? validation.error.status : undefined}
-        >
-          {summary.detail}
-        </ValidationSurface>
-      )}
 
       {/* The frontend serializer refused the graph, so nothing was sent — the verdict is this
           build's, which is exactly what `provenance="local"` says. */}
@@ -4573,9 +4892,10 @@ function StrategyBuilderCanvas({
         would shift the drop coordinates off the canvas's own box — the same failure task 24.1's
         lane strip avoids by being a sibling above the canvas rather than an overlay on it.
 
-        The three children are always rendered so the tracks and the columns cannot drift apart:
-        with auto-placement, a track that disappeared from the DOM would slide the canvas into
-        the palette's column.
+        The three children are always rendered AND each is pinned to its column with
+        `gridColumn`. Rendering them was not enough on its own: a `display: none` track leaves
+        grid placement just as a removed one does, and with auto-placement the canvas slid into
+        the palette's 0px column in review mode (fixed in Phase 3b).
       */}
       <div
         data-testid="builder-shell"
@@ -4589,9 +4909,12 @@ function StrategyBuilderCanvas({
       >
         {/* Palette track */}
         <div
+          ref={paletteRef}
           data-testid="palette"
           data-open={paletteShown ? 'true' : 'false'}
           style={{
+            gridColumn: 1,
+            gridRow: 1,
             width: paletteShown ? '100%' : 0,
             minWidth: 0,
             background: token.surface.panel,
@@ -4711,7 +5034,7 @@ function StrategyBuilderCanvas({
                         <span className="text-micro" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1 }}>
                           {section.display_name}
                         </span>
-                        <span className="text-micro" style={{ marginLeft: 'auto', color: token.content.muted }} data-testid="palette-category-count">
+                        <span className="text-micro" style={{ marginLeft: 'auto', color: token.content.secondary }} data-testid="palette-category-count">
                           {section.matches.length}
                         </span>
                       </button>
@@ -4755,11 +5078,18 @@ function StrategyBuilderCanvas({
         */}
         <div
           data-testid="canvas-track"
-          style={{ minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+          /*
+            Pinned to the middle column. The palette track is `display: none` in review mode,
+            which takes it out of grid placement just as removing it would, so with
+            auto-placement the canvas slid into the palette's 0px column and rendered 0px wide
+            at every review-mode width (768–1023). Explicit columns keep each track in its own.
+          */
+          style={{ gridColumn: 2, gridRow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
         >
           <StageLaneStrip bands={laneBands} />
 
           <div
+            className="vq-builder-canvas"
             style={{ flex: 1, position: 'relative' }}
             ref={reactFlowWrapper}
             data-testid="canvas"
@@ -4785,7 +5115,7 @@ function StrategyBuilderCanvas({
                 nodeTypes={nodeTypes}
                 /*
                   `fitView` here is React Flow's *initial* fit and nothing else. Selection never
-                  fits: the only two callers of `fitView()` are the toolbar's Fit View button and
+                  fits: the only two callers of `fitView()` are the canvas's Fit view control and
                   task 24.7's review-mode effect, which runs on the mode edge and takes no
                   dependency on `selectedNodeId`. The inspector track appearing resizes the canvas
                   without re-fitting it, because the initial fit is spent the first time a node is
@@ -4793,6 +5123,13 @@ function StrategyBuilderCanvas({
                   selection (§9.2, P8).
                 */
                 fitView
+                /*
+                  Phase 3b (B8): the initial fit stops at 100%. Uncapped, a canvas holding one or
+                  two blocks was fitted at React Flow's 2x maximum, so a first block landed at
+                  double size with its handles and labels oversized. The Fit view control uses
+                  the same cap.
+                */
+                fitViewOptions={CANVAS_FIT_OPTIONS}
                 deleteKeyCode={null}
                 /*
                   `design.md` → Visual states, the Deployed row: "lock affordance, read-only
@@ -4829,23 +5166,77 @@ function StrategyBuilderCanvas({
                 nodesFocusable
               >
                 <Background color={token.line.default} gap={16} />
-                <Controls />
+                {/*
+                  Phase 3b (B4, B5): the one zoom cluster. React Flow's built-in buttons are
+                  replaced by the same three with sentence-case names, so a screen reader hears
+                  "Zoom in", not "zoom in", and Fit view honours the 100% cap and reduced motion.
+
+                  `showInteractive` is OFF. React Flow's lock button writes `nodesDraggable` and
+                  `nodesConnectable` straight into its store, and the store only re-reads a prop
+                  when the prop changes, so two presses turned dragging and connecting back on
+                  under a deployed version's read-only lock, which is enforced by those props
+                  alone. The builder's own state decides what is editable; a canvas toggle
+                  must not.
+                */}
+                <Controls showZoom={false} showFitView={false} showInteractive={false}>
+                  <ControlButton onClick={handleZoomIn} disabled={atMaxZoom} title="Zoom in" aria-label="Zoom in">
+                    <ZoomIn aria-hidden="true" />
+                  </ControlButton>
+                  <ControlButton onClick={handleZoomOut} disabled={atMinZoom} title="Zoom out" aria-label="Zoom out">
+                    <ZoomOut aria-hidden="true" />
+                  </ControlButton>
+                  <ControlButton onClick={handleFitView} title="Fit view" aria-label="Fit view">
+                    <Maximize aria-hidden="true" />
+                  </ControlButton>
+                </Controls>
                 {nodes.length > 15 && <MiniMap nodeColor={token.brand.base} nodeStrokeWidth={3} zoomable pannable />}
               </ReactFlow>
             </DragLegalityContext.Provider>
 
             {nodes.length === 0 && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', color: token.content.muted, fontFamily: token.font.mono, textAlign: 'center', padding: '0 24px' }} className="text-small">
-                {/*
-                  The hint names the action the author can actually take. In review mode there is
-                  no palette to drag from, so telling them to drag from one would be an
-                  instruction that cannot be followed (task 24.7).
-                */}
-                {reviewMode
-                  ? 'This strategy has no blocks to review. Open it on a screen at least '
-                    + `${REVIEW_MODE_MIN_WIDTH_PX}px wide to build one.`
-                  : 'Drag a block from the palette to start. A strategy needs a DATA block — its '
-                    + 'symbol and timeframe are the market this strategy trades.'}
+              /*
+                Phase 3d (B7): an empty canvas offers the next step instead of describing it. Two
+                actions — add a data block (opens the library on Market Data and focuses its first
+                add button) and start from a template (the F1 quick start) — then the DATA sentence,
+                word for word. The layer itself ignores the pointer so drops still land on the
+                canvas under it; only the actions take clicks.
+
+                The hint names the action the author can actually take. In review mode there is
+                no palette to drag from, so telling them to drag from one would be an instruction
+                that cannot be followed (task 24.7), and review mode keeps its own sentence.
+              */
+              <div
+                data-testid="canvas-empty"
+                style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', pointerEvents: 'none', color: token.content.secondary, textAlign: 'center', padding: '0 24px' }}
+                className="text-small"
+              >
+                {reviewMode ? (
+                  <p style={{ margin: 0 }}>
+                    {'This strategy has no blocks to review. Open it on a screen at least '
+                      + `${REVIEW_MODE_MIN_WIDTH_PX}px wide to build one.`}
+                  </p>
+                ) : (
+                  <>
+                    <div
+                      data-testid="canvas-empty-actions"
+                      style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px', pointerEvents: 'auto' }}
+                    >
+                      {/*
+                        Offered only when it can land: with the registry loaded (before that the
+                        library shows "Loading blocks…" and there is nothing to focus) and not
+                        under a deployed version's read-only lock, whose add buttons refuse.
+                      */}
+                      {registry.isReady && !deployedLock.locked && (
+                        <ActionControl action={{ label: 'Add a data block', onClick: requestDataBlockFocus }} intent="primary" />
+                      )}
+                      <ActionControl action={{ label: 'Start from a template', to: EMPTY_CANVAS_TEMPLATES_PATH }} intent="secondary" />
+                    </div>
+                    <p style={{ margin: 0, maxWidth: 420 }}>
+                      {'Drag a block from the palette to start. A strategy needs a DATA block — its '
+                        + 'symbol and timeframe are the market this strategy trades.'}
+                    </p>
+                  </>
+                )}
               </div>
             )}
 
@@ -4879,6 +5270,8 @@ function StrategyBuilderCanvas({
           aria-label="Inspector"
           aria-hidden={inspectorTrackShown ? undefined : 'true'}
           style={{
+            gridColumn: 3,
+            gridRow: 1,
             width: inspectorTrackShown ? '100%' : 0,
             minWidth: 0,
             background: token.surface.panel,
@@ -4890,7 +5283,12 @@ function StrategyBuilderCanvas({
         >
           {selectedNode && inspectorTrackShown && (
             <>
-              <div style={{ padding: '12px', borderBottom: `1px solid ${token.line.default}` }}>
+              <div
+                ref={inspectorHeadingRef}
+                tabIndex={-1}
+                data-testid="inspector-heading"
+                style={{ padding: '12px', borderBottom: `1px solid ${token.line.default}` }}
+              >
                 <SectionHeader title="Inspector" subtitle={selectedNode.data.label} level={3} />
               </div>
 
@@ -4939,6 +5337,9 @@ function StrategyBuilderCanvas({
         refusals={refusalHistory}
         onFocusNode={focusNode}
         onFocusEdge={focusEdge}
+        nodeLabels={nodeLabels}
+        collapsed={issuesCollapsed}
+        onCollapsedChange={setIssuesCollapsed}
       />
 
       {/*
