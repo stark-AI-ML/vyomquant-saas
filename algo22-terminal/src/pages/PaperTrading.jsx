@@ -743,7 +743,6 @@ const labelStyle = {
   color: token.content.secondary,
   // fontSize: 9 → --text-micro (label)
   fontSize: token.text.micro,
-  fontFamily: 'monospace',
   fontWeight: 900,
   letterSpacing: 2,
   textTransform: 'uppercase',
@@ -761,13 +760,13 @@ const fieldStyle = {
   // column, and it is the one place on the page where a misread costs a wrong number typed into a
   // capital field. `--text-small` would leave the trader typing below the page's own default.
   fontSize: token.text.body,
-  fontFamily: 'monospace',
+  fontFamily: token.font.mono,
   color: token.content.primary,
   outline: 'none',
 };
 
 const thStyle = {
-  color: token.content.muted,
+  color: token.content.secondary,
   fontWeight: 700,
   padding: '8px 10px',
   textAlign: 'left',
@@ -786,17 +785,16 @@ const tdStyle = {
   // this cell does not grow and §2.5's first yield is not owed: `whiteSpace: 'nowrap'` stays, and
   // the column alignment that carries meaning across rows is unchanged.
   fontSize: token.text.small,
-  fontFamily: 'monospace',
   whiteSpace: 'nowrap',
 };
 
 /** A table's caption, in both layouts, so the two say the same thing in the same voice. */
 const tableCaptionStyle = {
   textAlign: 'left',
-  color: token.content.muted,
+  color: token.content.secondary,
   // fontSize: 9 → --text-micro (label)
   fontSize: token.text.micro,
-  fontFamily: 'monospace',
+  fontFamily: token.font.mono,
   letterSpacing: 1,
   textTransform: 'uppercase',
   paddingBottom: 6,
@@ -819,11 +817,10 @@ const stackedRowStyle = {
 
 /** The column's header, carried into the stacked row as the `<dt>` it describes. */
 const stackedLabelStyle = {
-  color: token.content.muted,
+  color: token.content.secondary,
   // fontSize: 9 → --text-micro (label). It is the same column header `thStyle` renders, carried
   // into the stacked row as its `<dt>`, so it takes the same step.
   fontSize: token.text.micro,
-  fontFamily: 'monospace',
   fontWeight: 700,
   letterSpacing: 1,
   textTransform: 'uppercase',
@@ -835,7 +832,7 @@ const stackedValueStyle = {
   // fontSize: 11 → --text-small (table cell). The stacked row is the same cell in a second layout,
   // so it takes `tdStyle`'s step and the two layouts stay the same size as well as the same voice.
   fontSize: token.text.small,
-  fontFamily: 'monospace',
+  fontFamily: token.font.mono,
   margin: 0,
   minWidth: 0,
   // The nowrap of `tdStyle` is a table concern — a stacked value has one column to itself and
@@ -888,7 +885,7 @@ const SimulatedTag = () => (
       gap: 4,
       fontSize: token.text.micro,
       fontWeight: 500,
-      color: token.content.muted,
+      color: token.content.secondary,
     }}
   >
     <FlaskConical size={11} strokeWidth={2} aria-hidden="true" />
@@ -912,7 +909,7 @@ const StatusPill = ({ tone = 'muted', label, Icon = null, title }) => (
       // fontSize: 10 → --text-micro (chip). Already at the step's value, so the pill neither grows
       // nor owes a yield; what changes is that the number is now declared once in the token layer.
       fontSize: token.text.micro,
-      fontFamily: 'monospace',
+      fontFamily: token.font.mono,
       fontWeight: 800,
       letterSpacing: 0.6,
       textTransform: 'uppercase',
@@ -955,7 +952,6 @@ const StaleNote = ({ lastPriceAt }) => (
       // says none was reported — the statement Requirement 18.15 exists for, so it is read at the
       // default step and not below the floor.
       fontSize: token.text.body,
-      fontFamily: 'monospace',
     }}
   >
     <Clock size={10} aria-hidden="true" />
@@ -1003,7 +999,7 @@ const ReportDetail = ({ settled, title, fields, note = null, children }) => {
       {note ? (
         <div
           style={{
-            color: token.content.muted,
+            color: token.content.secondary,
             // Q1 — a sentence, at the default step, as every other note on this page is.
             fontSize: token.text.body,
             marginBottom: token.space['2'],
@@ -1103,9 +1099,9 @@ const Figure = ({
       {header}
       <div
         style={{
-          color: missing ? token.content.muted : (tone ? toneColour(tone) : token.content.primary),
+          color: missing ? token.content.secondary : (tone ? toneColour(tone) : token.content.primary),
           fontWeight: 900,
-          fontFamily: 'monospace',
+          fontFamily: token.font.mono,
           // fontSize: missing ? 13 : 18 → --text-section (value, panel-level). ONE step, not two:
           // both arms render the same element — the value this panel exists to report — and differ
           // only in which string, the figure or the not-available marker plus its reason. §2.6: the
@@ -1153,11 +1149,10 @@ const Figure = ({
       {shownHint ? (
         <div
           style={{
-            color: token.content.muted,
+            color: token.content.secondary,
             // fontSize: 9 → --text-body (sentence). Every `hint` this component is given is prose —
             // "A price is shown only once a validated candle has arrived — none is synthesised."
             fontSize: token.text.body,
-            fontFamily: 'monospace',
             marginTop: 4,
           }}
         >
@@ -1201,7 +1196,6 @@ const PanelNotice = ({ tone, Icon, heading, testId, children, code = null, foote
             // separate resolution and is not in this slice.
             fontSize: token.text.micro,
             color: toneColour(tone) || token.content.secondary,
-            fontFamily: 'monospace',
             fontWeight: 900,
             letterSpacing: 1.5,
             textTransform: 'uppercase',
@@ -1218,7 +1212,6 @@ const PanelNotice = ({ tone, Icon, heading, testId, children, code = null, foote
             // is not standing in for it. `whiteSpace: 'normal'` beside it already declared that it
             // wraps, which is Q1's third test answered on the line itself.
             fontSize: token.text.body,
-            fontFamily: 'monospace',
             lineHeight: 1.5,
             whiteSpace: 'normal',
           }}
@@ -1228,11 +1221,10 @@ const PanelNotice = ({ tone, Icon, heading, testId, children, code = null, foote
         {code ? (
           <div
             style={{
-              color: token.content.muted,
+              color: token.content.secondary,
               // fontSize: 9 → --text-body (sentence). It ends in a full stop and it carries the
               // server's own refusal code, which is the distinction the eight states narrow away.
               fontSize: token.text.body,
-              fontFamily: 'monospace',
               marginTop: 4,
             }}
           >
@@ -1286,11 +1278,10 @@ const PanelBody = ({
         data-testid="panel-idle"
         style={{
           padding: token.space['4'],
-          color: token.content.muted,
+          color: token.content.secondary,
           // fontSize: 11 → --text-body (sentence). Every `idleText` on this page is an instruction
           // with a finite verb — "Select or start a session to populate this panel."
           fontSize: token.text.body,
-          fontFamily: 'monospace',
         }}
       >
         {idleText}
@@ -1314,7 +1305,6 @@ const PanelBody = ({
           // fontSize: 11 → --text-body (sentence). §2.6 groups this with the other panel state
           // text: it is what the `aria-live` region announces, so it is read, not glanced at.
           fontSize: token.text.body,
-          fontFamily: 'monospace',
         }}
       >
         {/* `ds/LoadingState`'s `Spinner` colours itself from `currentColor` rather than taking a
@@ -1337,12 +1327,11 @@ const PanelBody = ({
         data-panel-state="panel-empty"
         style={{
           padding: token.space['4'],
-          color: token.content.muted,
+          color: token.content.secondary,
           // fontSize: 11 → --text-body (sentence). Every `emptyText` on this page names what has not
           // been recorded yet and ends in a full stop — "No equity snapshot has been persisted for
           // this session yet."
           fontSize: token.text.body,
-          fontFamily: 'monospace',
         }}
       >
         {emptyText}
@@ -1554,7 +1543,7 @@ const ChartTooltip = ({ active, payload, rows }) => {
         border: `1px solid ${token.line.strong}`,
         borderRadius: token.radius.md,
         padding: '8px 10px',
-        fontFamily: 'monospace',
+        fontFamily: token.font.mono,
         // fontSize: 10 → --text-body (sentence). The tooltip body is where the figure a trader
         // reads comes from — the recorded string, not the plotted number — so it is read at the
         // default step. It floats and is content-sized, so the growth widens it rather than
@@ -1569,7 +1558,7 @@ const ChartTooltip = ({ active, payload, rows }) => {
         const text = render ? render(raw) : raw;
         return (
           <div key={key} style={{ display: 'flex', gap: 10, justifyContent: 'space-between' }}>
-            <span style={{ color: token.content.muted }}>{label}</span>
+            <span style={{ color: token.content.secondary }}>{label}</span>
             <span>{text === null || text === undefined || text === '' ? NOT_REPORTED : text}</span>
           </div>
         );
@@ -2667,7 +2656,7 @@ export default function PaperTrading() {
               key: 'seq',
               header: 'Seq',
               render: (event) => formatCount(event.sequence),
-              cellStyle: () => ({ color: token.content.muted }),
+              cellStyle: () => ({ color: token.content.secondary }),
             }
           : null,
         {
@@ -2883,7 +2872,11 @@ export default function PaperTrading() {
         flex: 1,
         background: token.surface.canvas,
         color: token.content.primary,
-        fontFamily: 'monospace',
+        // Phase 4 (Q4): sentences, labels and headings in the sans face; every figure, table cell,
+        // numeric input and status chip below names `token.font.mono` itself. Tabular numerals
+        // page-wide, so a figure inside a sentence still lines up digit for digit.
+        fontFamily: token.font.sans,
+        fontVariantNumeric: 'tabular-nums',
         // The three page-level guards behind Requirement 20.7. `minWidth: 0` lets this page shrink
         // inside the shell's flex column instead of forcing it wider; `maxWidth: '100%'` keeps it
         // inside the column it was given; `overflowWrap: 'anywhere'` is inherited by every
@@ -2958,7 +2951,7 @@ export default function PaperTrading() {
                 // screen — the value stops being a device-pixel number and starts scaling with the
                 // reader's browser font-size preference, which is Requirement 2.1's whole point.
                 fontSize: token.text.micro,
-                fontFamily: 'monospace',
+                fontFamily: token.font.mono,
                 fontWeight: 800,
                 letterSpacing: 0.6,
                 textTransform: 'uppercase',
@@ -3176,7 +3169,7 @@ export default function PaperTrading() {
               </Button>
               <span
                 style={{
-                  color: token.content.muted,
+                  color: token.content.secondary,
                   // fontSize: 9 → --text-body (sentence). It ends in a full stop and it is the only
                   // place the page says which of the four transitions the reported state admits.
                   // `flexBasis: '100%'` already gives it its own row, so the growth costs no layout.
@@ -3266,7 +3259,7 @@ export default function PaperTrading() {
               {selectedEntry ? (
                 <div
                   style={{
-                    color: token.content.muted,
+                    color: token.content.secondary,
                     // fontSize: 9 → --text-body (sentence). Two sentences about where a subscribed
                     // strategy's definition lives; word for word, at the default step.
                     fontSize: token.text.body,
@@ -3356,7 +3349,7 @@ export default function PaperTrading() {
                   // wrong number — `fieldStyle` took `--text-body` in slice 1 and its help follows.
                   fontSize: token.text.body,
                   marginTop: 4,
-                  color: capitalError ? statusToken('loss').fg : token.content.muted,
+                  color: capitalError ? statusToken('loss').fg : token.content.secondary,
                 }}
               >
                 {capitalError || ''}
@@ -3943,7 +3936,7 @@ export default function PaperTrading() {
           </ResponsiveContainer>
           <div
             style={{
-              color: token.content.muted,
+              color: token.content.secondary,
               // fontSize: 9 → --text-body (sentence). Both arms are multi-sentence: that a reset
               // begins a new series and the dashed lines mark it, and that the snapshots are
               // plotted in the order the server returned them and are not re-sorted — "the
@@ -4029,7 +4022,7 @@ export default function PaperTrading() {
                         is synthesised" is one of the three statements
                         `production-launch-hardening` required this page to make about its own
                         honesty. It grows; it is not shortened. */}
-                    <div style={{ color: token.content.muted, fontSize: token.text.body, marginTop: 6 }}>
+                    <div style={{ color: token.content.secondary, fontSize: token.text.body, marginTop: 6 }}>
                       “{NOT_REPORTED}” means no price has arrived for it yet. An old or estimated price is never
                       shown in its place.
                     </div>
@@ -4059,7 +4052,7 @@ export default function PaperTrading() {
                     />
                     {/* fontSize: 9 → --text-body (sentence). It ends in a full stop and it is the
                         page's one statement that no fee on this table is a float. */}
-                    <div style={{ color: token.content.muted, fontSize: token.text.body, marginTop: 6 }}>
+                    <div style={{ color: token.content.secondary, fontSize: token.text.body, marginTop: 6 }}>
                       Fees are shown exactly as recorded, with no rounding.
                     </div>
                   </PanelBody>
@@ -4140,7 +4133,7 @@ export default function PaperTrading() {
             {/* fontSize: 9 → --text-body (sentence). This is the page's non-colour key: it is what
                 makes the three series distinguishable to a reader who cannot separate them by hue,
                 so rendering it below the floor removed the accommodation it describes. */}
-            <div style={{ color: token.content.muted, fontSize: token.text.body, marginTop: 6 }}>
+            <div style={{ color: token.content.secondary, fontSize: token.text.body, marginTop: 6 }}>
               Realized is solid, unrealized is long-dashed and total is dotted, so the three series
               are distinguishable without relying on colour. An unrealized or total figure that had
               no current price behind it leaves a gap rather than being drawn as zero.
@@ -4239,7 +4232,7 @@ export default function PaperTrading() {
 
               The row already wraps (`flexWrap: 'wrap'`), so §2.5's first yield absorbs the
               sentence's growth and the legend keeps its 14px gap. */}
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, color: token.content.muted }}>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, color: token.content.secondary }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: token.text.micro }}>
               <ArrowUpRight size={11} aria-hidden="true" style={{ color: statusToken('buy').fg }} /> Buy fill — triangle
             </span>
@@ -4301,7 +4294,7 @@ export default function PaperTrading() {
                 />
                 <StatusPill tone="muted" Icon={Radio} label={`Transport ${session?.feed_transport ?? 'not reported'}`} />
               </div>
-              <div style={{ color: token.content.muted, fontSize: token.text.body }}>
+              <div style={{ color: token.content.secondary, fontSize: token.text.body }}>
                 {/* fontSize: 9 → --text-body (sentence). `feedCopy.note` is the feed state
                     explained in words, and the fallback is a full sentence about a state the
                     platform does not recognise being shown verbatim. */}
@@ -4334,6 +4327,7 @@ export default function PaperTrading() {
                 style={{
                   color: token.content.primary,
                   fontWeight: 900,
+                  fontFamily: token.font.mono,
                   // fontSize: 16 → --text-section (value, panel-level). Q7, and the ONE call site
                   // §2.2 records as undefined under nearest-step: 16 is equidistant from `title`
                   // (14) and `section` (18). The tie resolves UP, because Requirement 2.2 sets a
@@ -4349,7 +4343,7 @@ export default function PaperTrading() {
                   two-clause explanation of a safety-relevant behaviour that
                   `production-launch-hardening` required the page to state, and it was rendered 31%
                   below the legibility floor. Word for word, at +44%. */}
-              <div style={{ color: token.content.muted, fontSize: token.text.body }}>
+              <div style={{ color: token.content.secondary, fontSize: token.text.body }}>
                 Delivery latency of the last validated candle. A negative value means the clocks
                 disagree and is shown as recorded; an unmeasured one reads “{NOT_REPORTED}” rather
                 than zero.
@@ -4409,7 +4403,7 @@ export default function PaperTrading() {
                               // fontSize: 10 → --text-micro (chip), as on the page-header indicator above and
                               // for the same reason. The two say the same word and now read from one step.
                               fontSize: token.text.micro,
-                              fontFamily: 'monospace',
+                              fontFamily: token.font.mono,
                               fontWeight: 800,
                               letterSpacing: 0.6,
                               textTransform: 'uppercase',
@@ -4447,7 +4441,7 @@ export default function PaperTrading() {
                       {/* fontSize: 9 → --text-body (sentence). Three sentences on what a reconnect re-reads,
                           what it discards and how often the safety poll runs while the socket is down — the
                           explanation of why nothing here is presented as current when it is not. */}
-                      <div style={{ color: token.content.muted, fontSize: token.text.body }}>
+                      <div style={{ color: token.content.secondary, fontSize: token.text.body }}>
                         If the connection drops, missed updates are fetched again when it returns, without
                         duplicates. Until then the figures refresh every{' '}
                         {formatCount(SAFETY_POLL_INTERVAL_MS / 1000)} seconds.
@@ -4480,7 +4474,6 @@ export default function PaperTrading() {
                       // rather than left as an invisible policy. A disclosure a retail reader cannot read has
                       // not disclosed anything, so it takes the default step.
                       fontSize: token.text.body,
-                      fontFamily: 'monospace',
                       lineHeight: 1.6,
                       marginTop: token.space['3'],
                       borderTop: `1px solid ${token.line.default}`,
@@ -4531,7 +4524,7 @@ export default function PaperTrading() {
                       />
                       {/* fontSize: 9 → --text-body (sentence). The zero-versus-unavailable statement for this
                           table, which §6 is written about: an absent price reads as absent, never as 0.0. */}
-                      <div style={{ color: token.content.muted, fontSize: token.text.body, marginTop: 6 }}>
+                      <div style={{ color: token.content.secondary, fontSize: token.text.body, marginTop: 6 }}>
                         A signal recorded without a validated price shows “{NOT_REPORTED}” for its price
                         rather than a zero.
                       </div>
