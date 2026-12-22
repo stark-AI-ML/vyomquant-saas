@@ -328,13 +328,21 @@ describe('FE-02: src/bootstrap.js reproduces the old inline scripts behaviour', 
     expect(document.querySelector('script[src*="clarity.ms"]')).toBeNull();
   });
 
-  it('with a real-looking Sentry DSN: the Sentry loader script is injected', () => {
+  it('with a real-looking Sentry DSN: bootstrap adds no Sentry CDN script; main.jsx initialises @sentry/react', () => {
+    // SEO-07 (2388d5b8, approved 2026-12-22): Sentry is started once, by main.jsx through the
+    // bundled @sentry/react. The CDN loader bootstrap.js used to add as well started a second
+    // copy on every page load. Both halves are checked, so Sentry cannot be lost silently.
     runBootstrap({
       VITE_SENTRY_DSN: 'https://abc123@o0.ingest.sentry.io/1',
       VITE_GA_TRACKING_ID: 'dummy',
       VITE_CLARITY_PROJECT_ID: 'dummy',
     });
 
-    expect(document.querySelector('script[src="https://js.sentry-cdn.com/browser.min.js"]')).not.toBeNull();
+    expect(document.querySelector('script[src*="sentry-cdn.com"]')).toBeNull();
+
+    const main = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'main.jsx'), 'utf8');
+    expect(main).toMatch(/import\(\s*["']@sentry\/react["']\s*\)/);
+    expect(main).toMatch(/Sentry\.init\(\s*\{\s*dsn:\s*sentryDsn/);
+    expect(main).toMatch(/if\s*\(\s*!isDummySentry\s*\)/);
   });
 });

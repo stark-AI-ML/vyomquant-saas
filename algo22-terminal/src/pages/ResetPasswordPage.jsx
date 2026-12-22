@@ -43,11 +43,11 @@ export default function ResetPasswordPage() {
   return (
     <div style={{ background: token.surface.canvas, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ background: token.surface.raised, border: `1px solid ${token.line.default}`, borderRadius: 18, padding: 36, width: 450 }}>
-        <h1 style={{ color: token.content.primary, fontWeight: 900, fontSize: 22, marginBottom: 20, textAlign: 'center' }}>
+        <h1 style={{ color: token.content.primary, fontWeight: 900, fontSize: token.text.page /* was 22: page heading */, marginBottom: 20, textAlign: 'center' }}>
           Reset Password
         </h1>
         {success ? (
-          <div style={{ color: token.status.profit.fg, fontSize: 13, textAlign: 'center', background: `${alpha(token.status.profit.fg, 7)}`, padding: 12, borderRadius: 8 }}>
+          <div style={{ color: token.status.profit.fg, fontSize: token.text.body /* was 13: sentence */, textAlign: 'center', background: `${alpha(token.status.profit.fg, 7)}`, padding: 12, borderRadius: 8 }}>
             Password updated! Redirecting to dashboard...
           </div>
         ) : (
@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
               {loading ? 'Updating...' : 'Update Password'}
             </Button>
             {!!error && (
-              <div style={{ marginTop: 10, color: token.status.loss.fg, fontSize: 12, textAlign: 'center' }}>{error}</div>
+              <div style={{ marginTop: 10, color: token.status.loss.fg, fontSize: token.text.body /* was 12: error sentence */, textAlign: 'center' }}>{error}</div>
             )}
           </form>
         )}
