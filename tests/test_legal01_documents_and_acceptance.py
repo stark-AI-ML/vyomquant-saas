@@ -402,6 +402,22 @@ def test_there_is_no_browser_insert_policy():
 # ══════════════════════════════════════════════════════════════════════════
 
 APP_JSX = FRONTEND_SRC / "App.jsx"
+# SEO-07 (2388d5b8) moved the authenticated shell - the re-acceptance gate and the one
+# <main> landmark with its Clarity mask - out of App.jsx into its own lazy chunk. The
+# checks below follow it there, and also check that App.jsx still routes every
+# authenticated page through that shell, so moving the file cannot quietly unmount it.
+SHELL_JSX = FRONTEND_SRC / "components" / "shell" / "AuthenticatedShell.jsx"
+
+
+def _authenticated_shell_text():
+    app = APP_JSX.read_text(encoding="utf-8", errors="replace")
+    assert "import('./components/shell/AuthenticatedShell')" in app, (
+        "App.jsx no longer loads components/shell/AuthenticatedShell"
+    )
+    assert "<AuthenticatedShell />" in app, (
+        "App.jsx no longer renders the authenticated shell around /app routes"
+    )
+    return SHELL_JSX.read_text(encoding="utf-8", errors="replace")
 FOOTER_JSX = FRONTEND_SRC / "components" / "landing" / "Footer.jsx"
 AUTH_PAGE = FRONTEND_SRC / "pages" / "AuthPage.jsx"
 
@@ -436,7 +452,7 @@ def test_the_reacceptance_gate_is_mounted():
     so without this the table is accurate about new users and silent about every
     existing one.
     """
-    text = APP_JSX.read_text(encoding="utf-8", errors="replace")
+    text = _authenticated_shell_text()
     assert "ReacceptanceGate" in text
     assert "<ReacceptanceGate />" in text
 
@@ -963,7 +979,7 @@ def test_clarity_masks_the_authenticated_area():
     strategy logic. Applied at the single <main> landmark so every authenticated
     route is masked by default rather than per page.
     """
-    app = APP_JSX.read_text(encoding="utf-8", errors="replace")
+    app = _authenticated_shell_text()
     assert 'data-clarity-mask="true"' in app, (
         "authenticated pages must be masked from Clarity session replay"
     )
