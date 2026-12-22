@@ -1,0 +1,247 @@
+{
+  "generated_at": "2026-12-21T00:43:35.005Z",
+  "commit_sha": "8bbb42e68529a9354965f3d59650af13ef64b44f",
+  "methodology": "lhci collect (3 runs per URL, median, pinned Playwright Chromium 147.0.7727.15, build without VITE_GA_TRACKING_ID / VITE_SENTRY_DSN)",
+  "documents": {
+    "/home/index.html": {
+      "runs": 3,
+      "scores": {
+        "performance": 63,
+        "accessibility": 100,
+        "best_practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp_ms": 4583,
+        "lcp_ms": 5132,
+        "tbt_ms": 35,
+        "cls": 0.19,
+        "cls_per_run": [
+          0,
+          0.19,
+          0.19
+        ]
+      },
+      "bytes": {
+        "total": 607711,
+        "script": 351926,
+        "stylesheet": 15924,
+        "font": 164500,
+        "image": 45061,
+        "document": 30300,
+        "unused_js": 158089
+      },
+      "lcp_element": "<p class=\"text-xs leading-snug text-content-secondary md:leading-relaxed\">",
+      "render_blocking_resources": [
+        {
+          "url": "/assets/LandingPage-xZ094hGh.css",
+          "wasted_ms": 319,
+          "total_bytes": 936
+        },
+        {
+          "url": "/assets/index-BNVALGjO.css",
+          "wasted_ms": 319,
+          "total_bytes": 13272
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+          "wasted_ms": 765,
+          "total_bytes": 1716
+        },
+        {
+          "url": "/theme-boot.js",
+          "wasted_ms": 319,
+          "total_bytes": 2833
+        }
+      ]
+    },
+    "/download/index.html": {
+      "runs": 3,
+      "scores": {
+        "performance": 77,
+        "accessibility": 100,
+        "best_practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp_ms": 3623,
+        "lcp_ms": 4153,
+        "tbt_ms": 0,
+        "cls": 0.053,
+        "cls_per_run": [
+          0.053,
+          0.053,
+          0.053
+        ]
+      },
+      "bytes": {
+        "total": 449419,
+        "script": 299633,
+        "stylesheet": 14988,
+        "font": 79661,
+        "image": 45061,
+        "document": 10076,
+        "unused_js": 158089
+      },
+      "lcp_element": "<p class=\"text-xs leading-snug text-content-secondary md:leading-relaxed\">",
+      "render_blocking_resources": [
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+          "wasted_ms": 776,
+          "total_bytes": 1716
+        },
+        {
+          "url": "/assets/index-BNVALGjO.css",
+          "wasted_ms": 614,
+          "total_bytes": 13272
+        },
+        {
+          "url": "/theme-boot.js",
+          "wasted_ms": 163,
+          "total_bytes": 2833
+        }
+      ]
+    },
+    "/marketplace/index.html": {
+      "runs": 3,
+      "scores": {
+        "performance": 77,
+        "accessibility": 100,
+        "best_practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp_ms": 3771,
+        "lcp_ms": 4232,
+        "tbt_ms": 11,
+        "cls": 0.009,
+        "cls_per_run": [
+          0.009,
+          0.009,
+          0.009
+        ]
+      },
+      "bytes": {
+        "total": 428786,
+        "script": 284404,
+        "stylesheet": 14988,
+        "font": 79661,
+        "image": 45061,
+        "document": 4672,
+        "unused_js": 158089
+      },
+      "lcp_element": "<p class=\"text-xs leading-snug text-content-secondary md:leading-relaxed\">",
+      "render_blocking_resources": [
+        {
+          "url": "/assets/index-BNVALGjO.css",
+          "wasted_ms": 610,
+          "total_bytes": 13272
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+          "wasted_ms": 767,
+          "total_bytes": 1716
+        },
+        {
+          "url": "/theme-boot.js",
+          "wasted_ms": 160,
+          "total_bytes": 2833
+        }
+      ]
+    },
+    "/legal/terms/index.html": {
+      "runs": 3,
+      "scores": {
+        "performance": 75,
+        "accessibility": 100,
+        "best_practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp_ms": 3910,
+        "lcp_ms": 4456,
+        "tbt_ms": 19,
+        "cls": 0,
+        "cls_per_run": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bytes": {
+        "total": 485306,
+        "script": 250841,
+        "stylesheet": 14988,
+        "font": 164500,
+        "image": 45061,
+        "document": 9916,
+        "unused_js": 158089
+      },
+      "lcp_element": "<p class=\"text-xs leading-snug text-content-secondary md:leading-relaxed\">",
+      "render_blocking_resources": [
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+          "wasted_ms": 767,
+          "total_bytes": 1716
+        },
+        {
+          "url": "/theme-boot.js",
+          "wasted_ms": 305,
+          "total_bytes": 2833
+        },
+        {
+          "url": "/assets/index-BNVALGjO.css",
+          "wasted_ms": 305,
+          "total_bytes": 13272
+        }
+      ]
+    },
+    "/features/backtesting/index.html": {
+      "runs": 3,
+      "scores": {
+        "performance": 79,
+        "accessibility": 100,
+        "best_practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "fcp_ms": 3480,
+        "lcp_ms": 4006,
+        "tbt_ms": 1,
+        "cls": 0.054,
+        "cls_per_run": [
+          0.054,
+          0.054,
+          0.054
+        ]
+      },
+      "bytes": {
+        "total": 415136,
+        "script": 265148,
+        "stylesheet": 14988,
+        "font": 79661,
+        "image": 45061,
+        "document": 10278,
+        "unused_js": 158089
+      },
+      "lcp_element": "<p class=\"text-xs leading-snug text-content-secondary md:leading-relaxed\">",
+      "render_blocking_resources": [
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+          "wasted_ms": 765,
+          "total_bytes": 1716
+        },
+        {
+          "url": "/assets/index-BNVALGjO.css",
+          "wasted_ms": 612,
+          "total_bytes": 13272
+        },
+        {
+          "url": "/theme-boot.js",
+          "wasted_ms": 161,
+          "total_bytes": 2833
+        }
+      ]
+    }
+  }
+}

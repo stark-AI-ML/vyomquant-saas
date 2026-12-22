@@ -301,3 +301,50 @@ Rollback is per function and takes effect in roughly a minute.
   `publish-function` and an invalidation. That snapshot is the blanket `/index.html` rewrite
   that was live before BLOG-06A, and it **undoes prerendering too** — `/` would serve the empty
   shell again. It is the lever for a routing emergency, not for a 404 that is merely wrong.
+
+## Deployed, and what production answered
+
+Associated on distribution `EEOXECPHQ8SR0` on 2026-12-21, viewer-response on the **default
+(S3) behaviour only**. The nine ALB behaviours — `/api/*`, `/auth/v1/*`, `/rest/v1/*`,
+`/storage/v1/*`, `/graphql/v1*`, `/ws/*`, `/health*`, `/metrics*`, `/openapi.json` — carry no
+function association and were not touched; `/api/health` was re-checked after the change and
+still answers 200.
+
+Rollout order, each step verified before the next:
+
+1. `create-function` → `scripts/test_cloudfront_404_function.py DEVELOPMENT` → **6/6**
+2. `publish-function` → the same harness against `LIVE` → **6/6**
+3. `update-distribution`, with the payload built from the live config by script rather than
+   by hand. `update-distribution` replaces the *whole* `DistributionConfig`, so the existing
+   `viewer-request: spa-rewrite` association is the obvious casualty of a hand-written
+   payload — losing it would send every public route back to the unprerendered shell. The
+   script asserts that association is present before adding anything, and reported exactly
+   one changed top-level key: `DefaultCacheBehavior`.
+
+### The uncertainty, settled
+
+Every question the section above could not answer before deploying, answered by the
+diagnostic headers on the first requests after association:
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Does a request header set in viewer-request reach viewer-response? | **Yes** | `X-Vq-Saw-Mark: 1` on a rewritten unknown route |
+| Does it still work on a cache hit? | **Yes** | promoted while `X-Cache: RefreshHit from cloudfront` |
+| Is `statusCode` writable in viewer-response on `cloudfront-js-2.0`? | **Yes** | 200 → 404 observed |
+| Does `request.uri` really read `/404.html` for both cases? | **Yes** | `X-Vq-Saw-Uri: /404.html` for the rewritten route *and* the direct request — which is why the mark had to be the discriminator |
+
+Measured on production:
+
+```
+/nonexistent-route-probe-404  404   X-Vq-Saw-Mark: 1          X-Vq-Softnotfound: promoted
+/pricing                      404   (no page exists)
+/features/Bad_Slug            404   (malformed product slug)
+/404.html                     200   X-Vq-Saw-Mark: (absent)   — the error document itself
+/                             200   X-Vq-Saw-Uri: /home/index.html
+/download                     200
+/features/backtesting         200
+/api/health                   200   (ALB behaviour, unaffected)
+```
+
+The branded body is unchanged in every case — only the status line moves. The soft 404 that
+this document opened by describing is gone.

@@ -162,7 +162,10 @@ async function capture(page, origin, routePath, expectedCanonical) {
   // One <h1> means the route's own content has rendered, not just its head.
   await page.waitForSelector('h1', { timeout: 30_000 });
 
-  return `<!doctype html>\n${await page.evaluate(() => document.documentElement.outerHTML)}`;
+  return `<!doctype html>\n${await page.evaluate(() => {
+    document.head.querySelectorAll('link[data-async-font]').forEach((el) => el.remove());
+    return document.documentElement.outerHTML;
+  })}`;
 }
 
 async function main() {

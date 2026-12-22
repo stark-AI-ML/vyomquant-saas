@@ -41,16 +41,11 @@ import {
 } from '../../legal/consent'
 
 export default function CookieConsent() {
-  // Read on mount rather than at module scope: localStorage is unavailable
-  // during SSR and in some sandboxed contexts, and consent.js already answers
-  // "unknown" there. Reading in an effect also keeps the first render identical
-  // for every visitor, so the banner cannot flash for someone who already chose.
-  const [visible, setVisible] = useState(false)
+  // Initialize synchronously from needsConsentDecision() (which safely handles
+  // missing localStorage) so createRoot does not unmount and remount the banner
+  // across two frames, avoiding a late LCP repaint on cold loads.
+  const [visible, setVisible] = useState(() => needsConsentDecision())
   const bannerRef = useRef(null)
-
-  useEffect(() => {
-    setVisible(needsConsentDecision())
-  }, [])
 
   /*
    * UX-D3. THIS BANNER USED TO COVER THE BOTTOM OF EVERY PAGE.

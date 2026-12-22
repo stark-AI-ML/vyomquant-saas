@@ -263,6 +263,23 @@ describe('robots.txt', () => {
   });
 
   /*
+   * NAMED, not derived from the array, and that is the whole point of this test.
+   *
+   * Every other assertion in this block reads `PRIVATE_PATH_PREFIXES` and checks robots.txt
+   * agrees with it, so all of them stay green if a prefix is DELETED from the array -- the
+   * file would be regenerated without it and the two would agree about an open door. These
+   * three are the ones that door opens onto: AWS-SELFHOST-01 moved Auth, REST and Storage
+   * onto this origin, so `/auth/v1/*`, `/rest/v1/*` and `/storage/v1/*` are served by real
+   * services on the canonical SEO hostname with no React route behind them.
+   */
+  it('closes the self-hosted Auth, REST and Storage prefixes by name', () => {
+    for (const prefix of ['/auth', '/rest', '/storage']) {
+      expect(PRIVATE_PATH_PREFIXES).toContain(prefix);
+      expect(ROBOTS).toMatch(new RegExp(`^Disallow:\\s*${prefix}\\s*$`, 'm'));
+    }
+  });
+
+  /*
    * THIS TEST USED TO COMPARE THE SET OF `Disallow` VALUES TO `PRIVATE_PATH_PREFIXES`.
    * That worked while robots.txt had exactly one group, and stopped meaning anything the
    * moment it had eleven: with a block per crawler the values repeat, so the set no longer
@@ -658,5 +675,75 @@ describe('applyRouteMetadata writes the card per route', () => {
     // The card still renders; it just makes no claim about which URL is authoritative.
     expect(head('meta[property="og:image"]').getAttribute('content'))
       .toBe(`${CANONICAL_ORIGIN}${DEFAULT_SHARE_IMAGE}`);
+  });
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * The deploy gate's document list, against the route table.
+ *
+ * WHY THIS TEST EXISTS: it is the one that was missing, and a deploy failed for the want
+ * of it. `06-frontend-deploy.yml` carries TWO hand-written lists of the documents the
+ * prerender is allowed to produce -- a presence check and an "anything unexpected" sweep.
+ * Advertising `/features/backtesting` made `prerender.mjs` emit a ninth document, the sweep
+ * refused it as unexpected, and the deploy stopped with the artifact already built.
+ *
+ * The gate is RIGHT to be hand-written. Deriving it from `SITEMAP_PAGES` would make it
+ * agree with the route table by construction, which is useless: a wrong route table is one
+ * of the things it exists to catch, and the sweep's stated purpose is that "a stray
+ * prerendered document for a private route would be a public copy of an authenticated
+ * page". Independence is the feature.
+ *
+ * So the two stay independent and this asserts they AGREE -- failing in a test run, where
+ * the fix costs a line, rather than in a deploy, where it costs a red main and a rerun.
+ * This file is one of the four the deploy itself runs before syncing, so the check travels
+ * with the thing it checks.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+describe('the deploy gate knows every document the prerender will emit', () => {
+  const WORKFLOW = fs.readFileSync(
+    path.resolve(REPO, '../.github/workflows/06-frontend-deploy.yml'),
+    'utf-8',
+  );
+
+  /** The `dist/` path `prerender.mjs` writes a public route to. Mirrors its own mapping. */
+  function documentFor(routePath) {
+    return routePath === '/' ? 'home/index.html' : `${routePath.replace(/^\//, '')}/index.html`;
+  }
+
+  it('lists every sitemap page in the presence check', () => {
+    // `EXPECTED="..."` spans several lines with backslash continuations.
+    const match = WORKFLOW.match(/EXPECTED="([^"]*)"/);
+    expect(match, 'the EXPECTED list was not found in the workflow').not.toBeNull();
+    const expected = match[1].split(/[\s\\]+/).filter(Boolean);
+
+    const missing = SITEMAP_PAGES.map((page) => documentFor(page.path)).filter(
+      (doc) => !expected.includes(doc),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('permits every sitemap page in the unexpected-document sweep', () => {
+    // The sweep is `find ... | grep -vE '<alternation>'`. A document absent from the
+    // alternation fails the deploy as unexpected.
+    const match = WORKFLOW.match(/grep -vE '([^']+)'/);
+    expect(match, 'the sweep pattern was not found in the workflow').not.toBeNull();
+    const sweep = new RegExp(match[1]);
+
+    const refused = SITEMAP_PAGES.map((page) => `dist/${documentFor(page.path)}`).filter(
+      (doc) => !sweep.test(doc),
+    );
+    expect(refused).toEqual([]);
+  });
+
+  it('does not permit a document for a private route', () => {
+    // The sweep's whole purpose. If the alternation ever grew a private prefix, a
+    // prerendered copy of an authenticated page could reach the public bucket.
+    const sweep = new RegExp(WORKFLOW.match(/grep -vE '([^']+)'/)[1]);
+    for (const prefix of PRIVATE_PATH_PREFIXES) {
+      expect(
+        sweep.test(`dist${prefix}/index.html`),
+        `the sweep would permit a prerendered document under ${prefix}`,
+      ).toBe(false);
+    }
   });
 });

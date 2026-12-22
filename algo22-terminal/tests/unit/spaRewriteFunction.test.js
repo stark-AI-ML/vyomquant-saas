@@ -822,3 +822,95 @@ describe('the deployable artifact', () => {
     expect(Buffer.byteLength(source, 'utf-8')).toBeLessThan(10 * 1024);
   });
 });
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * SEO-04. Product pages reach a document if one exists, the shell otherwise.
+ *
+ * WHY BOTH, AND WHY THE SPLIT MOVED. The first version of this shelled EVERY product path,
+ * because enumerating all eleven proposed pages costs 641 bytes against 595 free and a
+ * computed resolver plus a BLOG_PRERENDERED-style guard measured 965. That arithmetic was
+ * about ELEVEN pages. One WRITTEN page costs 126 bytes across the two maps, which fits --
+ * so a page is enumerated when it is written, and the pattern catches the rest.
+ *
+ * This matters beyond tidiness. `prerender.mjs` iterates SITEMAP_PAGES, so the moment a
+ * product page is advertised in the sitemap it also GETS a prerendered document; shelling
+ * it anyway would build that document, ship it to S3, and never serve it, while leaving the
+ * advertised URL dependent on the crawler executing JavaScript. Several of the AI crawlers
+ * this programme courts do not.
+ *
+ * The alternative for an UNWRITTEN slug is leaving it as unknown navigation, which serves
+ * the branded 404 to a path the router does answer for. That is the defect the shell cases
+ * below exist to prevent.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+describe('product pages', () => {
+  it('serves its own document for a product page that has been written', () => {
+    // Branch 6 (the static map) runs before the shell condition, so an enumerated page wins
+    // over the pattern. This is the assertion that the two cannot be reordered.
+    expect(resolvedUri('/features/backtesting')).toBe('/features/backtesting/index.html');
+  });
+
+  it('redirects the document key of a written product page to its clean URL', () => {
+    // Every other prerendered document has this hop; without it the page is reachable at
+    // two URLs and the `.html` one is an orphaned duplicate.
+    const out = route('/features/backtesting/index.html');
+    expect(out.statusCode).toBe(301);
+    expect(out.headers.location.value).toBe('https://www.vyomquant.in/features/backtesting');
+  });
+
+  it('serves the shell for a well-formed slug that has no document yet', () => {
+    for (const uri of [
+      '/features/strategy-builder',
+      '/features/paper-trading',
+      '/integrations/exchanges',
+      '/integrations/tradingview',
+    ]) {
+      const out = route(uri);
+      expect(out.uri, `${uri} did not reach the shell`).toBe('/index.html');
+    }
+  });
+
+  it('does not mark a product page as not-found', () => {
+    // The mark is what spa-404-status promotes to a real 404. A page that exists must not
+    // carry it, or the viewer-response function would 404 a working page.
+    const out = route('/features/backtesting');
+    expect(out.headers['x-vq-notfound']).toBeUndefined();
+  });
+
+  it('treats a malformed product path as unknown navigation', () => {
+    // Anchored, single lowercase segment. Everything else is genuinely not a page, and
+    // getting the branded 404 is the correct answer for it.
+    for (const uri of [
+      '/features',            // bare prefix, no page
+      '/features/',           // no slug
+      '/features/Bad_Slug',   // uppercase and underscore
+      '/features/a/b',        // two segments
+      '/features/%2e%2e',     // encoded traversal
+      '/integrations/',
+    ]) {
+      const out = route(uri);
+      expect(out.uri, `${uri} should not have been treated as a page`).toBe('/404.html');
+      expect(out.headers['x-vq-notfound'].value).toBe('1');
+    }
+  });
+
+  it('leaves every existing route exactly as it was', () => {
+    // The change is one added condition; this is the guard that it added nothing else.
+    expect(resolvedUri('/')).toBe('/home/index.html');
+    expect(resolvedUri('/download')).toBe('/download/index.html');
+    expect(resolvedUri('/app/dashboard')).toBe('/index.html');
+    expect(resolvedUri('/blog')).toBe('/index.html');
+    expect(resolvedUri('/nonexistent-xyz')).toBe('/404.html');
+    expect(resolvedUri('/assets/missing.js')).toBe('/assets/missing.js');
+  });
+
+  it('is still inside the CloudFront size limit, with the headroom recorded', () => {
+    // 9,898 bytes with 342 free when this landed. The number is asserted loosely because
+    // the point is the limit, not the figure -- but the margin is small enough that the
+    // next addition to this file has to check rather than assume.
+    const bytes = Buffer.byteLength(source, 'utf-8');
+    expect(bytes).toBeLessThan(10 * 1024);
+    expect(source).not.toContain('\r');
+  });
+});
