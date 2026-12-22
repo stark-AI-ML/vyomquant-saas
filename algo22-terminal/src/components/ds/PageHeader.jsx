@@ -303,9 +303,21 @@ export function PageHeader({
       // cannot reopen Requirement 2.2 by setting a height of its own.
       style={{ ...style, ...FIXED_BLOCK }}
     >
-      <div className="flex min-w-0 flex-col justify-center">
+      {/* Phase 4 (PT-4): TITLE FIRST BELOW `md`. This column no longer yields to the
+          controls beside it: it takes its natural width, capped so 3rem (an icon button plus
+          the row's gap) always stays for the control group, and the `<h1>` truncates only when
+          the title alone exceeds that. The control group already scrolls inside whatever is
+          left (MOBILE-RO-03). `md:` restores the old shrinkable column exactly. */}
+      <div className="flex min-w-0 max-w-[calc(100%-3rem)] shrink-0 flex-col justify-center md:max-w-none md:shrink">
         {trail.length > 0 ? <Breadcrumb trail={trail} /> : null}
-        <div className="flex min-w-0 items-center gap-3">
+        {/* Below `md`, and only without a breadcrumb, the title row may WRAP: a chip that does
+            not fit beside the title (the Dashboard's environment chip, Signal Trace's
+            "ENVIRONMENT UNCONFIRMED") drops under it instead of cutting the title. Title plus one
+            wrapped chip line measured inside the fixed 64px block on all six read-only routes;
+            with a breadcrumb above them it spilled 4px, so a breadcrumbed header stays one row. */}
+        <div
+          className={`flex min-w-0 items-center ${trail.length > 0 ? 'gap-3' : 'flex-wrap gap-x-3 gap-y-0.5 md:flex-nowrap md:gap-3'}`}
+        >
           {/* Rendered only when there is a title: an empty `<h1>` is a worse accessible
               name than none, and inventing one would be worse still. The block keeps
               its height either way, which is what the route transition depends on. */}

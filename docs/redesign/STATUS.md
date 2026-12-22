@@ -36,6 +36,9 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 - [x] Phase 3, step 5 (3d) merged (PR #609): the empty canvas offers two actions instead of a monospace hint: "Add a data block" (opens the library, clears a search that hides Market Data, expands it and focuses its first add button, so Enter adds a block; a ring marks it after a pointer click too) and "Start from a template" (`/app/strategies?templates=1`, the F1 quick start). The DATA sentence is unchanged under them. Review mode keeps its own sentence with no actions. Screenshots are in `phase3/3d/`.
 - [x] Phase 3, step 6 (rest of 3e) merged (PR #610): twelve sidebar entries, a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill names the price stream. Screenshots are in `phase3/3e/`.
 - [ ] Phase 4: remaining pages, one PR per page. Inventory (`inventory/pages.md`) and plan (`phase4-plan.md`) written 2026-12-22; plan approved 2026-12-22 (decisions below). First page: Paper Trading.
+  - [x] Paper Trading (#619): contrast, sans prose, "simulated" phone banner. Audit: `inventory/paper-trading.md`.
+  - [ ] Phone header, title first (PT-4): `inventory/phone-header.md`; PR open.
+  - Next, per Q5: auth (sign in, sign up, wizard, 2FA, reset/update password), then Legal's phone overflow, then the brief's order.
 
 ## Decisions
 

@@ -344,3 +344,26 @@ describe('PageHeader: the mobile secondary row', () => {
     expect(secondaryOf(container).style.overflow).toBe('hidden');
   });
 });
+
+describe('PageHeader — title first on a phone (Phase 4, PT-4)', () => {
+  it('stops the title column yielding below md, keeps 3rem for the controls, and restores it at md', () => {
+    const { container } = render(<PageHeader title="Paper Trading" actions={<button type="button">Refresh</button>} />);
+    const column = container.querySelector('[data-ds="page-header"] > div:first-child');
+    const classes = column.className.split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(['shrink-0', 'max-w-[calc(100%-3rem)]', 'md:shrink', 'md:max-w-none']));
+  });
+
+  it('lets the title row wrap below md only when there is no breadcrumb', () => {
+    const bare = render(<PageHeader title="Signal Trace" environment="LIVE" />);
+    const bareRow = bare.container.querySelector('h1').parentElement;
+    expect(bareRow.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex-wrap', 'md:flex-nowrap']));
+    bare.unmount();
+
+    const crumbed = render(
+      <MemoryRouter>
+        <PageHeader title="Signal Trace" breadcrumb={[{ label: 'Signal Trace', to: '/app/signal-trace' }, { label: 'Signal abc' }]} />
+      </MemoryRouter>,
+    );
+    expect(crumbed.container.querySelector('h1').parentElement.className).not.toContain('flex-wrap');
+  });
+});

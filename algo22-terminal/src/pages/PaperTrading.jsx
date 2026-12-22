@@ -2861,6 +2861,57 @@ export default function PaperTrading() {
 
   const capitalPreview = parseCapitalToMinor(capitalText, currency);
 
+  // The price-stream indicator, rendered in exactly one header slot (see `secondary` below).
+  // The reconnecting indicator (Requirement 20.5's last clause). Rendered from
+  // `websocketClient.onStatusChange`, not from a timer reading `getStatus()`: a
+  // reconnection that begins and completes between two ticks of a poll would never be
+  // indicated at all. The word is always present, so the state is legible without
+  // relying on the colour or the icon.
+  const streamStatus = reconnecting ? (
+            <span
+              role="status"
+              aria-live="polite"
+              data-testid="paper-reconnecting"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                // fontSize: 10 → --text-micro (chip). Q5: a bordered pill, one word, carrying a
+                // state rather than a measurement. `--text-micro` IS 10px, so nothing moves on
+                // screen — the value stops being a device-pixel number and starts scaling with the
+                // reader's browser font-size preference, which is Requirement 2.1's whole point.
+                fontSize: token.text.micro,
+                fontFamily: token.font.mono,
+                fontWeight: 800,
+                letterSpacing: 0.6,
+                textTransform: 'uppercase',
+                color: statusToken('warning').fg,
+                border: `1px solid ${statusToken('warning').fg}55`,
+                borderRadius: token.radius.sm,
+                padding: '2px 7px',
+              }}
+            >
+              {/* Same colour restatement as `PanelBody`'s loading row above: the old `Spinner`
+                  defaulted to `token.brand.base` regardless of the pill's own `warning` colour,
+                  and the `ds/` one takes `currentColor`, so the colour is pinned here rather than
+                  left to inherit the pill's amber. */}
+              <span style={{ color: token.brand.base, display: 'inline-flex' }}>
+                <Spinner size={11} />
+              </span>
+              Reconnecting…
+            </span>
+          ) : (
+            <StatusPill
+              tone={socketConnected ? 'good' : 'warn'}
+              Icon={socketConnected ? Wifi : WifiOff}
+              // Phase 3e (Q5): "live" belongs to real-money trading on this product; on a paper
+              // page the word read as a claim about the account. What this socket carries is
+              // the price stream, so that is what the pill names.
+              label={socketConnected ? 'Price stream connected' : 'Price stream disconnected'}
+              title={`websocketClient status: ${socketStatus}`}
+            />
+          );
+
   return (
     <div
       ref={pageRef}
@@ -2930,57 +2981,13 @@ export default function PaperTrading() {
         className="mb-4"
         title="Paper Trading"
         subtitle="Practise your strategies with simulated money on live market prices"
+        /* Phase 4 (PT-4): on a phone the price-stream chip moves to `PageHeader`'s phone row,
+           rendered in exactly one slot, so it stays visible instead of scrolling off beside
+           the title. Refresh stays in the header row as an icon. */
+        secondary={isPhone ? streamStatus : undefined}
         actions={(
           <>
-          {/* The reconnecting indicator (Requirement 20.5's last clause). Rendered from
-              `websocketClient.onStatusChange`, not from a timer reading `getStatus()`: a
-              reconnection that begins and completes between two ticks of a poll would never be
-              indicated at all. The word is always present, so the state is legible without
-              relying on the colour or the icon. */}
-          {reconnecting ? (
-            <span
-              role="status"
-              aria-live="polite"
-              data-testid="paper-reconnecting"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                // fontSize: 10 → --text-micro (chip). Q5: a bordered pill, one word, carrying a
-                // state rather than a measurement. `--text-micro` IS 10px, so nothing moves on
-                // screen — the value stops being a device-pixel number and starts scaling with the
-                // reader's browser font-size preference, which is Requirement 2.1's whole point.
-                fontSize: token.text.micro,
-                fontFamily: token.font.mono,
-                fontWeight: 800,
-                letterSpacing: 0.6,
-                textTransform: 'uppercase',
-                color: statusToken('warning').fg,
-                border: `1px solid ${statusToken('warning').fg}55`,
-                borderRadius: token.radius.sm,
-                padding: '2px 7px',
-              }}
-            >
-              {/* Same colour restatement as `PanelBody`'s loading row above: the old `Spinner`
-                  defaulted to `token.brand.base` regardless of the pill's own `warning` colour,
-                  and the `ds/` one takes `currentColor`, so the colour is pinned here rather than
-                  left to inherit the pill's amber. */}
-              <span style={{ color: token.brand.base, display: 'inline-flex' }}>
-                <Spinner size={11} />
-              </span>
-              Reconnecting…
-            </span>
-          ) : (
-            <StatusPill
-              tone={socketConnected ? 'good' : 'warn'}
-              Icon={socketConnected ? Wifi : WifiOff}
-              // Phase 3e (Q5): "live" belongs to real-money trading on this product; on a paper
-              // page the word read as a claim about the account. What this socket carries is
-              // the price stream, so that is what the pill names.
-              label={socketConnected ? 'Price stream connected' : 'Price stream disconnected'}
-              title={`websocketClient status: ${socketStatus}`}
-            />
-          )}
+          {isPhone ? null : streamStatus}
           <Button
             variant="outline"
             size="xs"
