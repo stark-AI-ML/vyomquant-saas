@@ -237,11 +237,12 @@ const EMAIL_LINK_METHODS = Object.freeze([
  * `resetPasswordForEmail` before `signInWithOAuth`.
  */
 const EMAIL_LINK_CALL_SITES = Object.freeze([
-  { file: 'App.jsx', method: 'updateUser', count: 1 },
   { file: 'pages/AuthPage.jsx', method: 'resetPasswordForEmail', count: 1 },
   { file: 'pages/AuthPage.jsx', method: 'signInWithOAuth', count: 1 },
   { file: 'pages/AuthPage.jsx', method: 'signInWithOtp', count: 2 },
   { file: 'pages/AuthPage.jsx', method: 'signUp', count: 1 },
+  // The /reset-password form, which SEO-07 (2388d5b8) moved out of App.jsx into its own page.
+  { file: 'pages/ResetPasswordPage.jsx', method: 'updateUser', count: 1 },
   { file: 'pages/UpdatePasswordPage.jsx', method: 'updateUser', count: 1 },
 ]);
 
@@ -579,7 +580,7 @@ describe('5. no host literal builds the redirect', () => {
   const PRODUCTION_HOSTS = [/vyomquant\.in/i, /cloudfront\.net/i];
 
   /** The files that participate in building the redirect. */
-  const REDIRECT_FILES = ['config.js', 'App.jsx', 'pages/AuthPage.jsx', 'pages/UpdatePasswordPage.jsx'];
+  const REDIRECT_FILES = ['config.js', 'App.jsx', 'pages/AuthPage.jsx', 'pages/ResetPasswordPage.jsx', 'pages/UpdatePasswordPage.jsx'];
 
   it.each(REDIRECT_FILES)('%s contains no production host literal', (file) => {
     const text = readFileSync(join(SRC_DIR, ...file.split('/')), 'utf8');

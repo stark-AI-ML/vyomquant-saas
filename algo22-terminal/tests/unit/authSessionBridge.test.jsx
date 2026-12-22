@@ -165,7 +165,14 @@ describe('both bridges read the shared vocabulary', () => {
     '%s imports carriesLiveSession',
     (file) => {
       const source = read(file);
-      expect(source).toMatch(/import\s*\{[^}]*carriesLiveSession[^}]*\}\s*from\s*['"][^'"]*auth\/sessionEvents/);
+      // Static `import { carriesLiveSession } from …`, or (App.jsx since SEO-07) a dynamic
+      // `import('./auth/sessionEvents')` whose module is destructured for `carriesLiveSession`.
+      const staticImport = /import\s*\{[^}]*carriesLiveSession[^}]*\}\s*from\s*['"][^'"]*auth\/sessionEvents/;
+      const dynamicImport = /import\(\s*['"][^'"]*auth\/sessionEvents['"]\s*\)/;
+      if (!staticImport.test(source)) {
+        expect(source).toMatch(dynamicImport);
+        expect(source).toMatch(/\{\s*carriesLiveSession\s*\}/);
+      }
       expect(source).toContain('carriesLiveSession(event)');
     },
   );
