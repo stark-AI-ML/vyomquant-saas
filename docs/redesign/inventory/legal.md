@@ -25,7 +25,7 @@ Captured at 1440, 390 and 320, in dark and light, against the local dev server (
 ### Result of the mockup
 
 - **Overflow:** before, 16 of the 24 combinations overflowed (every 390 and 320 one). After, 0.
-- **axe serious/critical:** before, 4 (the light 1440 combinations; the light 390/320 ones are counted under overflow). After, 0 across all 24.
+- **axe serious/critical:** before, 12 combinations (all 12 light ones, one node each: the review-box heading). After, 0 across all 24.
 - **Tests:** the related unit tests (lighthouse config and the font and colour guards) pass with the mockup.
 
 Comparisons: `docs/redesign/phase4/legal/cmp-*.jpg`, with before on the left.
