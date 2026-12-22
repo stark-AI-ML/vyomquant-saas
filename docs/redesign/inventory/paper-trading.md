@@ -47,7 +47,7 @@ Every confirmation dialog and every "Simulated" tag stays.
 | PT-4 | Medium (phone) | At 390 the header clips: the `h1` truncates to "Paper …" and the chip to "PRICE STREAM DISCONNE". The environment strip is cut at the right edge. This comes from the shared `PageHeader` (`truncate` title and an `overflow-x-auto` actions row), so it affects every read-only page on a phone, not just this one. | `before-390-*` |
 | PT-5 | Question | On this page, the phone banner says "Figures here are live." The paper page's figures are simulated. The banner is the shell's (`ResponsiveGate.jsx`) and shared by all six read-only pages. | `before-390-*` |
 
-## Proposed changes (mockup built; not yet approved)
+## Changes (mockup approved 2026-12-22, built in this PR)
 
 1. **PT-1 contrast.** Every text use of `content.muted` on this page becomes `content.secondary`, 24 sites in all. This includes:
    - the "Simulated" tag;
@@ -65,8 +65,8 @@ Every confirmation dialog and every "Simulated" tag stays.
    - the latency figure.
 
    Labels, captions, panel messages, error text, hints and stale notes inherit sans. 13 literals are removed and 8 are swapped to the token.
-3. **PT-4 (proposed, needs a decision).** On a phone, `PageHeader` would let the title wrap and put the actions on their own row below `md`. Because `PageHeader` is shared, this is one small ds change that fixes all six read-only pages. It could ship as its own PR first, or ride with this one.
-4. **PT-5 (needs a decision).** Change the banner's second sentence on the paper page only, for example to "Figures here are simulated." The other option is to leave it.
+3. **PT-4: not in this PR.** You chose a separate PR, to come first. On a phone, `PageHeader` would let the title wrap and put the actions on their own row below `md`. Because `PageHeader` is shared, this is one small ds change that fixes all six read-only pages. It could ship as its own PR first, or ride with this one.
+4. **PT-5: built.** On `/app/paper-trading` only, the phone banner now says "Figures here are simulated." The other five read-only routes keep "Figures here are live." A new test in `responsiveGate.test.jsx` covers this; reverting the change makes it fail.
 
 ## Mockup results (local, offline state)
 
@@ -91,3 +91,18 @@ Screenshots are in `docs/redesign/phase4/paper/`:
 - `compare-1440-{dark,light}.jpg`, side by side.
 
 **Still unverified:** every populated state (Q1), which includes tables, charts and figure cards with real values. Phase 4 also asks for 1280, 1024, 430 and 320, and for reduced motion; those come with the build PR.
+
+## Build verification (2026-12-22)
+
+- **Build:** `npm run prebuild && npm run build` passes.
+- **Lint:** 116 warnings, the same as `main`.
+- **vitest:** 253 files, 4,911 passed and 14 skipped.
+- **Playwright:** `layout` 34 passed; `a11y` 20 passed.
+- **Screenshot matrix** at 1440, 1280, 1024, 768, 430, 390 and 320, in dark and light, with reduced motion on and off (28 combinations), across all four tabs:
+  - 0 axe serious or critical nodes;
+  - 0 horizontal overflow;
+  - the banner reads "simulated" at every phone width.
+- **Console:** 36 errors, all logs of the deliberately refused API requests. The count is the same without these changes.
+- **Screenshots:** in `phase4/paper/final/`.
+- **Landing:** untouched by this diff, so landing LCP, CLS and bundle size were not re-measured.
+- **Still unverified:** every populated state (Q1).
