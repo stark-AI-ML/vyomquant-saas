@@ -1,6 +1,6 @@
 # Phase 4 plan: the remaining pages
 
-The evidence is in `inventory/pages.md`. Its screenshots are in `phase4/inventory-shots/` and its raw numbers in `phase4/inventory-sweep.json`. Nothing here is built yet. **This plan needs approval, and the questions at the end need answers, before any code.**
+The evidence is in `inventory/pages.md`. Its screenshots are in `phase4/inventory-shots/` and its raw numbers in `phase4/inventory-sweep.json`. Nothing here is built yet. **Approved 2026-12-22.** The answers to Q1–Q5 are recorded at the end and in `STATUS.md`.
 
 ## Scope
 
@@ -105,3 +105,14 @@ Anything that needs a real backend, including every populated state, is reported
 
   Each page would otherwise ask the same question again.
 - **Q5. Order.** The brief's order, with Portfolio dropped and TradingView alerts added after Copy Trading. Or start with the pages that have measured defects: Paper Trading (22 contrast failures, 94% mono), then auth (18 contrast failures), then Legal's mobile overflow?
+
+## Answers (2026-12-22)
+
+- **Q1:** seeded account, option (a). The owner provides it. Until then, populated states are reported unverified.
+- **Q2:** keep the six phone read-only pages.
+- **Q3:** group the small pages into three PRs:
+  - Leaderboard + Copy Trading + TradingView alerts;
+  - reset/update password with the auth PR;
+  - download + legal + blog.
+- **Q4:** both cross-page rules approved.
+- **Q5:** defects first: Paper Trading, then auth, then Legal's phone overflow. After that, the brief's order.
