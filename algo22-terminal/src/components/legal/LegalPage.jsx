@@ -36,7 +36,9 @@ export default function LegalPage({ type = 'terms' }) {
   return (
     <div className="relative min-h-screen bg-surface-canvas">
       {/* Background */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Phase 4 (legal, L-1): `overflow-hidden` clips this 600px glow to the page. Without
+            it the glow made the page 105px wider than a 390px phone (140px at 320). */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-brand/5 rounded-full blur-[120px]" />
       </div>
 
@@ -61,7 +63,7 @@ export default function LegalPage({ type = 'terms' }) {
               announced mark would read the brand name twice in a row. */}
           <div className="flex items-center gap-2 mb-2">
             <VyomQuantLogo height={32} alt="" />
-            <span className="text-sm font-mono text-content-secondary">VyomQuant Legal</span>
+            <span className="text-sm text-content-secondary">VyomQuant Legal</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-content-primary mt-4 mb-2">
             {content.title}
@@ -81,8 +83,8 @@ export default function LegalPage({ type = 'terms' }) {
               aria-current={id === content.id ? 'page' : undefined}
               className={
                 id === content.id
-                  ? 'rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs font-mono text-content-primary'
-                  : 'rounded-lg border border-line-default px-3 py-1.5 text-xs font-mono text-content-secondary hover:text-content-primary transition-colors'
+                  ? 'rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs text-content-primary'
+                  : 'rounded-lg border border-line-default px-3 py-1.5 text-xs text-content-secondary hover:text-content-primary transition-colors'
               }
             >
               {DOCUMENTS[id].title}
@@ -110,13 +112,18 @@ export default function LegalPage({ type = 'terms' }) {
             These documents are accurate and complete but NOT counsel-reviewed.
             Showing the outstanding clauses in dev and preview builds keeps that
             visible to whoever is working on the product, without putting an
-            internal to-do list in front of a customer. */}
+            internal to-do list in front of a customer.
+
+            Phase 4 (legal, L-2): the box uses the warning tokens in place of raw Tailwind
+            amber. The heading is primary text, because `amber-400` was 1.52:1 in light, and
+            even the warning token is only 4.07:1 on its own wash. `break-words` lets the long
+            file paths in these notes wrap at 320px. */}
         {import.meta.env.MODE !== 'production' && REVIEW_NOTES.length > 0 && (
-          <div className="mt-12 rounded-lg border border-amber-500/40 bg-amber-500/5 p-6">
-            <h2 className="mb-3 text-sm font-bold text-amber-400">
+          <div className="mt-12 rounded-lg border border-status-warning bg-status-warning-wash p-6">
+            <h2 className="mb-3 text-sm font-bold text-content-primary">
               Pending legal review ({REVIEW_NOTES.length}) &mdash; not shown in production
             </h2>
-            <ul className="list-disc space-y-2 pl-5 text-xs text-content-secondary">
+            <ul className="list-disc space-y-2 break-words pl-5 text-xs text-content-secondary">
               {REVIEW_NOTES.map((note, i) => (
                 <li key={i}>{note}</li>
               ))}
@@ -126,7 +133,7 @@ export default function LegalPage({ type = 'terms' }) {
 
         {/* Footer nav */}
         <div className="mt-12 pt-8 border-t border-line-default">
-          <div className="flex flex-wrap gap-4 text-xs font-mono text-content-secondary">
+          <div className="flex flex-wrap gap-4 text-xs text-content-secondary">
             {DOCUMENT_ORDER.map((id) => (
               <Link
                 key={id}
