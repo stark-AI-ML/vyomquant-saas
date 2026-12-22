@@ -1,4 +1,4 @@
-# Phase 4 — sign-in pages: inventory, audit and mockup
+# Phase 4 — sign-in pages: inventory, audit, mockup and build
 
 Routes: `/signin`, `/signup` (`pages/AuthPage.jsx`, including its email-code step), `/wizard`
 (`pages/Wizard.jsx`), `/2fa` (`pages/TwoFA.jsx`), `/reset-password` (`pages/ResetPasswordPage.jsx`).
@@ -28,7 +28,7 @@ These stay **unverified** until the seeded non-production account (plan Q1) exis
 | AU-5 | wizard | No `<h1>`. Each step's title is an `<h2>`, and the logo carries the page name. The step labels under the progress dots are monospace prose (62% of the page's text is mono). |
 | AU-6 | reset password | The field is the older `Inp`: a monospace uppercase label with a lock icon. The card is a fixed 450px, so at 390 it touches both screen edges. |
 
-## Mockup (proposed changes, not yet committed)
+## Mockup (approved as shown, 2026-12-22)
 
 | # | Change |
 |---|---|
@@ -53,7 +53,7 @@ confirmation dialog, the Google button, and the policy, age and country checks.
 
 Comparisons: `docs/redesign/phase4/auth/cmp-*.jpg` (before on the left).
 
-### Tests that check the old wording (need your decision)
+### Tests that check the old wording (swaps approved)
 
 `tests/unit/auth_otp.test.jsx`, `authOtpFe04.test.jsx` and `auth_oauth.test.jsx` find the buttons by
 their old names. With the mockup, 21 of the 93 tests in the related files fail, all with
@@ -61,9 +61,51 @@ their old names. With the mockup, 21 of the 93 tests in the related files fail, 
 
 | Assertion today | Proposed replacement |
 |---|---|
-| `getByRole('button', { name: /SIGN IN →/i })` (17 uses) | `getByRole('button', { name: /^Sign in$/i })` |
+| `getByRole('button', { name: /SIGN IN →/i })` (11 uses) | `getByRole('button', { name: /^Sign in$/i })` |
 | `getByRole('button', { name: /CREATE ACCOUNT & SEND OTP/i })` (4) | `getByRole('button', { name: /Create account and send code/i })` |
-| `getByRole('button', { name: /VERIFY & CONTINUE/i })` | `getByRole('button', { name: /Verify and continue/i })` |
+| `getByRole('button', { name: /VERIFY & CONTINUE/i })` (5 uses) | `getByRole('button', { name: /Verify and continue/i })` |
 
 `/^Sign in$/` is anchored so that it cannot also match *Continue with Google* or a *Sign in* link.
 Each test's behaviour, and what it checks, stays the same.
+
+## Found while building: the reset button did not submit
+
+On `main`, a click on **Update Password** does nothing. `ui/Button` renders `type="button"`
+unless told otherwise, so only Enter in the field submitted the form. The button now has
+`type="submit"`, and the form has `noValidate` so that an empty submit still shows the page's
+own "Password cannot be empty." rather than the browser's popup (this keeps the behaviour
+Enter had). New test `tests/unit/pages/resetPasswordSubmit.test.jsx` clicks the button itself.
+All three of its tests fail on `main`'s page and pass with the fix. The reset logic
+(`updateUser` and its arguments, the redirect) is unchanged.
+
+## Build verification
+
+| Check | Result |
+|---|---|
+| `npm run prebuild && npm run build` | pass |
+| `npm run lint` | 116 warnings, 0 errors (same as `main`) |
+| `npx vitest run` (full) | 253 files, 4,913 passed / 14 skipped. Rerun after the review fixes: the 8 related files, 96 tests, pass |
+| Playwright `layout` / `a11y` | 34 passed / 20 passed |
+| Matrix: sign in, sign up, wizard, reset × 1440/1280/1024/768/430/390/320 × dark/light × reduced motion on/off (112) | axe serious/critical 0, horizontal overflow 0, exactly one `<h1>` on every one |
+| Console errors | only the logs of the API and Supabase calls the probe refuses (e.g. `/api/billing/plans` on the wizard). Nothing new |
+| Reset page in the browser | a click with an empty field shows the page's own message |
+
+**Unverified:** `/2fa`, the email-code step and wizard steps 2–4 (these need a real session and the
+API: plan Q1). No landing LCP/CLS or bundle check, because no landing code changed.
+
+## Reviewer (separate agent)
+
+No high findings.
+
+- **Medium, fixed:** `ds/Field`'s `required` would have let the browser's own popup replace the
+  page's empty-password message. Fixed with `noValidate`.
+- **Low, fixed:** three comments went stale (AuthPage's uppercase notes, and the wizard logo `alt`
+  note, which now says the step `<h1>` names the step, not the product, so `alt="VyomQuant"` stays).
+- **Low, noted:** the `ds/Field` *Required* colour change reaches every page that uses `ds/Field`
+  (approved; called out in the PR).
+- **Low, follow-up:** the unmet password-strength requirement text (`AuthPage.jsx`, `StrengthRequirement`)
+  still uses the muted token as text. axe did not scan that state (it needs typing). It is left
+  for a later pass rather than widening this PR.
+
+The reviewer said the button "defaults to submit". It does not (`ui/Button` sets
+`type="button"`), and the browser check found the bug above.

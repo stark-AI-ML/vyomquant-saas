@@ -335,7 +335,7 @@ export function Field({
         {/* The word, not an asterisk. An asterisk needs a legend somewhere else on
             the page to mean anything, and `*` alone is read as "star" or skipped. */}
         {required === true ? (
-          <span className="text-micro uppercase tracking-wide text-content-muted">Required</span>
+          <span className="text-micro uppercase tracking-wide text-content-secondary">Required</span>
         ) : null}
       </div>
 

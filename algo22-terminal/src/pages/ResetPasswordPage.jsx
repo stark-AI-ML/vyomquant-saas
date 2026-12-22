@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock } from 'lucide-react';
 
-import { Inp } from '../components/common/primitives';
+import { Field } from '../components/ds/Field';
 import { Button } from '../components/ui/Button';
 import { token } from '../design/tokens';
 import { alpha } from '../design/alpha';
@@ -41,8 +40,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div style={{ background: token.surface.canvas, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: token.surface.raised, border: `1px solid ${token.line.default}`, borderRadius: 18, padding: 36, width: 450 }}>
+    <div style={{ background: token.surface.canvas, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: token.space['4'] }}>
+      <div style={{ background: token.surface.raised, border: `1px solid ${token.line.default}`, borderRadius: 18, padding: 36, width: '100%', maxWidth: 450 }}>
         <h1 style={{ color: token.content.primary, fontWeight: 900, fontSize: token.text.page /* was 22: page heading */, marginBottom: 20, textAlign: 'center' }}>
           Reset Password
         </h1>
@@ -51,17 +50,26 @@ export default function ResetPasswordPage() {
             Password updated! Redirecting to dashboard...
           </div>
         ) : (
-          <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Inp
-              lbl="New Password"
-              ph="••••••••••••"
+          <form onSubmit={handleUpdate} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {/* Phase 4 (auth): `ds/Field`, as sign-in's email field already is — a visible
+                `<label htmlFor>` in the sans face, in place of `Inp`'s monospace capitals. 
+                `noValidate` on the form keeps `handleUpdate` the only check, so an empty submit
+                still shows this page's own message rather than the browser's popup. */}
+            <Field
+              id="reset-new-password"
+              label="New Password"
+              placeholder="••••••••••••"
               type="password"
-              icon={Lock}
-              val={password}
+              value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
+              disabledReason="Your new password is being saved."
+              autoComplete="new-password"
+              required
             />
-            <Button variant="primary" size="md" className="w-full justify-center mt-2" disabled={loading}>
+            {/* Phase 4 (auth): `type="submit"`. `ui/Button` renders `type="button"` unless told
+                otherwise, so before this a click did nothing and only Enter in the field submitted. */}
+            <Button type="submit" variant="primary" size="md" className="w-full justify-center mt-2" disabled={loading}>
               {loading ? 'Updating...' : 'Update Password'}
             </Button>
             {!!error && (
