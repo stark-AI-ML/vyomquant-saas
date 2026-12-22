@@ -6,7 +6,7 @@
  * page is task 8.11's Property 33, and it needs a real layout engine for the half that
  * matters. What is here is the by-example half â€” that each of the three tiers renders what
  * Â§11.6's table says it renders, that the gate screen has no app behind it, and that
- * `/app/builder` is treated differently from the other nine routes at tablet width.
+ * `/app/builder` is treated differently from the other eleven routes at tablet width.
  *
  * HOW WIDTH IS DRIVEN HERE. `window.matchMedia` is `undefined` under jsdom 23.2.0 and
  * `vitest.config.js` has `setupFiles: []`, so nothing stubs it. `ResponsiveGate` falls
@@ -127,7 +127,7 @@ describe('ROUTE_MIN_VIEWPORT', () => {
     }
   });
 
-  it('leaves the other nine in-scope routes at the app-wide floor', () => {
+  it('leaves the other eleven in-scope routes at the app-wide floor', () => {
     const restricted = Object.keys(ROUTE_MIN_VIEWPORT);
     const others = NAV_ENTRIES.filter((entry) => !restricted.includes(entry.path));
     expect(others).toHaveLength(11);
@@ -213,7 +213,7 @@ describe('routeAccess', () => {
     expect(routeAccess('/app/dashboardx', 'BELOW').access).toBe(ACCESS.UNSUPPORTED);
   });
 
-  it('distinguishes the Builder at tablet width from the other nine routes', () => {
+  it('distinguishes the Builder at tablet width from the other eleven routes', () => {
     const builder = routeAccess('/app/builder', 'TABLET');
     expect(builder.access).toBe(ACCESS.RESTRICTED);
     expect(builder.minimum).toBe('LAPTOP');
@@ -282,7 +282,7 @@ describe('ResponsiveGate â€” â‰¥1024px renders everything', () => {
 });
 
 describe('ResponsiveGate â€” 768â€“1023px is usable, with one restricted route', () => {
-  it('renders the nine unrestricted pages fully and asks for the icon rail', () => {
+  it('renders the eleven unrestricted pages fully and asks for the icon rail', () => {
     setWidth(800);
     let seen = null;
     function Probe() {
@@ -327,7 +327,7 @@ describe('ResponsiveGate â€” 768â€“1023px is usable, with one restrict
     expect(strip.textContent).toContain('pan, zoom and inspect');
   });
 
-  it('shows no strip on the nine routes that are not restricted', () => {
+  it('shows no strip on the eleven routes that are not restricted', () => {
     setWidth(800);
     for (const entry of NAV_ENTRIES.filter((e) => e.id !== 'builder')) {
       const { container, unmount } = render(

@@ -134,7 +134,7 @@
  * notification count, no timer — it renders a frozen table and one `useLocation()`.
  */
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 // `PanelLeftClose`/`PanelLeftOpen` are lucide's own pair for exactly this control, so the
 // collapsed and expanded states are distinguished by SHAPE and not only by rotation —
@@ -222,6 +222,18 @@ function NavEntry({ entry, active, rail }) {
     setTip({ left: box.right + 8, top: box.top + box.height / 2 });
   };
   const hideTip = () => setTip(null);
+  // The position is measured once, on focus, so anything that moves the link hides the
+  // label rather than leave it pointing at the wrong row: a scroll of the nav (or the page;
+  // capture, because `scroll` does not bubble), and the rail giving way to the full sidebar,
+  // which would otherwise bring a stale position back when the rail returns.
+  useEffect(() => {
+    if (!rail) setTip(null);
+  }, [rail]);
+  useEffect(() => {
+    if (!tip) return undefined;
+    window.addEventListener('scroll', hideTip, true);
+    return () => window.removeEventListener('scroll', hideTip, true);
+  }, [tip]);
 
   return (
     <li>
@@ -274,38 +286,39 @@ function NavEntry({ entry, active, rail }) {
             ellipsis, but `truncate` stays as the backstop: a label growing past the
             track must lose characters, not widen the shell. */}
         <span className={rail ? 'sr-only' : 'truncate'}>{entry.label}</span>
-        {rail && tip ? (
-          /*
-            `aria-hidden`: the `sr-only` span above already gives the link its name, so this
-            copy is for sighted users only and must not double the announcement. `fixed`,
-            measured from the link, because the nav list scrolls and would clip an absolutely
-            positioned bubble; it is not `ds/Tooltip` for the reason in the docblock.
-          */
-          <span
-            aria-hidden="true"
-            data-testid="rail-tip"
-            className="text-small"
-            style={{
-              position: 'fixed',
-              left: tip.left,
-              top: tip.top,
-              transform: 'translateY(-50%)',
-              zIndex: cssVar('z.dropdown'),
-              padding: '4px 8px',
-              borderRadius: cssVar('radius.sm'),
-              background: cssVar('color.surface-raised'),
-              color: cssVar('color.content-primary'),
-              border: `1px solid ${cssVar('color.line-default')}`,
-              boxShadow: cssVar('shadow.raised'),
-              whiteSpace: 'nowrap',
-              pointerEvents: 'none',
-              fontWeight: 500,
-            }}
-          >
-            {entry.label}
-          </span>
-        ) : null}
       </Link>
+      {rail && tip ? (
+        /*
+          `aria-hidden`: the `sr-only` span above already gives the link its name, so this
+          copy is for sighted users only and must not double the announcement. A sibling of
+          the link, not its child, so the link's own text stays the label once. `fixed`,
+          measured from the link, because the nav list scrolls and would clip an absolutely
+          positioned bubble; it is not `ds/Tooltip` for the reason in the docblock.
+        */
+        <span
+          aria-hidden="true"
+          data-testid="rail-tip"
+          className="text-small"
+          style={{
+            position: 'fixed',
+            left: tip.left,
+            top: tip.top,
+            transform: 'translateY(-50%)',
+            zIndex: cssVar('z.dropdown'),
+            padding: '4px 8px',
+            borderRadius: cssVar('radius.sm'),
+            background: cssVar('color.surface-raised'),
+            color: cssVar('color.content-primary'),
+            border: `1px solid ${cssVar('color.line-default')}`,
+            boxShadow: cssVar('shadow.raised'),
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            fontWeight: 500,
+          }}
+        >
+          {entry.label}
+        </span>
+      ) : null}
     </li>
   );
 }

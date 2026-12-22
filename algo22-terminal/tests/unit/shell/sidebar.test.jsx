@@ -17,7 +17,7 @@
  */
 
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import Sidebar, {
@@ -248,6 +248,50 @@ describe('Sidebar: rail mode', () => {
     expect(
       screen.getAllByRole('heading').map((h) => h.textContent),
     ).toEqual(NAV_GROUPS.map((g) => g.label));
+  });
+
+  /*
+   * Phase 3e (S5): keyboard focus at rail width draws the label beside the icon. jsdom has
+   * no `:focus-visible`, so `matches` is stubbed per link to say which kind of focus it was.
+   */
+  function focusAs(link, keyboard) {
+    const real = link.matches.bind(link);
+    link.matches = (selector) => (selector === ':focus-visible' ? keyboard : real(selector));
+    fireEvent.focus(link);
+  }
+
+  it('draws the label beside a rail icon on keyboard focus, outside the link, and hides it on blur', () => {
+    renderSidebar({ width: 800 });
+    const link = navLinks().find((a) => a.getAttribute('data-nav-id') === 'tradingview');
+    focusAs(link, true);
+
+    const tip = screen.getByTestId('rail-tip');
+    expect(tip.textContent).toBe('TradingView alerts');
+    expect(tip.getAttribute('aria-hidden')).toBe('true');
+    // A sibling, so the link's text and accessible name are the label once.
+    expect(link.contains(tip)).toBe(false);
+    expect(link.textContent).toBe('TradingView alerts');
+    expect(screen.getByRole('link', { name: 'TradingView alerts' })).toBe(link);
+
+    fireEvent.blur(link);
+    expect(screen.queryByTestId('rail-tip')).toBeNull();
+  });
+
+  it('draws no rail label for pointer focus, hides it on scroll, and never draws it when expanded', () => {
+    renderSidebar({ width: 800 });
+    const link = navLinks()[0];
+    focusAs(link, false);
+    expect(screen.queryByTestId('rail-tip')).toBeNull();
+
+    focusAs(link, true);
+    expect(screen.getByTestId('rail-tip')).toBeTruthy();
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(screen.queryByTestId('rail-tip')).toBeNull();
+
+    cleanup();
+    renderSidebar({ width: 1440 });
+    focusAs(navLinks()[0], true);
+    expect(screen.queryByTestId('rail-tip')).toBeNull();
   });
 
   it('carries no title attribute when the label is on screen', () => {

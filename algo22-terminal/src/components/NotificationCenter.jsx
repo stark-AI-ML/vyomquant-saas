@@ -316,7 +316,7 @@ function NotificationCenter() {
           ) : null}
           actions={(
             <>
-              <CommandButton intent="secondary" icon={RefreshCw} loading={refreshing} loadingLabel="Refreshing" onClick={handleRefresh}>
+              <CommandButton intent="secondary" icon={RefreshCw} loading={refreshing} loadingLabel="Refresh" onClick={handleRefresh}>
                 Refresh
               </CommandButton>
               {unreadCount > 0 && (
