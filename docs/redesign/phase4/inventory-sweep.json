@@ -1,0 +1,3239 @@
+{
+ "dashboard|1440|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategies|1440|dark": {
+  "h1s": [
+   "Strategies"
+  ],
+  "primary": [
+   "New strategy"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 487,
+  "sample": "Strategies Manage, backtest and deploy your algorithmic strategies Refresh New strategy Owned and subscribed Strategies you own or subscribe to, and what you ca",
+  "axe": [],
+  "errs": 56,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategy-detail|1440|dark": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 120,
+  "sample": "Strategy not found This strategy could not be loaded. It may have been deleted, or the read failed. Back to Strategies",
+  "axe": [],
+  "errs": 26,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "backtest|1440|dark": {
+  "h1s": [
+   "Backtester"
+  ],
+  "primary": [],
+  "env": [
+   "BACKTEST"
+  ],
+  "mono": 33,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 725,
+  "sample": "Backtester Trading environment: BACKTEST One stored version, one historical window Back to strategies No connection to VyomQuant Nothing came back. From here a ",
+  "axe": [],
+  "errs": 51,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "paper|1440|dark": {
+  "h1s": [
+   "Paper Trading"
+  ],
+  "primary": [],
+  "env": [
+   "PAPER"
+  ],
+  "mono": 94,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1652,
+  "sample": "Paper Trading Practise your strategies with simulated money on live market prices PRICE STREAM DISCONNECTED Refresh Trading environment: PAPER TRADING Simulated",
+  "axe": [
+   "color-contrastx22"
+  ],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "live|1440|dark": {
+  "h1s": [
+   "Live Trading"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE"
+  ],
+  "mono": 38,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 330,
+  "sample": "Live Trading What is running right now, and what it is running against Refresh Trading environment: LIVE Live — real funds, real orders No connection to VyomQua",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signal-trace|1440|dark": {
+  "h1s": [
+   "Signal Trace"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER",
+   "BACKTEST"
+  ],
+  "mono": 50,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 475,
+  "sample": "Signal Trace Trading environment: ENVIRONMENT UNCONFIRMED Strategy All strategies Environment All environments BACKTEST PAPER LIVE Live pipeline Refresh – NOT L",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "trades|1440|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "portfolio|1440|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "risk|1440|dark": {
+  "h1s": [
+   "Risk Management"
+  ],
+  "primary": [
+   "Save Changes"
+  ],
+  "env": [],
+  "mono": 22,
+  "tables": [],
+  "alerts": 5,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1253,
+  "sample": "Risk Management Loss limits and automatic safety guards for your trading Reset Save Changes Nothing to save — the guards and limits write as you change them. Po",
+  "axe": [],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "exchange|1440|dark": {
+  "h1s": [
+   "Exchange Connections"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1310,
+  "sample": "Exchange Connections Connect your exchange accounts and manage their API keys Refresh CONNECTED — Connected: not available. Your exchange connections could not ",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "marketplace|1440|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 13,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 533,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Leaderboard Browse published strategies, review the recorded results behind each one, and subscribe to",
+  "axe": [],
+  "errs": 78,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "leaderboard|1440|dark": {
+  "h1s": [
+   "Leaderboard"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 285,
+  "sample": "Leaderboard Marketplace strategies ranked by verified results. Paper Testnet Live Rankings No connection to VyomQuant Nothing came back. From here a dropped con",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "copy|1440|dark": {
+  "h1s": [
+   "Copy trading"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 91,
+  "sample": "Copy trading Copy a marketplace strategy's real trades with your own size and risk limits.",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "tradingview|1440|dark": {
+  "h1s": [
+   "TradingView alerts"
+  ],
+  "primary": [
+   "Create strategy and alert URL"
+  ],
+  "env": [],
+  "mono": 15,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 950,
+  "sample": "TradingView alerts Trade a running strategy from TradingView alerts. New TradingView strategy Market Timeframe 1m 5m 15m 30m 1h 4h 1d Entry size (% of equity) C",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "billing|1440|dark": {
+  "h1s": [
+   "Subscription & Billing"
+  ],
+  "primary": [
+   "Monthly"
+  ],
+  "env": [],
+  "mono": 19,
+  "tables": [],
+  "alerts": 3,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1493,
+  "sample": "Subscription & Billing Manage your plan, localized pricing, and billing history Refresh Billing region — Billing region: not available. Your billing region was ",
+  "axe": [],
+  "errs": 74,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "profile|1440|dark": {
+  "h1s": [
+   "Profile & Account"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 4,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2371,
+  "sample": "Profile & Account Your account details, security settings and referral programme CURRENT TIER — CURRENT TIER: NOT AVAILABLE. YOUR PLAN COULD NOT BE READ, SO IT ",
+  "axe": [
+   "color-contrastx5"
+  ],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "support|1440|dark": {
+  "h1s": [
+   "Support & Help Center"
+  ],
+  "primary": [
+   "New Support Request"
+  ],
+  "env": [],
+  "mono": 60,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 496,
+  "sample": "Support & Help Center Get help from our team, track your requests and browse the knowledge base Knowledge Base & FAQs My Tickets (—) New Support Request Failed ",
+  "axe": [],
+  "errs": 34,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "notifications|1440|dark": {
+  "h1s": [
+   "Notifications"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 604,
+  "sample": "Notifications Trade, strategy, risk and account alerts Refresh Unread Only All Trade Strategy Risk Exchange Support Security Billing System Failed to load notif",
+  "axe": [],
+  "errs": 44,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signin|1440|dark": {
+  "h1s": [
+   "Sign In to Terminal"
+  ],
+  "primary": [
+   "SIGN IN →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 310,
+  "sample": "Sign In to Terminal Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED SIGN IN → Enter your email address and password t",
+  "axe": [
+   "color-contrastx8"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signup|1440|dark": {
+  "h1s": [
+   "Create Your Account"
+  ],
+  "primary": [
+   "CREATE ACCOUNT & SEND OTP →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1152,
+  "sample": "Create Your Account Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED CONFIRM PASSWORD REQUIRED REFERRAL CODE OPTIONAL ",
+  "axe": [
+   "color-contrastx10"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "wizard|1440|dark": {
+  "h1s": [],
+  "primary": [
+   "Continue →"
+  ],
+  "env": [],
+  "mono": 62,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 280,
+  "sample": "1 Secure Account 2 Demo Backtest 3 Connect Exchange 4 Choose Plan Secure Your Account These settings protect your funds. Please complete all steps. Something we",
+  "axe": [],
+  "errs": 12,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "twofa|1440|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "reset|1440|dark": {
+  "h1s": [
+   "Reset Password"
+  ],
+  "primary": [
+   "Update Password"
+  ],
+  "env": [],
+  "mono": 33,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 43,
+  "sample": "Reset Password NEW PASSWORD Update Password",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "download|1440|dark": {
+  "h1s": [
+   "Download VyomQuant Terminal"
+  ],
+  "primary": [
+   "Start free",
+   "Launch Web App",
+   "Download · 79.3 MiB"
+  ],
+  "env": [],
+  "mono": 23,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2678,
+  "sample": "Market data Logic Checks Paper then live Marketplace Pricing FAQ Download Sign In Start free OFFICIAL RELEASE DOWNLOADS Download VyomQuant Terminal The VyomQuan",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "legal|1440|dark": {
+  "h1s": [
+   "Terms of Service"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 16,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 26998,
+  "sample": "Back to Home VyomQuant Legal Terms of Service Version 2026-11-25 · effective 25 November 2026 Terms of Service Privacy Policy Risk Disclosure Refund and Cancell",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "blog|1440|dark": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 7,
+  "sample": "Loading",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "public-market|1440|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 431,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Browse published strategies, review the recorded results behind each one, and subscribe to run them wi",
+  "axe": [],
+  "errs": 16,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "404|1440|dark": {
+  "h1s": [
+   "Page not found"
+  ],
+  "primary": [
+   "Go to the home page"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 145,
+  "sample": "404 Page not found There is no page at this address. It may have been mistyped, or the page may have moved. /nope Go to the home page Sign in",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "dashboard|1024|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategies|1024|dark": {
+  "h1s": [
+   "Strategies"
+  ],
+  "primary": [
+   "New strategy"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 487,
+  "sample": "Strategies Manage, backtest and deploy your algorithmic strategies Refresh New strategy Owned and subscribed Strategies you own or subscribe to, and what you ca",
+  "errs": 56,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategy-detail|1024|dark": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 120,
+  "sample": "Strategy not found This strategy could not be loaded. It may have been deleted, or the read failed. Back to Strategies",
+  "errs": 26,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "backtest|1024|dark": {
+  "h1s": [
+   "Backtester"
+  ],
+  "primary": [],
+  "env": [
+   "BACKTEST"
+  ],
+  "mono": 33,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 725,
+  "sample": "Backtester Trading environment: BACKTEST One stored version, one historical window Back to strategies No connection to VyomQuant Nothing came back. From here a ",
+  "errs": 51,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "paper|1024|dark": {
+  "h1s": [
+   "Paper Trading"
+  ],
+  "primary": [],
+  "env": [
+   "PAPER"
+  ],
+  "mono": 94,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1652,
+  "sample": "Paper Trading Practise your strategies with simulated money on live market prices PRICE STREAM DISCONNECTED Refresh Trading environment: PAPER TRADING Simulated",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "live|1024|dark": {
+  "h1s": [
+   "Live Trading"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE"
+  ],
+  "mono": 38,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 330,
+  "sample": "Live Trading What is running right now, and what it is running against Refresh Trading environment: LIVE Live — real funds, real orders No connection to VyomQua",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signal-trace|1024|dark": {
+  "h1s": [
+   "Signal Trace"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER",
+   "BACKTEST"
+  ],
+  "mono": 50,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 475,
+  "sample": "Signal Trace Trading environment: ENVIRONMENT UNCONFIRMED Strategy All strategies Environment All environments BACKTEST PAPER LIVE Live pipeline Refresh – NOT L",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "trades|1024|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "portfolio|1024|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "risk|1024|dark": {
+  "h1s": [
+   "Risk Management"
+  ],
+  "primary": [
+   "Save Changes"
+  ],
+  "env": [],
+  "mono": 23,
+  "tables": [],
+  "alerts": 5,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1253,
+  "sample": "Risk Management Loss limits and automatic safety guards for your trading Reset Save Changes Nothing to save — the guards and limits write as you change them. Po",
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "exchange|1024|dark": {
+  "h1s": [
+   "Exchange Connections"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1310,
+  "sample": "Exchange Connections Connect your exchange accounts and manage their API keys Refresh CONNECTED — Connected: not available. Your exchange connections could not ",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "marketplace|1024|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 13,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 533,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Leaderboard Browse published strategies, review the recorded results behind each one, and subscribe to",
+  "errs": 78,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "leaderboard|1024|dark": {
+  "h1s": [
+   "Leaderboard"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 285,
+  "sample": "Leaderboard Marketplace strategies ranked by verified results. Paper Testnet Live Rankings No connection to VyomQuant Nothing came back. From here a dropped con",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "copy|1024|dark": {
+  "h1s": [
+   "Copy trading"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 91,
+  "sample": "Copy trading Copy a marketplace strategy's real trades with your own size and risk limits.",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "tradingview|1024|dark": {
+  "h1s": [
+   "TradingView alerts"
+  ],
+  "primary": [
+   "Create strategy and alert URL"
+  ],
+  "env": [],
+  "mono": 15,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 950,
+  "sample": "TradingView alerts Trade a running strategy from TradingView alerts. New TradingView strategy Market Timeframe 1m 5m 15m 30m 1h 4h 1d Entry size (% of equity) C",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "billing|1024|dark": {
+  "h1s": [
+   "Subscription & Billing"
+  ],
+  "primary": [
+   "Monthly"
+  ],
+  "env": [],
+  "mono": 19,
+  "tables": [],
+  "alerts": 3,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1493,
+  "sample": "Subscription & Billing Manage your plan, localized pricing, and billing history Refresh Billing region — Billing region: not available. Your billing region was ",
+  "errs": 74,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "profile|1024|dark": {
+  "h1s": [
+   "Profile & Account"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 4,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2371,
+  "sample": "Profile & Account Your account details, security settings and referral programme CURRENT TIER — CURRENT TIER: NOT AVAILABLE. YOUR PLAN COULD NOT BE READ, SO IT ",
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "support|1024|dark": {
+  "h1s": [
+   "Support & Help Center"
+  ],
+  "primary": [
+   "New Support Request"
+  ],
+  "env": [],
+  "mono": 60,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 496,
+  "sample": "Support & Help Center Get help from our team, track your requests and browse the knowledge base Knowledge Base & FAQs My Tickets (—) New Support Request Failed ",
+  "errs": 34,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "notifications|1024|dark": {
+  "h1s": [
+   "Notifications"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 604,
+  "sample": "Notifications Trade, strategy, risk and account alerts Refresh Unread Only All Trade Strategy Risk Exchange Support Security Billing System Failed to load notif",
+  "errs": 44,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signin|1024|dark": {
+  "h1s": [
+   "Sign In to Terminal"
+  ],
+  "primary": [
+   "SIGN IN →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 310,
+  "sample": "Sign In to Terminal Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED SIGN IN → Enter your email address and password t",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signup|1024|dark": {
+  "h1s": [
+   "Create Your Account"
+  ],
+  "primary": [
+   "CREATE ACCOUNT & SEND OTP →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1152,
+  "sample": "Create Your Account Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED CONFIRM PASSWORD REQUIRED REFERRAL CODE OPTIONAL ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "wizard|1024|dark": {
+  "h1s": [],
+  "primary": [
+   "Continue →"
+  ],
+  "env": [],
+  "mono": 62,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 280,
+  "sample": "1 Secure Account 2 Demo Backtest 3 Connect Exchange 4 Choose Plan Secure Your Account These settings protect your funds. Please complete all steps. Something we",
+  "errs": 12,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "twofa|1024|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "reset|1024|dark": {
+  "h1s": [
+   "Reset Password"
+  ],
+  "primary": [
+   "Update Password"
+  ],
+  "env": [],
+  "mono": 33,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 43,
+  "sample": "Reset Password NEW PASSWORD Update Password",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "download|1024|dark": {
+  "h1s": [
+   "Download VyomQuant Terminal"
+  ],
+  "primary": [
+   "Start free",
+   "Launch Web App",
+   "Download · 79.3 MiB"
+  ],
+  "env": [],
+  "mono": 23,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2678,
+  "sample": "Market data Logic Checks Paper then live Marketplace Pricing FAQ Download Sign In Start free OFFICIAL RELEASE DOWNLOADS Download VyomQuant Terminal The VyomQuan",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "legal|1024|dark": {
+  "h1s": [
+   "Terms of Service"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 16,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 26998,
+  "sample": "Back to Home VyomQuant Legal Terms of Service Version 2026-11-25 · effective 25 November 2026 Terms of Service Privacy Policy Risk Disclosure Refund and Cancell",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "blog|1024|dark": {
+  "h1s": [
+   "Quantitative thinking, systematic tradin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 819,
+  "sample": "Quantitative thinking, systematic trading, better decisions Research notes on building and running automated trading systems: methodology, measurement, and the ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "public-market|1024|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 431,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Browse published strategies, review the recorded results behind each one, and subscribe to run them wi",
+  "errs": 16,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "404|1024|dark": {
+  "h1s": [
+   "Page not found"
+  ],
+  "primary": [
+   "Go to the home page"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 145,
+  "sample": "404 Page not found There is no page at this address. It may have been mistyped, or the page may have moved. /nope Go to the home page Sign in",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "dashboard|768|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account Refresh ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategies|768|dark": {
+  "h1s": [
+   "Strategies"
+  ],
+  "primary": [
+   "New strategy"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 487,
+  "sample": "Strategies Manage, backtest and deploy your algorithmic strategies Refresh New strategy Owned and subscribed Strategies you own or subscribe to, and what you ca",
+  "axe": [],
+  "errs": 56,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategy-detail|768|dark": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 120,
+  "sample": "Strategy not found This strategy could not be loaded. It may have been deleted, or the read failed. Back to Strategies",
+  "axe": [],
+  "errs": 26,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "backtest|768|dark": {
+  "h1s": [
+   "Backtester"
+  ],
+  "primary": [],
+  "env": [
+   "BACKTEST"
+  ],
+  "mono": 33,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 725,
+  "sample": "Backtester Trading environment: BACKTEST One stored version, one historical window Back to strategies No connection to VyomQuant Nothing came back. From here a ",
+  "axe": [],
+  "errs": 51,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "paper|768|dark": {
+  "h1s": [
+   "Paper Trading"
+  ],
+  "primary": [],
+  "env": [
+   "PAPER"
+  ],
+  "mono": 94,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1652,
+  "sample": "Paper Trading Practise your strategies with simulated money on live market prices PRICE STREAM DISCONNECTED Refresh Trading environment: PAPER TRADING Simulated",
+  "axe": [
+   "color-contrastx22"
+  ],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "live|768|dark": {
+  "h1s": [
+   "Live Trading"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE"
+  ],
+  "mono": 38,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 330,
+  "sample": "Live Trading What is running right now, and what it is running against Refresh Trading environment: LIVE Live — real funds, real orders No connection to VyomQua",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signal-trace|768|dark": {
+  "h1s": [
+   "Signal Trace"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER",
+   "BACKTEST"
+  ],
+  "mono": 50,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 475,
+  "sample": "Signal Trace Trading environment: ENVIRONMENT UNCONFIRMED Strategy All strategies Environment All environments BACKTEST PAPER LIVE Live pipeline Refresh – NOT L",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "trades|768|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "portfolio|768|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "risk|768|dark": {
+  "h1s": [
+   "Risk Management"
+  ],
+  "primary": [
+   "Save Changes"
+  ],
+  "env": [],
+  "mono": 23,
+  "tables": [],
+  "alerts": 5,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1253,
+  "sample": "Risk Management Loss limits and automatic safety guards for your trading Reset Save Changes Nothing to save — the guards and limits write as you change them. Po",
+  "axe": [],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "exchange|768|dark": {
+  "h1s": [
+   "Exchange Connections"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1310,
+  "sample": "Exchange Connections Connect your exchange accounts and manage their API keys Refresh CONNECTED — Connected: not available. Your exchange connections could not ",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "marketplace|768|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 13,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 533,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Leaderboard Browse published strategies, review the recorded results behind each one, and subscribe to",
+  "axe": [],
+  "errs": 78,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "leaderboard|768|dark": {
+  "h1s": [
+   "Leaderboard"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 285,
+  "sample": "Leaderboard Marketplace strategies ranked by verified results. Paper Testnet Live Rankings No connection to VyomQuant Nothing came back. From here a dropped con",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "copy|768|dark": {
+  "h1s": [
+   "Copy trading"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 91,
+  "sample": "Copy trading Copy a marketplace strategy's real trades with your own size and risk limits.",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "tradingview|768|dark": {
+  "h1s": [
+   "TradingView alerts"
+  ],
+  "primary": [
+   "Create strategy and alert URL"
+  ],
+  "env": [],
+  "mono": 15,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 950,
+  "sample": "TradingView alerts Trade a running strategy from TradingView alerts. New TradingView strategy Market Timeframe 1m 5m 15m 30m 1h 4h 1d Entry size (% of equity) C",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "billing|768|dark": {
+  "h1s": [
+   "Subscription & Billing"
+  ],
+  "primary": [
+   "Monthly"
+  ],
+  "env": [],
+  "mono": 19,
+  "tables": [],
+  "alerts": 3,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1493,
+  "sample": "Subscription & Billing Manage your plan, localized pricing, and billing history Refresh Billing region — Billing region: not available. Your billing region was ",
+  "axe": [],
+  "errs": 74,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "profile|768|dark": {
+  "h1s": [
+   "Profile & Account"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 4,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2371,
+  "sample": "Profile & Account Your account details, security settings and referral programme CURRENT TIER — CURRENT TIER: NOT AVAILABLE. YOUR PLAN COULD NOT BE READ, SO IT ",
+  "axe": [
+   "color-contrastx5"
+  ],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "support|768|dark": {
+  "h1s": [
+   "Support & Help Center"
+  ],
+  "primary": [
+   "New Support Request"
+  ],
+  "env": [],
+  "mono": 60,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 496,
+  "sample": "Support & Help Center Get help from our team, track your requests and browse the knowledge base Knowledge Base & FAQs My Tickets (—) New Support Request Failed ",
+  "axe": [],
+  "errs": 34,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "notifications|768|dark": {
+  "h1s": [
+   "Notifications"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 604,
+  "sample": "Notifications Trade, strategy, risk and account alerts Refresh Unread Only All Trade Strategy Risk Exchange Support Security Billing System Failed to load notif",
+  "axe": [],
+  "errs": 44,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signin|768|dark": {
+  "h1s": [
+   "Sign In to Terminal"
+  ],
+  "primary": [
+   "SIGN IN →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 310,
+  "sample": "Sign In to Terminal Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED SIGN IN → Enter your email address and password t",
+  "axe": [
+   "color-contrastx8"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signup|768|dark": {
+  "h1s": [
+   "Create Your Account"
+  ],
+  "primary": [
+   "CREATE ACCOUNT & SEND OTP →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1152,
+  "sample": "Create Your Account Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED CONFIRM PASSWORD REQUIRED REFERRAL CODE OPTIONAL ",
+  "axe": [
+   "color-contrastx10"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "wizard|768|dark": {
+  "h1s": [],
+  "primary": [
+   "Continue →"
+  ],
+  "env": [],
+  "mono": 62,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 280,
+  "sample": "1 Secure Account 2 Demo Backtest 3 Connect Exchange 4 Choose Plan Secure Your Account These settings protect your funds. Please complete all steps. Something we",
+  "axe": [],
+  "errs": 12,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "twofa|768|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account Refresh ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "reset|768|dark": {
+  "h1s": [
+   "Reset Password"
+  ],
+  "primary": [
+   "Update Password"
+  ],
+  "env": [],
+  "mono": 33,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 43,
+  "sample": "Reset Password NEW PASSWORD Update Password",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "download|768|dark": {
+  "h1s": [
+   "Download VyomQuant Terminal"
+  ],
+  "primary": [
+   "Start free",
+   "Launch Web App",
+   "Download · 79.3 MiB"
+  ],
+  "env": [],
+  "mono": 26,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2604,
+  "sample": "Sign In Start free OFFICIAL RELEASE DOWNLOADS Download VyomQuant Terminal The VyomQuant desktop terminal for Windows, macOS and Linux, published by Aerora Dynam",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "legal|768|dark": {
+  "h1s": [
+   "Terms of Service"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 16,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 26998,
+  "sample": "Back to Home VyomQuant Legal Terms of Service Version 2026-11-25 · effective 25 November 2026 Terms of Service Privacy Policy Risk Disclosure Refund and Cancell",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "blog|768|dark": {
+  "h1s": [
+   "Quantitative thinking, systematic tradin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 819,
+  "sample": "Quantitative thinking, systematic trading, better decisions Research notes on building and running automated trading systems: methodology, measurement, and the ",
+  "axe": [
+   "color-contrastx1"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "public-market|768|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 431,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Browse published strategies, review the recorded results behind each one, and subscribe to run them wi",
+  "axe": [],
+  "errs": 16,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "404|768|dark": {
+  "h1s": [
+   "Page not found"
+  ],
+  "primary": [
+   "Go to the home page"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 145,
+  "sample": "404 Page not found There is no page at this address. It may have been mistyped, or the page may have moved. /nope Go to the home page Sign in",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "dashboard|390|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 394,
+  "sample": "Command Center Trading environment: LIVE ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL EMERGENCY HALT Halting trading needs a screen at least 768px wide.",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategies|390|dark": {
+  "h1s": [
+   "Strategies"
+  ],
+  "primary": [
+   "New strategy"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 430,
+  "sample": "Strategies Needs a 768px screen. Owned and subscribed Strategies you own or subscribe to, and what you can do with each Ownership list unavailable Network conne",
+  "errs": 56,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategy-detail|390|dark": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 120,
+  "sample": "Strategy not found This strategy could not be loaded. It may have been deleted, or the read failed. Back to Strategies",
+  "errs": 26,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "backtest|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "paper|390|dark": {
+  "h1s": [
+   "Paper Trading"
+  ],
+  "primary": [],
+  "env": [
+   "PAPER"
+  ],
+  "mono": 96,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1574,
+  "sample": "Paper Trading PRICE STREAM DISCONNECTED Trading environment: PAPER TRADING Simulated — no live order is ever placed Overview Positions & Orders Charts Activity ",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "live|390|dark": {
+  "h1s": [
+   "Live Trading"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE"
+  ],
+  "mono": 43,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 262,
+  "sample": "Live Trading Trading environment: LIVE Live — real funds, real orders No connection to VyomQuant Nothing came back. From here a dropped connection and a service",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signal-trace|390|dark": {
+  "h1s": [
+   "Signal Trace"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER",
+   "BACKTEST"
+  ],
+  "mono": 50,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 453,
+  "sample": "Signal Trace Trading environment: ENVIRONMENT UNCONFIRMED Strategy All strategies Environment All environments BACKTEST PAPER LIVE – NOT LIVE No active deployme",
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "trades|390|dark": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 809,
+  "sample": "Trade History No trades in view to export. LEDGER LIVE PAPER Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trades were read for th",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "portfolio|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "risk|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "exchange|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "marketplace|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "leaderboard|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "copy|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "tradingview|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "billing|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "profile|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "support|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "notifications|390|dark": {
+  "h1s": [
+   "This screen is too narrow for the termin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 25,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 386,
+  "sample": "This screen is too narrow for the terminal The terminal is a dense, multi-panel environment: positions, orders, strategy graphs and charts are meant to be read ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signin|390|dark": {
+  "h1s": [
+   "Sign In to Terminal"
+  ],
+  "primary": [
+   "SIGN IN →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 310,
+  "sample": "Sign In to Terminal Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED SIGN IN → Enter your email address and password t",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signup|390|dark": {
+  "h1s": [
+   "Create Your Account"
+  ],
+  "primary": [
+   "CREATE ACCOUNT & SEND OTP →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1152,
+  "sample": "Create Your Account Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED CONFIRM PASSWORD REQUIRED REFERRAL CODE OPTIONAL ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "wizard|390|dark": {
+  "h1s": [],
+  "primary": [
+   "Continue →"
+  ],
+  "env": [],
+  "mono": 62,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 280,
+  "sample": "1 Secure Account 2 Demo Backtest 3 Connect Exchange 4 Choose Plan Secure Your Account These settings protect your funds. Please complete all steps. Something we",
+  "errs": 12,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "twofa|390|dark": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": true,
+  "textLen": 394,
+  "sample": "Command Center Trading environment: LIVE ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL EMERGENCY HALT Halting trading needs a screen at least 768px wide.",
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "reset|390|dark": {
+  "h1s": [
+   "Reset Password"
+  ],
+  "primary": [
+   "Update Password"
+  ],
+  "env": [],
+  "mono": 33,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 43,
+  "sample": "Reset Password NEW PASSWORD Update Password",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "download|390|dark": {
+  "h1s": [
+   "Download VyomQuant Terminal"
+  ],
+  "primary": [
+   "Launch Web App",
+   "Download · 79.3 MiB"
+  ],
+  "env": [],
+  "mono": 27,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2585,
+  "sample": "OFFICIAL RELEASE DOWNLOADS Download VyomQuant Terminal The VyomQuant desktop terminal for Windows, macOS and Linux, published by Aerora Dynamics Private Limited",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "legal|390|dark": {
+  "h1s": [
+   "Terms of Service"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 16,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 105,
+  "mainOvf": 105,
+  "gated": false,
+  "textLen": 26998,
+  "sample": "Back to Home VyomQuant Legal Terms of Service Version 2026-11-25 · effective 25 November 2026 Terms of Service Privacy Policy Risk Disclosure Refund and Cancell",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "blog|390|dark": {
+  "h1s": [
+   "Quantitative thinking, systematic tradin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 819,
+  "sample": "Quantitative thinking, systematic trading, better decisions Research notes on building and running automated trading systems: methodology, measurement, and the ",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "public-market|390|dark": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 431,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Browse published strategies, review the recorded results behind each one, and subscribe to run them wi",
+  "errs": 16,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "404|390|dark": {
+  "h1s": [
+   "Page not found"
+  ],
+  "primary": [
+   "Go to the home page"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 145,
+  "sample": "404 Page not found There is no page at this address. It may have been mistyped, or the page may have moved. /nope Go to the home page Sign in",
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "dashboard|1440|light": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategies|1440|light": {
+  "h1s": [
+   "Strategies"
+  ],
+  "primary": [
+   "New strategy"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 487,
+  "sample": "Strategies Manage, backtest and deploy your algorithmic strategies Refresh New strategy Owned and subscribed Strategies you own or subscribe to, and what you ca",
+  "axe": [],
+  "errs": 56,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "strategy-detail|1440|light": {
+  "h1s": [],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 120,
+  "sample": "Strategy not found This strategy could not be loaded. It may have been deleted, or the read failed. Back to Strategies",
+  "axe": [],
+  "errs": 26,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "backtest|1440|light": {
+  "h1s": [
+   "Backtester"
+  ],
+  "primary": [],
+  "env": [
+   "BACKTEST"
+  ],
+  "mono": 33,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 725,
+  "sample": "Backtester Trading environment: BACKTEST One stored version, one historical window Back to strategies No connection to VyomQuant Nothing came back. From here a ",
+  "axe": [],
+  "errs": 51,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "paper|1440|light": {
+  "h1s": [
+   "Paper Trading"
+  ],
+  "primary": [],
+  "env": [
+   "PAPER"
+  ],
+  "mono": 94,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1652,
+  "sample": "Paper Trading Practise your strategies with simulated money on live market prices PRICE STREAM DISCONNECTED Refresh Trading environment: PAPER TRADING Simulated",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "live|1440|light": {
+  "h1s": [
+   "Live Trading"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE"
+  ],
+  "mono": 38,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 330,
+  "sample": "Live Trading What is running right now, and what it is running against Refresh Trading environment: LIVE Live — real funds, real orders No connection to VyomQua",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signal-trace|1440|light": {
+  "h1s": [
+   "Signal Trace"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER",
+   "BACKTEST"
+  ],
+  "mono": 50,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 475,
+  "sample": "Signal Trace Trading environment: ENVIRONMENT UNCONFIRMED Strategy All strategies Environment All environments BACKTEST PAPER LIVE Live pipeline Refresh – NOT L",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "trades|1440|light": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "portfolio|1440|light": {
+  "h1s": [
+   "Trade History"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 21,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 828,
+  "sample": "Trade History LEDGER LIVE PAPER Refresh Export CSV No trades in view to export. Ledger summary Trading environment: LIVE TRADES — Trades: not available. No trad",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "risk|1440|light": {
+  "h1s": [
+   "Risk Management"
+  ],
+  "primary": [
+   "Save Changes"
+  ],
+  "env": [],
+  "mono": 22,
+  "tables": [],
+  "alerts": 5,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1253,
+  "sample": "Risk Management Loss limits and automatic safety guards for your trading Reset Save Changes Nothing to save — the guards and limits write as you change them. Po",
+  "axe": [],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "exchange|1440|light": {
+  "h1s": [
+   "Exchange Connections"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1310,
+  "sample": "Exchange Connections Connect your exchange accounts and manage their API keys Refresh CONNECTED — Connected: not available. Your exchange connections could not ",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "marketplace|1440|light": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 13,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 533,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Leaderboard Browse published strategies, review the recorded results behind each one, and subscribe to",
+  "axe": [],
+  "errs": 78,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "leaderboard|1440|light": {
+  "h1s": [
+   "Leaderboard"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 285,
+  "sample": "Leaderboard Marketplace strategies ranked by verified results. Paper Testnet Live Rankings No connection to VyomQuant Nothing came back. From here a dropped con",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "copy|1440|light": {
+  "h1s": [
+   "Copy trading"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 91,
+  "sample": "Copy trading Copy a marketplace strategy's real trades with your own size and risk limits.",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "tradingview|1440|light": {
+  "h1s": [
+   "TradingView alerts"
+  ],
+  "primary": [
+   "Create strategy and alert URL"
+  ],
+  "env": [],
+  "mono": 15,
+  "tables": [],
+  "alerts": 2,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 950,
+  "sample": "TradingView alerts Trade a running strategy from TradingView alerts. New TradingView strategy Market Timeframe 1m 5m 15m 30m 1h 4h 1d Entry size (% of equity) C",
+  "axe": [],
+  "errs": 42,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "billing|1440|light": {
+  "h1s": [
+   "Subscription & Billing"
+  ],
+  "primary": [
+   "Monthly"
+  ],
+  "env": [],
+  "mono": 19,
+  "tables": [],
+  "alerts": 3,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1493,
+  "sample": "Subscription & Billing Manage your plan, localized pricing, and billing history Refresh Billing region — Billing region: not available. Your billing region was ",
+  "axe": [],
+  "errs": 74,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "profile|1440|light": {
+  "h1s": [
+   "Profile & Account"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 8,
+  "tables": [],
+  "alerts": 4,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2371,
+  "sample": "Profile & Account Your account details, security settings and referral programme CURRENT TIER — CURRENT TIER: NOT AVAILABLE. YOUR PLAN COULD NOT BE READ, SO IT ",
+  "axe": [],
+  "errs": 82,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "support|1440|light": {
+  "h1s": [
+   "Support & Help Center"
+  ],
+  "primary": [
+   "New Support Request"
+  ],
+  "env": [],
+  "mono": 60,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 496,
+  "sample": "Support & Help Center Get help from our team, track your requests and browse the knowledge base Knowledge Base & FAQs My Tickets (—) New Support Request Failed ",
+  "axe": [],
+  "errs": 34,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "notifications|1440|light": {
+  "h1s": [
+   "Notifications"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 11,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 604,
+  "sample": "Notifications Trade, strategy, risk and account alerts Refresh Unread Only All Trade Strategy Risk Exchange Support Security Billing System Failed to load notif",
+  "axe": [],
+  "errs": 44,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signin|1440|light": {
+  "h1s": [
+   "Sign In to Terminal"
+  ],
+  "primary": [
+   "SIGN IN →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 310,
+  "sample": "Sign In to Terminal Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED SIGN IN → Enter your email address and password t",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "signup|1440|light": {
+  "h1s": [
+   "Create Your Account"
+  ],
+  "primary": [
+   "CREATE ACCOUNT & SEND OTP →"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 1152,
+  "sample": "Create Your Account Institutional Password + Email OTP Authentication Email Address REQUIRED PASSWORD REQUIRED CONFIRM PASSWORD REQUIRED REFERRAL CODE OPTIONAL ",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "wizard|1440|light": {
+  "h1s": [],
+  "primary": [
+   "Continue →"
+  ],
+  "env": [],
+  "mono": 62,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 280,
+  "sample": "1 Secure Account 2 Demo Backtest 3 Connect Exchange 4 Choose Plan Secure Your Account These settings protect your funds. Please complete all steps. Something we",
+  "axe": [],
+  "errs": 12,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "twofa|1440|light": {
+  "h1s": [
+   "Command Center"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 63,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 363,
+  "sample": "Command Center Trading environment: LIVE Capital, exposure and execution across this account ENVIRONMENT LIVE PAPER EQUITY PERIOD 1D 1W 1M 3M ALL Refresh EMERGE",
+  "axe": [],
+  "errs": 32,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "reset|1440|light": {
+  "h1s": [
+   "Reset Password"
+  ],
+  "primary": [
+   "Update Password"
+  ],
+  "env": [],
+  "mono": 33,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 43,
+  "sample": "Reset Password NEW PASSWORD Update Password",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "download|1440|light": {
+  "h1s": [
+   "Download VyomQuant Terminal"
+  ],
+  "primary": [
+   "Start free",
+   "Download · 79.3 MiB"
+  ],
+  "env": [],
+  "mono": 23,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 2678,
+  "sample": "Market data Logic Checks Paper then live Marketplace Pricing FAQ Download Sign In Start free OFFICIAL RELEASE DOWNLOADS Download VyomQuant Terminal The VyomQuan",
+  "axe": [
+   "color-contrastx1"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "legal|1440|light": {
+  "h1s": [
+   "Terms of Service"
+  ],
+  "primary": [],
+  "env": [
+   "LIVE",
+   "PAPER"
+  ],
+  "mono": 16,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 26998,
+  "sample": "Back to Home VyomQuant Legal Terms of Service Version 2026-11-25 · effective 25 November 2026 Terms of Service Privacy Policy Risk Disclosure Refund and Cancell",
+  "axe": [
+   "color-contrastx1"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "blog|1440|light": {
+  "h1s": [
+   "Quantitative thinking, systematic tradin"
+  ],
+  "primary": [],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 819,
+  "sample": "Quantitative thinking, systematic trading, better decisions Research notes on building and running automated trading systems: methodology, measurement, and the ",
+  "axe": [
+   "color-contrastx1"
+  ],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "public-market|1440|light": {
+  "h1s": [
+   "Strategy Marketplace"
+  ],
+  "primary": [
+   "All"
+  ],
+  "env": [],
+  "mono": 0,
+  "tables": [],
+  "alerts": 1,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 431,
+  "sample": "Strategy Marketplace 0 featured 0 trending 0 on this page Browse published strategies, review the recorded results behind each one, and subscribe to run them wi",
+  "axe": [],
+  "errs": 16,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ },
+ "404|1440|light": {
+  "h1s": [
+   "Page not found"
+  ],
+  "primary": [
+   "Go to the home page"
+  ],
+  "env": [],
+  "mono": 20,
+  "tables": [],
+  "alerts": 0,
+  "docOvf": 0,
+  "mainOvf": 0,
+  "gated": false,
+  "textLen": 145,
+  "sample": "404 Page not found There is no page at this address. It may have been mistyped, or the page may have moved. /nope Go to the home page Sign in",
+  "axe": [],
+  "errs": 2,
+  "errSample": [
+   "console:🔴 SUPABASE CONFIGURATION ERRORS: [VITE_SUPABASE_URL is missing, VITE_SUPABASE_ANON_KEY is missing]",
+   "console:Supabase configuration validation failed: Supabase configuration invalid: VITE_SUPABASE_URL is missi"
+  ]
+ }
+}
