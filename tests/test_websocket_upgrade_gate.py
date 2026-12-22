@@ -246,7 +246,8 @@ class TestTheGateStaysAGate:
 
     def test_the_bundle_host_derivation_and_the_empty_guard_are_intact(self):
         body = _gate_body()
-        assert "dist/assets/index-*.js" in body, (
+        # Every script, not `index-*.js | head -1`: the build emits several index-*.js files.
+        assert "dist/assets/*.js" in body, (
             "the gate no longer reads the host out of the deployed bundle; the secret is not "
             "the authority on what the browser will dial"
         )

@@ -336,44 +336,41 @@ jobs:
 
           echo "=== $CHECKED release artifact(s) checked, all plausible ==="
 
+      # Reads EVERY shipped script, not "the main bundle". The build emits several `index-*.js`
+      # files and `ls | head -1` picks one by hash order; since the bundle split the Supabase
+      # client is in a chunk of its own, so the old check refused a correct build. It compares
+      # the exact configured values, because `.supabase.co` also appears in our own source and
+      # would match with the variable unset. Actions masks both values in the log.
       - name: Verify Supabase configuration embedded in build
         working-directory: ./algo22-terminal
+        env:
+          EXPECTED_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          EXPECTED_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           echo "=== Verifying Supabase Configuration in Build ==="
-          
-          # Find the main index bundle
-          INDEX_BUNDLE=$(ls dist/assets/index-*.js | head -1)
-          echo "Main bundle: $INDEX_BUNDLE"
-          
-          # Check if Supabase URL was substituted (search for actual URL pattern, not variable name)
-          # A real Supabase URL contains "supabase.co"
-          if grep -q "supabase\.co" "$INDEX_BUNDLE" 2>/dev/null; then
-            echo "✅ Supabase URL substituted: YES"
-          else
-            echo "❌ Supabase URL substituted: NO"
-            echo "Error: VITE_SUPABASE_URL was not properly substituted into the build"
-            exit 1
-          fi
-          
-          # Check if anon key was substituted (search for JWT pattern, not variable name)
-          # Supabase keys are JWT tokens starting with "eyJ"
-          if grep -q "eyJ" "$INDEX_BUNDLE" 2>/dev/null; then
-            echo "✅ Supabase anon key substituted: YES"
-          else
-            echo "❌ Supabase anon key substituted: NO"
-            echo "Error: VITE_SUPABASE_ANON_KEY was not properly substituted into the build"
-            exit 1
-          fi
-          
+
+          for name in SUPABASE_URL SUPABASE_ANON_KEY; do
+            variable="EXPECTED_$name"
+            # An empty or multi-line pattern would make grep match everything.
+            value=$(printf '%s' "${!variable}" | tr -d '[:space:]')
+            if [ -n "$value" ] && grep -qF -- "$value" dist/assets/*.js; then
+              echo "✅ VITE_$name substituted: YES"
+            else
+              echo "❌ VITE_$name substituted: NO"
+              echo "Error: VITE_$name was not properly substituted into the build"
+              exit 1
+            fi
+          done
+
           # SECURITY: Verify service role key is NOT in frontend build
-          if grep -q "service_role" "$INDEX_BUNDLE" 2>/dev/null; then
+          if grep -q "service_role" dist/assets/*.js; then
             echo "❌ SECURITY VIOLATION: Service role key found in frontend build"
             echo "Error: VITE_SUPABASE_SERVICE_KEY must not be embedded in frontend"
             exit 1
           else
             echo "✅ Security check: Service role key NOT in frontend build"
           fi
-          
+
           echo "=== Build Verification Complete ==="
 
       # Proves the Measurement ID reached the BUNDLE, not merely the job environment.
@@ -422,12 +419,9 @@ jobs:
         run: |
           echo "=== Verifying Production API Configuration in Build ==="
           
-          # Find the main index bundle
-          INDEX_BUNDLE=$(ls dist/assets/index-*.js | head -1)
-          echo "Main bundle: $INDEX_BUNDLE"
-          
+          # Every shipped script is read: which chunk holds the config is Rollup's choice.
           # SECURITY: Verify localhost fallbacks are NOT in production build
-          if grep -q "localhost:8000" "$INDEX_BUNDLE" 2>/dev/null; then
+          if grep -q "localhost:8000" dist/assets/*.js; then
             echo "❌ SECURITY VIOLATION: localhost:8000 found in production build"
             echo "Error: Production build contains localhost fallback - VITE_API_URL not properly substituted"
             exit 1
@@ -435,7 +429,7 @@ jobs:
             echo "✅ Security check: localhost:8000 NOT in production build"
           fi
           
-          if grep -q "ws://localhost:8000" "$INDEX_BUNDLE" 2>/dev/null; then
+          if grep -q "ws://localhost:8000" dist/assets/*.js; then
             echo "❌ SECURITY VIOLATION: ws://localhost:8000 found in production build"
             echo "Error: Production build contains localhost WebSocket fallback - VITE_WS_URL not properly substituted"
             exit 1
@@ -458,7 +452,7 @@ jobs:
           ALLOWED_API_HOSTS="app.vyomquant.in www.vyomquant.in vyomquant.in api.vyomquant.in d7d88qs4jmch.cloudfront.net"
           FOUND_API_HOST=""
           for host in $ALLOWED_API_HOSTS; do
-            if grep -qF "$host" "$INDEX_BUNDLE" 2>/dev/null; then
+            if grep -qF "//$host" dist/assets/*.js; then
               FOUND_API_HOST="$host"
               break
             fi
@@ -479,7 +473,8 @@ jobs:
         working-directory: ./algo22-terminal
         run: |
           echo "=== Build Artifact Metadata ==="
-          INDEX_BUNDLE=$(ls dist/assets/index-*.js | head -1)
+          # The entry script index.html actually loads, not the first index-*.js by hash order.
+          INDEX_BUNDLE="dist$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)"
           BUNDLE_NAME=$(basename "$INDEX_BUNDLE")
           BUNDLE_CHECKSUM=$(sha256sum "$INDEX_BUNDLE" | cut -d' ' -f1)
           BUNDLE_SIZE=$(stat -c%s "$INDEX_BUNDLE" 2>/dev/null || stat -f%z "$INDEX_BUNDLE" 2>/dev/null || wc -c < "$INDEX_BUNDLE")
@@ -797,8 +792,7 @@ jobs:
         run: |
           echo "=== Verifying the deployed WebSocket endpoint accepts an upgrade ==="
 
-          INDEX_BUNDLE=$(ls dist/assets/index-*.js | head -1)
-          WS_BASE=$(grep -oE 'wss?://[A-Za-z0-9._:-]+' "$INDEX_BUNDLE" | head -1)
+          WS_BASE=$(grep -ohE 'wss?://[A-Za-z0-9._:-]+' dist/assets/*.js | head -1)
 
           if [ -z "$WS_BASE" ]; then
             echo "❌ No WebSocket base URL is present in the deployed bundle."
