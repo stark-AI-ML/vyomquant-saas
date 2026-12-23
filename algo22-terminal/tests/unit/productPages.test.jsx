@@ -83,6 +83,14 @@ describe('exchange facts', () => {
     expect(screen.getByText('Check this yourself for Coinbase, Kraken, and KuCoin.')).toBeTruthy();
   });
 
+  it.each([['/security', SecurityPage], ['/integrations/exchanges', ExchangesPage]])(
+    '%s says a key can be saved when the check fails',
+    (_route, Page) => {
+      const { container } = mount(Page);
+      expect(container.textContent).toMatch(/does not answer (that|the permission) check, the key may still be saved/);
+    },
+  );
+
   it('keeps live trading a separate step that uses real funds', () => {
     const { container } = mount(ExchangesPage);
     expect(container.textContent).toContain('It is enabled by us for each account');

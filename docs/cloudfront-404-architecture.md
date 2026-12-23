@@ -422,9 +422,9 @@ prerendering.
 
 ## v2.3: the Release F product pages
 
-**Status: not published.** Until it is, a direct request for any of the five new pages is a 404,
-although links inside the site open them. Publishing needs the owner's approval and the five
-objects in the bucket first.
+**Status: published 2026-12-23 12:39 UTC**, with the owner's approval. All five objects were in the
+bucket first, and the harness's 61 cases passed on the DEVELOPMENT stage. Afterwards the five pages
+and 22 existing addresses answered 200, and nine invented ones 404.
 
 v2.3 adds `/features/strategy-builder`, `/features/paper-trading`, `/integrations/exchanges`,
 `/security` and `/about`. The two hand-written maps are now built from one list, `PAGES`, so a page

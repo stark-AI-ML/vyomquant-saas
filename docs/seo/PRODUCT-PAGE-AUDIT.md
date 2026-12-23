@@ -185,8 +185,9 @@ the backend files that decide them, and fails when either changes.
 
 **A mismatch the owner has to settle.** The Privacy Policy (§4) and the Terms (§4) say a key whose
 permissions cannot be verified is refused. In production `EXCHANGE_KEY_PERMISSIONS_STRICT` is not
-set, so keys for Coinbase, Kraken and KuCoin are stored with a warning, and no screen shows that
-warning. `/security` describes what happens today. Either set the flag, which stops new connections
+set, so keys for Coinbase, Kraken and KuCoin are stored with a warning, as is a Binance, Bybit or OKX
+key whose check fails. The Exchange Manager shows that warning when the key is saved. `/security`
+describes what happens today. Either set the flag, which stops new connections
 to those three, or change the two documents.
 
 **Still to write:** `/features/automated-trading`, `/features/risk-management`,
