@@ -22,7 +22,8 @@ export default function Leaderboard() {
   const minDays = board.data?.min_days_running;
 
   return (
-    <div className="flex flex-col gap-5">
+    // The app shell gives the page no inset of its own; p-6 matches Risk and the Marketplace.
+    <div className="flex flex-col gap-5 p-6">
       <PageHeader title="Leaderboard" subtitle="Marketplace strategies ranked by verified results." />
 
       <div role="tablist" aria-label="Environment" className="flex gap-2">
@@ -63,7 +64,7 @@ export default function Leaderboard() {
           </p>
         ) : null}
         {items.length === 0 ? (
-          <p className="text-body text-content-muted">No strategy qualifies in this environment yet.</p>
+          <p className="text-body text-content-secondary">No strategy qualifies in this environment yet.</p>
         ) : (
           // A horizontally scrollable region must be reachable by keyboard (axe
           // scrollable-region-focusable), the same reason as components/blog/mdxComponents.jsx.
@@ -72,13 +73,13 @@ export default function Leaderboard() {
             <table className="w-full text-body">
               <caption className="sr-only">Strategies ranked by verified return</caption>
               <thead>
-                <tr className="text-left text-content-secondary">
-                  <th scope="col" className="py-2 pr-3">#</th>
-                  <th scope="col" className="py-2 pr-3">Strategy</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Return</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Max drawdown</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Months</th>
-                  <th scope="col" className="py-2 text-right">Trades</th>
+                <tr className="text-left text-micro uppercase tracking-wider text-content-secondary">
+                  <th scope="col" className="font-semibold py-2 pr-3">#</th>
+                  <th scope="col" className="font-semibold py-2 pr-3">Strategy</th>
+                  <th scope="col" className="font-semibold py-2 pr-3 text-right">Return</th>
+                  <th scope="col" className="font-semibold py-2 pr-3 text-right">Max drawdown</th>
+                  <th scope="col" className="font-semibold py-2 pr-3 text-right">Months</th>
+                  <th scope="col" className="font-semibold py-2 text-right">Trades</th>
                 </tr>
               </thead>
               <tbody>
@@ -93,7 +94,7 @@ export default function Leaderboard() {
                         {listing.name || 'Untitled strategy'}
                       </Link>
                       {listing.symbol ? (
-                        <span className="ml-2 font-mono text-micro text-content-muted">{listing.symbol}</span>
+                        <span className="ml-2 font-mono text-micro text-content-secondary">{listing.symbol}</span>
                       ) : null}
                     </td>
                     <td className="py-2 pr-3 text-right font-mono">{pct(record.return_pct)}</td>
