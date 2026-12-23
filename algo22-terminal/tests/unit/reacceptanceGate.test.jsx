@@ -7,7 +7,11 @@ import { api } from '../../src/api';
 import ReacceptanceGate from '../../src/components/legal/ReacceptanceGate';
 import { LEGAL_CHANGE_SUMMARY, LEGAL_VERSION } from '../../src/legal/documents';
 
-vi.mock('../../src/api', () => ({ api: { legal: { getMyAcceptance: vi.fn(), accept: vi.fn() } } }));
+// This file never signs in; see tests/test_api_mock_factories_declare_isauthenticated.py.
+vi.mock('../../src/api', () => ({
+  api: { legal: { getMyAcceptance: vi.fn(), accept: vi.fn() } },
+  isAuthenticated: () => false,
+}));
 vi.mock('../../src/supabase', () => ({ supabase: { auth: { signOut: vi.fn() } } }));
 
 afterEach(cleanup);
