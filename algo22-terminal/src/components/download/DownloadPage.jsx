@@ -25,7 +25,7 @@
  * and a user given no instruction concludes the download is broken.
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Cpu, HardDrive, MemoryStick, Wifi, ArrowRight, Calendar, GitBranch, FileText, Monitor, Globe, Sparkles } from 'lucide-react'
 import Navbar from '../landing/Navbar'
@@ -62,23 +62,33 @@ const PLATFORM_TABS = [
   { id: 'linuxDeb', label: 'Linux (DEB)' }
 ]
 
-export default function DownloadPage() {
-  const [activePlatform, setActivePlatform] = useState('windows')
-  const [detectedOS, setDetectedOS] = useState('windows')
+/** The tab to open for each operating system the user agent can name. */
+const TAB_FOR_OS = { windows: 'windows', macos: 'macos', linux: 'linuxAppImage' }
 
-  useEffect(() => {
-    const ua = navigator.userAgent.toLowerCase()
-    if (ua.includes('win')) {
-      setDetectedOS('windows')
-      setActivePlatform('windows')
-    } else if (ua.includes('mac')) {
-      setDetectedOS('macos')
-      setActivePlatform('macos')
-    } else if (ua.includes('linux')) {
-      setDetectedOS('linux')
-      setActivePlatform('linuxAppImage')
-    }
-  }, [])
+/** The visitor's operating system, or `null` when the browser does not say. */
+function detectOS() {
+  const ua = navigator.userAgent.toLowerCase()
+  if (ua.includes('win')) return 'windows'
+  if (ua.includes('mac')) return 'macos'
+  if (ua.includes('linux')) return 'linux'
+  return null
+}
+
+/** One requirement for every operating system, with repeats said once. */
+const requirementForAll = (key) =>
+  [...new Set(Object.values(SYSTEM_REQUIREMENTS).map((reqs) => reqs[key]))].join('; ')
+
+const REQUIREMENTS_FOR_ALL = Object.fromEntries(
+  Object.keys(SYSTEM_REQUIREMENTS.windows).map((key) => [key, requirementForAll(key)]),
+)
+
+export default function DownloadPage() {
+  // `null` means every platform is shown. That is what the static copy of this page carries:
+  // `scripts/prerender.mjs` names no operating system, because the document is served to all of
+  // them, and it used to tell every reader that Linux had been detected.
+  const [detectedOS] = useState(detectOS)
+  const [activePlatform, setActivePlatform] = useState(detectedOS ? TAB_FOR_OS[detectedOS] : null)
+  const shownPlatforms = activePlatform ? [activePlatform] : PLATFORM_TABS.map((tab) => tab.id)
 
   // STILL no `handleDownload`, even now that the artifacts are published. Each card renders a
   // plain anchor carrying `href` and `download`, so the browser performs the transfer and the
@@ -93,7 +103,9 @@ export default function DownloadPage() {
   // table to exist first; GitHub's own per-asset download counts are available in the
   // meantime.
 
-  const activeReqs = SYSTEM_REQUIREMENTS[activePlatform.startsWith('linux') ? 'linux' : activePlatform] || SYSTEM_REQUIREMENTS.windows
+  const activeReqs = activePlatform
+    ? SYSTEM_REQUIREMENTS[activePlatform.startsWith('linux') ? 'linux' : activePlatform]
+    : REQUIREMENTS_FOR_ALL
 
   return (
     <div className="min-h-screen bg-surface-canvas">
@@ -173,8 +185,10 @@ export default function DownloadPage() {
                 renders the marker and its reason and nothing else — no filename, no size, no
                 checksum, no control. The size strings and checksums that used to sit here
                 described files this site does not serve. */}
-            <div className="mb-8">
-              <PlatformArtifact platform={activePlatform} />
+            <div className={`mb-8 grid gap-6 ${activePlatform ? '' : 'md:grid-cols-2'}`}>
+              {shownPlatforms.map((platform) => (
+                <PlatformArtifact key={platform} platform={platform} />
+              ))}
             </div>
 
             {/* Grid for Release Notes & System Requirements */}

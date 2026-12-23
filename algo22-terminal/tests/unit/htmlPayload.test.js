@@ -36,13 +36,10 @@ const whenBuilt = built ? describe : describe.skip;
 /** Tags the document cannot lose. Each is a tag, not a comment, so each must survive. */
 const REQUIRED_TAGS = {
   'CSP meta': 'http-equiv="Content-Security-Policy"',
-  canonical: 'rel="canonical"',
-  'og:url': 'property="og:url"',
   'og:title': 'property="og:title"',
   'og:description': 'property="og:description"',
   'og:type': 'property="og:type"',
   'og:site_name': 'property="og:site_name"',
-  'twitter:url': 'property="twitter:url"',
   'twitter:card': 'property="twitter:card"',
   'twitter:title': 'property="twitter:title"',
   'meta description': 'name="description"',
@@ -131,9 +128,11 @@ whenBuilt('html payload: the built document', () => {
     expect(directives).toContain('https://*.google-analytics.com');
   });
 
-  it('keeps exactly one canonical, title and description', () => {
+  it('keeps exactly one title and description, and names no page', () => {
     const doc = html();
-    expect((doc.match(/rel="canonical"/g) || []).length).toBe(1);
+    // The shell answers for many addresses; see "THERE IS NO CANONICAL TAG" in the source.
+    expect(doc).not.toMatch(/rel="canonical"/);
+    expect(doc).not.toMatch(/property="(?:og|twitter):url"/);
     expect((doc.match(/<title>/g) || []).length).toBe(1);
     expect((doc.match(/name="description"/g) || []).length).toBe(1);
   });
