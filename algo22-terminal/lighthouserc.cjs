@@ -66,38 +66,26 @@ const urls = PUBLIC_PAGES.map((page) => `http://localhost:${PORT}${page}`);
  *  THE BUDGETS, AND WHERE EVERY NUMBER CAME FROM
  * ═══════════════════════════════════════════════════════════════════════════════════════
  *
- * MEASURED IN CI, NOT LOCALLY, AND NOT GUESSED. Run 50657155179 on `ubuntu-24.04`, three
- * runs per document, medians (`lhci assert` compares against the median too, so this table
- * and the verdict cannot disagree):
+ * MEASURED IN CI, NOT LOCALLY, AND NOT GUESSED. Run 51266647225 on `ubuntu-24.04`, three runs
+ * per page, medians:
  *
- *   document                 perf  LCP      TBT    CLS     total    script    font
- *   /home/index.html           64  5104ms   12ms  0.190   607657   351821  164500
- *   /legal/terms/index.html    78  4409ms    2ms  0.000   485239   250730  164500
- *   /download/index.html       82  3990ms    0ms  0.053   449373   299537   79661
- *   /marketplace/index.html    82  4071ms    0ms  0.009   428743   284308   79661
+ *   page                     perf  LCP      TBT    CLS    total    script   font
+ *   /                          91  2956ms   96ms   0.000  294463   164279   72823
+ *   /marketplace               98  1914ms   23ms   0.000  292725   189005   66872
+ *   /download                  96  2451ms   16ms   0.000  214944   109396   66872
+ *   /legal/terms               96  2433ms    8ms   0.000  214598   103461   72823
+ *   /features/backtesting      96  2362ms   16ms   0.000  205833   100338   66872
  *
- * A LOCAL RUN OF THE SAME COMMIT SAID `/download` SCORED 29, with 8,970ms of blocking time.
- * It scores 82 with 0ms here. That gap is a contended Windows laptop, not the page, and it
- * is the whole reason these numbers are taken from the runner that enforces them.
+ * The other three legal pages are within a few KB of `/legal/terms`. Bytes are from a local
+ * collect of the same build, which is sound because transfer size does not depend on the
+ * machine. Earlier tables in this file's history measured the app's 404 page: see PUBLIC_PAGES.
  *
- * WHY BYTES ARE THE ERROR-LEVEL GATE AND TIMINGS ARE LOOSER
- * --------------------------------------------------------
- * Transfer size is what this team actually controls and it is reproducible: the total was
- * IDENTICAL across all three runs for three of the four documents (spread = 0 bytes).
- * `/legal/terms` varied by 33,238 -- exactly one font file, fetched in two runs of three --
- * so the font budget is set above the fetch-everything case rather than at the median.
- *
- * Timings on a shared runner are not reproducible to anything like that precision, so their
- * ceilings sit where only a serious regression can reach them. A budget that goes red
- * because a neighbouring job compiled something is a budget that gets deleted.
- *
- * HEADROOM IS ABOUT 10%, AND THESE ARE A FLOOR UNDER TODAY, NOT A TARGET
- * ---------------------------------------------------------------------
- * They say "do not get worse". They are not a claim that the current numbers are good --
- * they are not. The homepage's CLS of 0.190 is already past Google's 0.1 "good" threshold
- * and its LCP of 5.1s is past 2.5s. Both are recorded as debt in
- * `docs/seo/PERFORMANCE-BUDGETS.md` with the measurements behind them; tightening a number
- * here belongs in the commit that earns it.
+ * WHY BYTES ARE THE TIGHT GATE AND TIMINGS ARE LOOSER
+ * --------------------------------------------------
+ * Bytes are what this team controls and they repeat exactly, so they sit about 10% above
+ * measured. Timings on a shared runner do not, so their ceilings sit where only a real
+ * regression reaches them. A budget that goes red because a neighbouring job compiled
+ * something is a budget that gets deleted.
  */
 
 /**
@@ -133,34 +121,20 @@ const SHARED_ASSERTIONS = {
   'categories:best-practices': ['error', { minScore: 0.96 }],
 
   /*
-   * CLS AT THE "POOR" BOUNDARY, NOT THE "GOOD" ONE.
-   *
-   * Google's thresholds are 0.1 (good) and 0.25 (poor). The homepage shifts by 0.190 on
-   * SOME loads and not at all on others -- 1 run in 3 in run 50663295572, enough runs for a
-   * 0.190 median in run 50657155179, with no code change between them. A gate at 0.1 would
-   * therefore pass or fail on which side of that race the runner landed, which is a coin
-   * toss wearing a threshold's clothes. 0.25 fails only on a genuine worsening, and the
-   * shift is carried as named debt in docs/seo/PERFORMANCE-BUDGETS.md with the per-run
-   * numbers, instead of being hidden behind a passing badge.
+   * CLS at Google's "good" boundary. Every page measures 0.000. The homepage used to shift by 0.190
+   * when Inter replaced the runner's system font; the preload in `index.html` and the stand-in
+   * faces in `src/styles/fonts.css` ended that, and this is what notices if either is lost.
    */
   'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
 
   /*
-   * TBT measures 0-12ms across the four documents, so 200ms -- Lighthouse's own "good"
-   * boundary -- is more than an order of magnitude of headroom. It is here to catch a
-   * commit that starts doing real work on the main thread during load, which is the
-   * regression a prerendered page is most likely to suffer.
+   * Lighthouse's own "good" boundary. The homepage measures 96ms and the others under 25ms.
    */
   'total-blocking-time': ['error', { maxNumericValue: 200 }],
 
   /*
-   * OFF, with the reason recorded rather than left as a silent omission.
-   *
-   * `unused-javascript` reports ~154 KiB unused on first load, and that is true: the
-   * landing page ships the application's entry chunk. Fixing it means splitting the
-   * marketing surface from the app bundle -- real work with a real design decision in it,
-   * not a budget line. Asserting it today would fail every run and teach everyone to ignore
-   * this job.
+   * OFF. The script budgets below bound the same cost in bytes, and what this audit still names is
+   * the shared React and router code that a page needs only part of.
    */
   'unused-javascript': 'off',
 
@@ -182,12 +156,9 @@ module.exports = {
       startServerReadyPattern: 'Serving on',
       url: urls,
       /*
-       * THREE RUNS, AND THE ASSERTIONS READ THE MEDIAN.
-       *
-       * One run on a shared runner is a coin toss: the same commit measured twice can move
-       * a performance score by several points on CPU contention alone. Three is the
-       * smallest number with a median, and a median discards the single slow outlier a
-       * noisy neighbour produces. Measured cost at four URLs: about four minutes.
+       * THREE RUNS, AND THE ASSERTIONS READ THE MEDIAN, which discards the one slow run a noisy
+       * neighbour produces. `aggregationMethod` has to say so on every group below: Lighthouse CI
+       * judges the best run by default. The eight pages take about six minutes.
        */
       numberOfRuns: 3,
       settings: {
@@ -200,11 +171,8 @@ module.exports = {
 
     assert: {
       /*
-       * PER-DOCUMENT BUDGETS, because one shared number would be set by the heaviest page.
-       *
-       * The homepage is 607,657 bytes and the marketplace is 428,743. A single total-size
-       * budget generous enough for the first would let the second grow by 180 KB without a
-       * word, which is most of a second on a slow connection.
+       * PER-PAGE BUDGETS, because one shared number would be set by the heaviest page and let the
+       * lighter ones grow into it.
        */
       assertMatrix: [
         {
@@ -213,11 +181,11 @@ module.exports = {
           aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
-            'categories:performance': ['error', { minScore: 0.75 }],
+            'categories:performance': ['error', { minScore: 0.8 }],
             'resource-summary:total:size': ['error', { maxNumericValue: 325000 }],
             'resource-summary:script:size': ['error', { maxNumericValue: 181000 }],
             'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3600 }],
           },
         },
         {
@@ -226,11 +194,11 @@ module.exports = {
           aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
-            'categories:performance': ['error', { minScore: 0.8 }],
+            'categories:performance': ['error', { minScore: 0.85 }],
             'resource-summary:total:size': ['error', { maxNumericValue: 325000 }],
             'resource-summary:script:size': ['error', { maxNumericValue: 208000 }],
             'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 3500 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3000 }],
           },
         },
         {
@@ -240,11 +208,11 @@ module.exports = {
           aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
-            'categories:performance': ['error', { minScore: 0.8 }],
+            'categories:performance': ['error', { minScore: 0.85 }],
             'resource-summary:total:size': ['error', { maxNumericValue: 237000 }],
             'resource-summary:script:size': ['error', { maxNumericValue: 121000 }],
             'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 3500 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3000 }],
           },
         },
       ],
