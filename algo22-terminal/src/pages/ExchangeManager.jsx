@@ -689,7 +689,7 @@ function ConnectionCard({ row, busy, onReconnect, onTest, onDelete }) {
   const lastVerified = formatDateTime(row?.last_validated_at);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-lg border border-line-default bg-surface-raised p-4">
+    <div className="@container flex min-w-0 flex-col gap-4 rounded-lg border border-line-default bg-surface-raised p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {/* fontSize: 16 → --text-body and fontSize: 12 → the status word, both set by
             `ds/ExchangeStatus` rather than by this page. NEITHER `connectionState` NOR
@@ -702,7 +702,7 @@ function ConnectionCard({ row, busy, onReconnect, onTest, onDelete }) {
             exchange={name}
             connectionState={verdict.connectionState}
             canTrade={verdict.canTrade}
-            className="min-w-0 flex-1"
+            className="min-w-0 flex-1 basis-full @xl:basis-0"
           />
         ) : (
           <Marker field={FIELD.connectionName} reason={venue.reason} />
@@ -799,7 +799,7 @@ function ConnectionCard({ row, busy, onReconnect, onTest, onDelete }) {
           <Zap size={12} aria-hidden="true" />
           {`${FIELD.connectedAt.label}:`}
           {connectedAtLabel.available ? (
-            <span className="text-body normal-case tracking-normal text-content-secondary">
+            <span className="font-mono text-body normal-case tabular-nums tracking-normal text-content-secondary">
               {connectedAtLabel.value}
             </span>
           ) : (
