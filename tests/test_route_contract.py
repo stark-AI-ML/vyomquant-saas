@@ -105,14 +105,18 @@ METHOD_OPTION_RE = re.compile(r"""\bmethod\s*:\s*["'`]([A-Za-z]+)["'`]""")
 # `import { get, post } from '../apiClient'` / `from '../api'`. Which names a file takes
 # from the client decides how a bare `get(` in it is read — see `scan_frontend`.
 IMPORT_RE = re.compile(r"""import\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']""")
-CLIENT_MODULE_RE = re.compile(r"(^|/)(apiClient|api)(\.js)?$")
+CLIENT_MODULE_RE = re.compile(r"(^|/)(apiClient|publicApi|api)(\.js)?$")
 
-# `src/apiClient.js` is the transport itself, not a call site. Its one `fetch(fullUrl, …)`
+# `src/apiClient.js` and `src/publicApi.js`, its unauthenticated half, are the transport itself
+# and not call sites. The one `fetch(fullUrl, …)`
 # is `publicGet`'s implementation and `fullUrl` is assembled from the caller's own `url`,
 # so every path that passes through it is already read at the call site. Its remaining
 # requests go through `client.get(…)` on the axios instance, which the lookbehind in
 # `CALL_RE` excludes for the same reason it excludes `map.get(`.
-SKIP_FILES = {"algo22-terminal/src/apiClient.js"}
+SKIP_FILES = {
+    "algo22-terminal/src/apiClient.js",
+    "algo22-terminal/src/publicApi.js",
+}
 
 
 def strip_comments(source: str) -> str:

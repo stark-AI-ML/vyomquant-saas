@@ -27,7 +27,7 @@
  * `scripts/gen-branding.py` from the single delivered file.
  *
  * TWO ENCODINGS, ONE `<picture>`. The WebP is 45 KB and the PNG 103 KB for the same 384x271
- * pixels. Current browsers take the WebP; `components/shell/ResponsiveGate.jsx` still carries
+ * pixels, and a 160px WebP serves the small placements. Current browsers take the WebP; `components/shell/ResponsiveGate.jsx` still carries
  * the Safari-13 `addListener` spelling on the record that "the terminal's users are not all on
  * current browsers", and Safari 13 has no WebP — so the `<img>` fallback is a real PNG rather
  * than a broken image icon. Browsers that do not understand `<picture>` at all ignore the
@@ -84,7 +84,9 @@
 export const LOGO_INTRINSIC = Object.freeze({ width: 384, height: 271 })
 export const LOGO_ASPECT = LOGO_INTRINSIC.width / LOGO_INTRINSIC.height
 
-const LOGO_WEBP = '/assets/branding/vyomquant-logo.webp'
+// The widths are the files' own pixels. The header and footer need 133 of them on a phone, so the
+// browser takes the 160 there and saves about 30 KB; `sizes` below is what lets it choose.
+const LOGO_WEBP = '/assets/branding/vyomquant-logo-160.webp 160w, /assets/branding/vyomquant-logo.webp 384w'
 const LOGO_PNG = '/assets/branding/vyomquant-logo.png'
 
 /** The brand name, spelled once. Rendered split so `QUANT` can take the brand colour. */
@@ -123,7 +125,7 @@ export default function VyomQuantLogo({
 
   const mark = (
     <picture>
-      <source srcSet={LOGO_WEBP} type="image/webp" />
+      <source srcSet={LOGO_WEBP} sizes={`${width}px`} type="image/webp" />
       <img
         src={LOGO_PNG}
         alt={altText}

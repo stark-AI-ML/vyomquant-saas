@@ -90,7 +90,7 @@ import {
   ALL_PANEL_STATES,
   PANEL_STATES,
   STATES_WITHOUT_CHILDREN,
-} from '../../hooks/usePanelState';
+} from '../../hooks/panelStates';
 import { environmentTreatment, statusToken } from '../../design/semantic';
 
 import { assertContract, hasText, warnContract } from './devAssert';

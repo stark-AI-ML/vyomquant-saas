@@ -33,12 +33,15 @@
  * not-permitted, and signup is the honest destination.
  */
 
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, Coins, ListChecks, Wrench } from 'lucide-react'
+import React, { Suspense, lazy } from 'react'
+import { BadgeCheck, Coins, ListChecks, Wrench } from 'lucide-react'
 
-import { FEATURES } from '../../design/entitlements'
-import { useFeature } from '../../components/gates'
+import { hasStoredSession } from '../../auth/sessionPresence'
+import CreatorLink from './CreatorLink'
+
+// Asks the server what the visitor's plan allows, which takes the authenticated client. Someone
+// with no session has no plan to ask about, so for them it is never downloaded.
+const EntitledCreatorLink = lazy(() => import('./EntitledCreatorLink'))
 
 /** BUILD → VALIDATE → LIST → EARN. The creator's own path through the product. */
 const STAGES = [
@@ -67,12 +70,6 @@ const STAGES = [
 ]
 
 export default function CreatorSection() {
-  // Anonymous on this page, so this reports not-permitted and the CTA goes to signup. The same
-  // component rendered inside the app for a Free or Trader account routes to the plan catalogue.
-  const { permitted, isReady } = useFeature(FEATURES.MARKETPLACE_PUBLISH)
-  const destination = isReady && permitted ? '/app/marketplace' : '/signup'
-  const ctaLabel = isReady && permitted ? 'Publish a strategy' : 'Become a Strategy Creator'
-
   return (
     <section
       id="creators"
@@ -164,13 +161,13 @@ export default function CreatorSection() {
                 Marketplace publishing is available to Pro Quant and Business users.
               </p>
 
-              <Link
-                to={destination}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-content-inverse transition-colors duration-150 hover:bg-brand-hover"
-              >
-                {ctaLabel}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              {hasStoredSession() ? (
+                <Suspense fallback={<CreatorLink />}>
+                  <EntitledCreatorLink />
+                </Suspense>
+              ) : (
+                <CreatorLink />
+              )}
             </aside>
           </div>
         </div>

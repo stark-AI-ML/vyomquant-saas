@@ -18,6 +18,8 @@
  * component is touched. See docs/blog/blog-design-system.md §4.
  */
 
+@import './fonts.css';
+
 .vq-blog {
   /* Type. 1.25 major third from a 19px base; see the design system for the derivation. */
   --blog-display: 2.75rem;

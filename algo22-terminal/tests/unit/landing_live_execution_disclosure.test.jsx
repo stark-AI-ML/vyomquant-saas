@@ -37,7 +37,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Pricing from '../../src/components/landing/Pricing';
 import HowItWorks from '../../src/components/landing/HowItWorks';
-import { api } from '../../src/api';
+import { publicBillingApi } from '../../src/api/modules/publicBilling';
 
 /** Matches real-funds wording without pinning a sentence. */
 const REAL_FUNDS = /real funds/i;
@@ -47,7 +47,7 @@ describe('LIVE-DISC-01: the live-strategy allowance says where the order goes', 
     vi.restoreAllMocks();
     // Offline, so the section falls back to the published rupee list. The disclosure is a
     // property of the section, not of a priced response.
-    vi.spyOn(api.billing, 'getPublicPlans').mockRejectedValue(new Error('offline'));
+    vi.spyOn(publicBillingApi, 'getPublicPlans').mockRejectedValue(new Error('offline'));
   });
 
   const renderPricing = () =>

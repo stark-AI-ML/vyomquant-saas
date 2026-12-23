@@ -24,7 +24,7 @@
  *
  * WHAT DID NOT CHANGE IS THE MECHANISM. `PlatformArtifact` still renders from a declaration and
  * still holds no URL, size or checksum of its own; the declarations simply now include published
- * artifacts (`design/desktopReleases.js`) as well as withdrawals (`design/pageFields.js`), and a
+ * artifacts (`design/desktopReleases.js`) as well as withdrawals (`design/downloadCards.js`), and a
  * platform with no published build still renders the not-available marker with its reason. So
  * the guarantee `tests/unit/pages/downloadSurface.test.jsx` holds is intact: no figure reaches
  * this section that is not read from a declaration.

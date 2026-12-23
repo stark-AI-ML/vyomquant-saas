@@ -12,7 +12,7 @@
  * The artifacts are now genuinely published, as GitHub release `desktop-v0.1.0`. The cards
  * still render through a DECLARATION rather than from copy in this file:
  * `design/desktopReleases.js` carries each published artifact's url, exact byte count and
- * SHA-256; `design/pageFields.js` still carries the label and the withdrawal reason for any
+ * SHA-256; `design/downloadCards.js` still carries the label and the withdrawal reason for any
  * platform that has no published build. `PlatformArtifact` prefers the first and falls back to
  * the second, so adding or retiring a platform is one edit in a declaration and none here.
  *

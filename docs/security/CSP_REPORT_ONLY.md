@@ -38,8 +38,8 @@ Every origin is copied from the live enforced policy **without subtraction**.
 |---|---|---|
 | `default-src` | `'self'` | identical |
 | `script-src` | `'self'` + sentry-cdn, googletagmanager, clarity.ms, checkout.razorpay.com | identical |
-| `style-src` | `'self' 'unsafe-inline'` + fonts.googleapis.com | identical |
-| `font-src` | `'self' data:` + fonts.gstatic.com | identical |
+| `style-src` | `'self' 'unsafe-inline'` + fonts.googleapis.com | wider: the page's own policy dropped this host when fonts were self-hosted (Release D) |
+| `font-src` | `'self' data:` + fonts.gstatic.com | wider, for the same reason |
 | `img-src` | `'self' data: blob:` + googletagmanager, `*.google-analytics.com`, `*.clarity.ms` | identical |
 | `connect-src` | 15 sources — see below | identical |
 | `frame-src` | checkout.razorpay.com, api.razorpay.com | identical |

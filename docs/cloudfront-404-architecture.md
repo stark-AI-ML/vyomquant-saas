@@ -351,7 +351,8 @@ this document opened by describing is gone.
 
 ## v2.2: real 404s below known sections
 
-**Status: prepared, not published.** Publishing needs the owner's explicit approval.
+**Status: published 2026-12-23 00:48 UTC**, with the owner's approval. The harness passed 54/54 on
+the DEVELOPMENT stage first, and the live checks passed after.
 
 v2.1 sent anything under a known section to the shell, so invented addresses there answered 200.
 v2.2 changes only `spa-rewrite`. `spa-404-status`, the distribution config, DNS and the API

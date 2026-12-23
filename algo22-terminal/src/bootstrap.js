@@ -189,33 +189,10 @@ function initAnalytics(gaId, clarityId, isLocal) {
   });
 }
 
-function loadFonts() {
-  if (typeof document === 'undefined' || !document.head) return;
-  const baseHref = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap';
-  if (!document.head.querySelector(`link[rel="stylesheet"][href="${baseHref}"]`)) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = baseHref;
-    link.setAttribute('data-async-font', '1');
-    document.head.appendChild(link);
-  }
-  if (typeof window !== 'undefined' && window.location?.pathname?.startsWith('/blog')) {
-    const serifHref = 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap';
-    if (!document.head.querySelector(`link[rel="stylesheet"][href="${serifHref}"]`)) {
-      const serif = document.createElement('link');
-      serif.rel = 'stylesheet';
-      serif.href = serifHref;
-      serif.setAttribute('data-async-font', '1');
-      document.head.appendChild(serif);
-    }
-  }
-}
-
 export function runBootstrap(env) {
   const vars = env || import.meta.env;
   const isLocal = detectLocal();
   window.__VQ_LOCAL__ = isLocal;
-  loadFonts();
   // Sentry is NOT consent-gated: it is error diagnostics relied on under
   // legitimate interest, declared as such in the Privacy Policy, and configured
   // not to capture credentials. Gating fault reporting behind a cookie banner

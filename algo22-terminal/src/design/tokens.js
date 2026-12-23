@@ -83,7 +83,7 @@ export const token = Object.freeze({
     }),
   }),
   font: Object.freeze({
-    sans: "'Inter', system-ui, -apple-system, sans-serif",
+    sans: "'Inter', 'Inter Fallback', 'Inter Fallback Roboto', system-ui, -apple-system, sans-serif",
     mono: "'JetBrains Mono', 'IBM Plex Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace",
   }),
   text: Object.freeze({

@@ -266,14 +266,20 @@ def main() -> int:
             image.save(path, "PNG", optimize=True)
             print(f"  {name:36s} {image.width:>5}x{image.height:<5} {path.stat().st_size:>8,} B")
 
-    webp = OUT_DIR / "vyomquant-logo.webp"
-    if args.check:
-        if not webp.exists():
-            missing.append("vyomquant-logo.webp")
-    else:
+    # Two widths. 160px is enough for a 56px-tall mark on a 2x screen, which covers the header
+    # and footer of every page; `brand/VyomQuantLogo.jsx` lets the browser take the larger file
+    # when a placement needs it.
+    for name, width in (("vyomquant-logo.webp", 384), ("vyomquant-logo-160.webp", 160)):
+        webp = OUT_DIR / name
+        if args.check:
+            if not webp.exists():
+                missing.append(name)
+            continue
         # `method=6` is the slowest, smallest setting. This runs once, by hand.
-        scaled_to_width(mark, 384).save(webp, "WEBP", quality=92, method=6)
-        print(f"  {'vyomquant-logo.webp':36s} {'384x271':>11} {webp.stat().st_size:>8,} B")
+        scaled = scaled_to_width(mark, width)
+        scaled.save(webp, "WEBP", quality=92, method=6)
+        size = f"{scaled.width}x{scaled.height}"
+        print(f"  {name:36s} {size:>11} {webp.stat().st_size:>8,} B")
 
     # ──────────────────────────────────────────────────────────────────────────
     # TWO ICO FILES AT TWO PATHS, FROM ONE IMAGE, AND WHY BOTH ARE NEEDED.

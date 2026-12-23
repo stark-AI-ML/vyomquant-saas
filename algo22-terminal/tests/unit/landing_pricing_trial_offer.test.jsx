@@ -30,7 +30,7 @@ import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Pricing from '../../src/components/landing/Pricing';
-import { api } from '../../src/api';
+import { publicBillingApi } from '../../src/api/modules/publicBilling';
 
 /**
  * A `GET /api/billing/plans` response carrying trial terms, in the shape
@@ -136,7 +136,7 @@ describe('Landing pricing — the trial offer', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    getPublicPlans = vi.spyOn(api.billing, 'getPublicPlans');
+    getPublicPlans = vi.spyOn(publicBillingApi, 'getPublicPlans');
   });
 
   it('shows the trial charge AND the price that follows it, in one sentence', async () => {

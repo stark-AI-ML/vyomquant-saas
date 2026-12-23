@@ -4,7 +4,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Globe, Minus } from 'lucide-react'
 
-import { api } from '../../api'
+import { publicBillingApi } from '../../api/modules/publicBilling'
 import { planOffersTrial, trialOfferCopy } from '../../lib/trialState'
 
 /**
@@ -367,7 +367,7 @@ export default function Pricing() {
       pricing page that renders an error or nothing at all, is worse than one that quotes its base
       currency.
     */
-    api.billing
+    publicBillingApi
       .getPublicPlans(requested ?? undefined)
       .then((response) => {
         if (cancelled) return

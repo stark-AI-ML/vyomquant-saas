@@ -37,6 +37,9 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 DOCUMENTS_JS = REPO / "algo22-terminal" / "src" / "legal" / "documents.js"
+# The footer's one-paragraph summary, on its own so that public pages do not download all four
+# documents to show it. `documents.js` re-exports it, so there is still one copy.
+SUMMARY_JS = DOCUMENTS_JS.with_name("summary.js")
 CONSENT_JS = REPO / "algo22-terminal" / "src" / "legal" / "consent.js"
 BOOTSTRAP_JS = REPO / "algo22-terminal" / "src" / "bootstrap.js"
 FRONTEND_SRC = REPO / "algo22-terminal" / "src"
@@ -88,7 +91,7 @@ def test_no_component_declares_its_own_legal_prose():
     offenders: dict[str, list[str]] = {}
     for pattern in ("*.jsx", "*.js"):
         for path in FRONTEND_SRC.rglob(pattern):
-            if path == DOCUMENTS_JS:
+            if path in (DOCUMENTS_JS, SUMMARY_JS):
                 continue
             # Comments stripped for the same reason as _documents_text: a file
             # may legitimately EXPLAIN that the prose moved without carrying it.
@@ -98,6 +101,10 @@ def test_no_component_declares_its_own_legal_prose():
             hits = [p for p in guarded if p in text]
             if hits:
                 offenders[str(path.relative_to(REPO))] = hits
+
+    documents = DOCUMENTS_JS.read_text(encoding="utf-8")
+    assert "from './summary" in documents, "documents.js must re-export the summary"
+    assert "SUMMARY_DISCLAIMER =" not in documents, "the summary exists twice again"
 
     assert not offenders, (
         "legal prose found outside src/legal/documents.js, which is how the two "
