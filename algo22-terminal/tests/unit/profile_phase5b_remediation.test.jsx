@@ -381,3 +381,51 @@ describe('Phase 5B Profile Remediation Test Battery', () => {
     unmount();
   });
 });
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/profile.md). Visual only: P-1 text contrast and
+  P-3 mono access times. No wording, MFA or profile behaviour changes.
+*/
+describe('Profile, Phase 4: text contrast and mono access times', () => {
+  const classes = (el) => (el.getAttribute('class') || '').split(/\s+/);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(userModule.userApi, 'getProfile').mockResolvedValue({
+      id: 'user_12345', username: 'quant_trader', display_name: 'Alpha Quant', email: 'trader@example.test',
+    });
+    vi.spyOn(userModule.userApi, 'getBillingPlan').mockResolvedValue({ plan: 'pro', subscription_status: 'active' });
+    vi.spyOn(referralModule.referralApi, 'getStats').mockResolvedValue({ referral_code: 'VQ-ALPHA99' });
+    vi.spyOn(userModule.userApi, 'getStats').mockResolvedValue({});
+    vi.spyOn(userModule.userApi, 'getSecurityLogs').mockResolvedValue([
+      { id: 'log_1', event_type: 'User Login via MFA', ip_address: '192.0.2.10', created_at: '2026-12-20T12:00:00Z' },
+    ]);
+    vi.spyOn(userModule.userApi, 'getNotificationSettings').mockResolvedValue({ channels: {}, events: {} });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('P-1: sets the @handle and the field labels in the readable secondary token', async () => {
+    render(<MemoryRouter><Profile /></MemoryRouter>);
+    const handle = await screen.findByText('@quant_trader');
+    expect(classes(handle)).toContain('text-content-secondary');
+    expect(classes(handle)).not.toContain('text-content-muted');
+    for (const label of [/^Email address$/i, /^Account identifier$/i]) {
+      const el = screen.getByText(label);
+      expect(classes(el)).toContain('text-content-secondary');
+      expect(classes(el)).not.toContain('text-content-muted');
+    }
+  });
+
+  it('P-3: sets each access-event time in mono with tabular digits', async () => {
+    render(<MemoryRouter><Profile /></MemoryRouter>);
+    const event = await screen.findByText('User Login via MFA');
+    const time = event.closest('li').lastElementChild;
+    expect(classes(time)).toEqual(
+      expect.arrayContaining(['font-mono', 'tabular-nums', 'text-content-secondary']),
+    );
+    expect(classes(time)).not.toContain('text-content-muted');
+  });
+});
