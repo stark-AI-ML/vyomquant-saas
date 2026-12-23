@@ -193,3 +193,30 @@ describe('06-frontend-deploy.yml cannot delete the published installers', () => 
     ).toBe(true);
   });
 });
+
+describe('06-frontend-deploy.yml never serves a page whose scripts are gone', () => {
+  const step = (name) => {
+    const at = workflow.indexOf(`- name: ${name}`);
+    expect(at, `no step named "${name}"`).toBeGreaterThan(-1);
+    return at;
+  };
+
+  it('prunes old bundles only after the edge has dropped the pages that ask for them', () => {
+    const upload = step('Sync build artifacts to S3');
+    const invalidate = step('Invalidate CloudFront cache');
+    const prune = step("Remove the previous build's bundles");
+    expect(upload).toBeLessThan(invalidate);
+    expect(invalidate).toBeLessThan(prune);
+
+    const prunesBundles = (yaml) => syncCommands(yaml).some((c) => wouldDelete(c, 'assets/index-stale.js'));
+    expect(prunesBundles(workflow.slice(0, prune))).toBe(false);
+    expect(prunesBundles(workflow.slice(prune))).toBe(true);
+  });
+
+  it('lets the edge keep HTML because every deploy clears it, and never lets a browser', () => {
+    const html = syncCommands(workflow).find((c) => c.includes('--include "*.html"'));
+    expect(html).toMatch(/"public, max-age=0, s-maxage=\d+, must-revalidate"/);
+    expect(workflow).toContain('--paths "/*"');
+    expect(workflow).toContain('aws cloudfront wait invalidation-completed');
+  });
+});
