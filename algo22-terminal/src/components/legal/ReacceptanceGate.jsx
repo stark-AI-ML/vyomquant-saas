@@ -44,6 +44,7 @@ import { supabase } from '../../supabase'
 import {
   DOCUMENTS,
   DOCUMENT_ORDER,
+  LEGAL_CHANGE_SUMMARY,
   LEGAL_EFFECTIVE_DATE,
   LEGAL_VERSION,
   SIGNUP_REQUIRED_DOCUMENTS,
@@ -132,9 +133,11 @@ export default function ReacceptanceGate() {
         </p>
 
         <p className="mb-4 text-sm leading-relaxed text-content-secondary">
-          We have rewritten our legal documents so they accurately describe what
-          the platform does, including how automated trading works and what we do
-          and do not hold. Please read them and confirm you accept.
+          {LEGAL_CHANGE_SUMMARY}
+        </p>
+
+        <p className="mb-4 text-sm leading-relaxed text-content-secondary">
+          Please read the documents and confirm you accept.
         </p>
 
         <ul className="mb-5 space-y-1.5">
