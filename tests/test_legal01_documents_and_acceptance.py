@@ -1024,3 +1024,20 @@ def test_the_ropa_records_the_supabase_region():
     assert "region not yet confirmed" not in text, (
         "the region gap is closed and the ROPA should no longer claim otherwise"
     )
+
+
+# -- exchange keys whose permissions cannot be verified ------------------------
+
+
+def test_the_documents_do_not_promise_to_refuse_a_key_we_cannot_check():
+    """Published until 2026-12-24 and untrue: an unverifiable key is stored unless
+    EXCHANGE_KEY_PERMISSIONS_STRICT is set, and production does not set it.
+    """
+    docs = (pathlib.Path(__file__).resolve().parent.parent / "algo22-terminal/src/legal/documents.js").read_text(
+        encoding="utf-8"
+    )
+    documents = docs[docs.index("export const DOCUMENTS"):]
+    assert "refuse credentials whose permissions we cannot verify" not in documents
+    assert "we refuse it rather than guess" not in documents
+    assert "WE CANNOT CHECK EVERY CREDENTIAL" in documents
+    assert "WE CANNOT ALWAYS CHECK" in documents

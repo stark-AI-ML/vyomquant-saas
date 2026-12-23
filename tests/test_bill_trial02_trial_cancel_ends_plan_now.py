@@ -96,9 +96,10 @@ def test_the_webhook_downgrades_a_trial_revoked_from_the_bank_or_upi_app():
 
 
 def test_the_terms_were_re_versioned_for_the_change():
-    assert legal_documents.LEGAL_VERSION == "2026-11-25"
+    # 2026-11-25 introduced this text; ISO dates compare as strings.
+    assert legal_documents.LEGAL_VERSION >= "2026-11-25"
     docs = open("algo22-terminal/src/legal/documents.js", encoding="utf-8").read()
-    assert "export const LEGAL_VERSION = '2026-11-25';" in docs
+    assert f"export const LEGAL_VERSION = '{legal_documents.LEGAL_VERSION}';" in docs
     assert "You keep access for the remainder of the 10 days you paid for" not in docs
     assert "You keep access for the rest of the trial period" not in docs
     assert "YOUR PAID PLAN ENDS AT ONCE" in docs

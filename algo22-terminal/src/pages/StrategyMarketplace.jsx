@@ -1345,6 +1345,7 @@ const StrategyMarketplace = () => {
               value={subscribers}
               format="integer"
               tier={3}
+              className="justify-between"
               unavailableReason="No subscriber count was reported for this listing."
             />
             <Metric
@@ -1354,6 +1355,7 @@ const StrategyMarketplace = () => {
               precision={2}
               state={signedState(totalReturn)}
               tier={3}
+              className="justify-between"
               unavailableReason="No backtest return was recorded for this listing."
             />
             <Metric
@@ -1362,6 +1364,7 @@ const StrategyMarketplace = () => {
               format="number"
               precision={2}
               tier={3}
+              className="justify-between"
               unavailableReason="No backtest Sharpe ratio was recorded for this listing."
             />
             <Metric
@@ -1370,6 +1373,7 @@ const StrategyMarketplace = () => {
               format="number"
               precision={1}
               tier={3}
+              className="justify-between"
               unavailableReason="No rating has been recorded for this listing yet."
             />
             <Metric
@@ -1379,6 +1383,7 @@ const StrategyMarketplace = () => {
               value={price.state === 'unknown' ? null : priceText}
               format="raw"
               tier={3}
+              className="justify-between"
               unavailableReason="This listing did not report a price we can read."
             />
           </div>
@@ -1941,7 +1946,7 @@ const StrategyMarketplace = () => {
               aria-pressed={selectedCategory === null}
               className={`px-3 py-1.5 rounded-full text-small transition-colors ${
                 selectedCategory === null
-                  ? 'bg-brand text-content-inverse'
+                  ? 'border border-brand bg-brand-wash text-brand'
                   : 'bg-surface-inset border border-line-default text-content-secondary hover:text-content-primary'
               }`}
             >
@@ -1957,7 +1962,7 @@ const StrategyMarketplace = () => {
                   aria-pressed={selectedCategory === cat.name}
                   className={`px-3 py-1.5 rounded-full text-small transition-colors ${
                     selectedCategory === cat.name
-                      ? 'bg-brand text-content-inverse'
+                      ? 'border border-brand bg-brand-wash text-brand'
                       : 'bg-surface-inset border border-line-default text-content-secondary hover:text-content-primary'
                   }`}
                 >
