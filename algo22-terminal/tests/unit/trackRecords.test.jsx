@@ -75,3 +75,32 @@ describe('Leaderboard', () => {
     expect(await screen.findByText(/No strategy qualifies in this environment yet/)).toBeTruthy();
   });
 });
+
+describe('Leaderboard, Phase 4: contrast, inset and header style', () => {
+  it('L-1: sets the trading pair in a text token, not the non-text muted token', async () => {
+    render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    const symbol = await screen.findByText('BTC/USDT');
+    expect(symbol.className.split(/\s+/)).toContain('text-content-secondary');
+    expect(symbol.className.split(/\s+/)).not.toContain('text-content-muted');
+  });
+
+  it('L-2: insets the page, because the app shell gives it no padding', async () => {
+    const { container } = render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    await screen.findByText('BTC/USDT');
+    expect(container.firstElementChild.className.split(/\s+/)).toContain('p-6');
+  });
+
+  it('L-3: gives the column headers the ds/DataTable header style', async () => {
+    render(<MemoryRouter><Leaderboard /></MemoryRouter>);
+    const header = await screen.findByRole('columnheader', { name: 'Strategy' });
+    // Size, case, tracking and colour inherit from the row. Weight is set on every cell,
+    // because a browser's own <th> style is bold and would win over the row's.
+    const row = header.closest('tr');
+    expect(row.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(['text-micro', 'uppercase', 'tracking-wider', 'text-content-secondary']),
+    );
+    for (const th of row.querySelectorAll('th')) {
+      expect(th.className.split(/\s+/), th.textContent).toContain('font-semibold');
+    }
+  });
+});
