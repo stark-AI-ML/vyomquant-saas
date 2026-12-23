@@ -58,12 +58,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The selected deployment, the one Stop deployment acts on, is marked in the table: a tinted row, a brand bar and `aria-current` (new optional `ds/DataTable` `selectedRowId`).
     - The Execution attribution and Position and risk figures wrap with their panel width (4 + 3 at 1440), so labels stay on one line and figures line up.
     - Audit: `inventory/live-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Signal Trace (PR open):
+  - [x] Signal Trace (#637):
     - Bug fix: the strategy column shows the strategy's name. Since #449 every signal read "Removed strategy <id>" because the name never reached the cell.
     - Between 768 and 1023px the Strategy and Environment filters render in the page body, so they no longer cover the title.
     - The connection banner's sentence is sans; the status word keeps mono.
     - Audit: `inventory/signal-trace.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Trade History, Risk, Exchange, Marketplace, then the rest.
+  - [ ] Trade History (PR open):
+    - Bug fix in `ds/DataTable`: below 1024px a table with an expand column was 2,600px wide, so Trade History showed only its Time column. At 768 it is now 618px with seven columns visible.
+    - Sortable column headings are uppercase like the others, in every `ds/DataTable`.
+    - Audit: `inventory/trade-history.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Risk, Exchange, Marketplace, then the rest.
 
 ## Decisions
 

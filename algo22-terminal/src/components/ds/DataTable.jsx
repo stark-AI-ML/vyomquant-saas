@@ -632,7 +632,11 @@ function normalizeColumns(columns, density) {
   );
 }
 
-/** `width: 132` is pixels; `width: '20%'` is itself. Undefined leaves the browser in charge. */
+/**
+ * `width: 132` is pixels; `width: '20%'` is itself. Undefined leaves the browser in charge.
+ * Prefer pixels: the table is `min-width: max-content`, so a small percentage on a column
+ * makes the browser widen the whole table until that share holds the content (Phase 4, T-1).
+ */
 function widthStyle(width) {
   if (width === undefined || width === null) return undefined;
   return { width: typeof width === 'number' ? `${width}px` : width };
@@ -1229,7 +1233,10 @@ export function DataTable({
           <thead>
             <tr className="border-b border-line-default">
               {droppedColumns.length > 0 ? (
-                <th scope="col" className={`${spacing.padding} laptop:hidden`} style={{ width: '1%' }}>
+                // No width here. The table is `min-width: max-content`, and a percentage
+                // on this cell made the browser grow the table until 1% held the button:
+                // 2,600px below the laptop breakpoint (Phase 4, T-1).
+                <th scope="col" className={`${spacing.padding} laptop:hidden`}>
                   <span className="sr-only">Expand row</span>
                 </th>
               ) : null}
@@ -1263,7 +1270,10 @@ export function DataTable({
                       <button
                         type="button"
                         onClick={() => handleSort(column.key)}
-                        className={`inline-flex items-center gap-1 hover:text-content-primary${
+                        // A button does not inherit `text-transform`, so it restates the
+                        // header cell's casing (Phase 4, T-2). `tracking-wider` is already
+                        // inherited; it is restated on purpose so the pair stays together.
+                        className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-content-primary${
                           // The glyph sits on the inside edge, so it never separates a
                           // right-aligned header from the digits beneath it.
                           column.align === 'numeric' ? ' flex-row-reverse' : ''

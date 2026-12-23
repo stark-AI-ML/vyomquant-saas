@@ -852,3 +852,31 @@ describe('selectedRowId (Phase 4, live trading L-1)', () => {
     expect(bodyRows().some((r) => r.hasAttribute('aria-current'))).toBe(false);
   });
 });
+
+describe('Phase 4 (trade history) — the expand column and header casing', () => {
+  // T-1. The table is `min-width: max-content`. A percentage width on the expand
+  // column made the browser widen the whole table until 1% equalled the column's
+  // 26px content: a 2,600px table below `--breakpoint-laptop`. jsdom has no layout,
+  // so this pins the cause: no percentage width on that header cell.
+  it('gives the expand-row header no percentage width', () => {
+    renderTable({ pageSize: 0 });
+    const expander = screen.getByText('Expand row').closest('th');
+    expect(expander).not.toBeNull();
+    expect(expander.style.width).not.toMatch(/%$/);
+  });
+
+  // T-2. Buttons do not inherit `text-transform`, so a sortable header rendered in
+  // Title case next to the uppercase ones. Its button carries the casing itself.
+  it('sets sortable header text in the same uppercase as the header cell', () => {
+    renderTable({ pageSize: 0, onSortChange: () => {} });
+    const headers = Array.from(document.querySelectorAll('thead th[data-sortable="true"]'));
+    expect(headers.length).toBeGreaterThan(0);
+    for (const th of headers) {
+      expect(th.className).toMatch(/\buppercase\b/);
+      const button = th.querySelector('button');
+      expect(button).not.toBeNull();
+      expect(button.className).toMatch(/\buppercase\b/);
+      expect(button.className).toMatch(/\btracking-wider\b/);
+    }
+  });
+});
