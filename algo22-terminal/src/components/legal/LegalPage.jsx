@@ -22,6 +22,7 @@ import { ArrowLeft } from 'lucide-react'
 // brand statement on it.
 import VyomQuantLogo from '../brand/VyomQuantLogo'
 
+import SkipLink from '../landing/SkipLink'
 import {
   DOCUMENTS,
   DOCUMENT_ORDER,
@@ -35,6 +36,7 @@ export default function LegalPage({ type = 'terms' }) {
 
   return (
     <div className="relative min-h-screen bg-surface-canvas">
+      <SkipLink />
       {/* Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Phase 4 (legal, L-1): `overflow-hidden` clips this 600px glow to the page. Without
@@ -95,7 +97,7 @@ export default function LegalPage({ type = 'terms' }) {
         {/* Legal content. `white-space: pre-line` so the paragraph breaks and
             bullet lists authored in documents.js survive rendering — the text is
             written for a human to read, not reflowed into one block. */}
-        <div className="space-y-8">
+        <main id="main-content" tabIndex={-1} className="space-y-8">
           {content.sections.map((section, i) => (
             <div key={section.heading || i} className="card-surface p-6">
               <h2 className="text-base font-bold text-content-primary mb-3">
@@ -106,7 +108,7 @@ export default function LegalPage({ type = 'terms' }) {
               </p>
             </div>
           ))}
-        </div>
+        </main>
 
         {/* REVIEW NOTES, NON-PRODUCTION ONLY.
             These documents are accurate and complete but NOT counsel-reviewed.

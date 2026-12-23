@@ -48,7 +48,7 @@ export function FeaturePage({ eyebrow, title, lede, actions, note, children }) {
   return (
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="border-b border-line-default py-20 lg:py-28" aria-label={eyebrow}>
           <div className="section-container">
             <div className="section-inner">
