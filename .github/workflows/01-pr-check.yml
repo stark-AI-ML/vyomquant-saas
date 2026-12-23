@@ -138,34 +138,13 @@ jobs:
     # time. Raise it from a MEASURED run, not from a failure.
     timeout-minutes: 90
 
-    services:
-      redis:
-        # CI-DOCKER-01: AWS's mirror of the Docker Official Images, pinned by digest.
-        #
-        # A SERVICE CONTAINER IS PULLED BEFORE ANY STEP RUNS, so no `docker/login-action`
-        # in `steps:` can authenticate this pull -- it has already happened and failed by
-        # then. On 2026-12-17 every one of these failed with `429 Too Many Requests: too
-        # many failed login attempts for username or IP address` from auth.docker.io.
-        # This repository holds no Docker Hub credentials, so those are not our failed
-        # logins: it is abuse throttling against GitHub's shared runner IP pool.
-        #
-        # The digest is DOCKER HUB'S OWN for this tag, verified by comparing
-        # Docker-Content-Digest from registry-1.docker.io and public.ecr.aws. A manifest
-        # digest is content-addressed, so an identical digest means an identical image:
-        # this changes where the bytes come from, not what they are. Dependabot's `docker`
-        # ecosystem keeps the pin current.
-        image: public.ecr.aws/docker/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Not a `services:` block: that has one registry and no fallback. See the script.
+      - name: Start Redis
+        run: scripts/ci/start_test_service.sh redis
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -306,34 +285,13 @@ jobs:
     needs: static-audit
     timeout-minutes: 30
 
-    services:
-      redis:
-        # CI-DOCKER-01: AWS's mirror of the Docker Official Images, pinned by digest.
-        #
-        # A SERVICE CONTAINER IS PULLED BEFORE ANY STEP RUNS, so no `docker/login-action`
-        # in `steps:` can authenticate this pull -- it has already happened and failed by
-        # then. On 2026-12-17 every one of these failed with `429 Too Many Requests: too
-        # many failed login attempts for username or IP address` from auth.docker.io.
-        # This repository holds no Docker Hub credentials, so those are not our failed
-        # logins: it is abuse throttling against GitHub's shared runner IP pool.
-        #
-        # The digest is DOCKER HUB'S OWN for this tag, verified by comparing
-        # Docker-Content-Digest from registry-1.docker.io and public.ecr.aws. A manifest
-        # digest is content-addressed, so an identical digest means an identical image:
-        # this changes where the bytes come from, not what they are. Dependabot's `docker`
-        # ecosystem keeps the pin current.
-        image: public.ecr.aws/docker/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Not a `services:` block: that has one registry and no fallback. See the script.
+      - name: Start Redis
+        run: scripts/ci/start_test_service.sh redis
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -378,7 +336,7 @@ jobs:
   # production-launch-hardening task 13.21, defect B.
   #
   # WHY THIS JOB EXISTS. There was no PostgreSQL anywhere in CI -- the `unit-tests` job
-  # above has a `services:` block with redis and nothing else -- so three test files that
+  # above starts redis and nothing else -- so three test files that
   # need a real server through `backend_app.core.database.SessionLocal` could not run
   # anywhere, and were carried in task 13.13's inventory as environment gaps. One of them,
   # `tests/test_transaction_isolation_serializable.py`, is the test that would have caught
@@ -418,35 +376,6 @@ jobs:
     needs: static-audit
     timeout-minutes: 20
 
-    services:
-      postgres:
-        # CI-DOCKER-01: AWS's mirror of the Docker Official Images, pinned by digest.
-        #
-        # A SERVICE CONTAINER IS PULLED BEFORE ANY STEP RUNS, so no `docker/login-action`
-        # in `steps:` can authenticate this pull -- it has already happened and failed by
-        # then. On 2026-12-17 every one of these failed with `429 Too Many Requests: too
-        # many failed login attempts for username or IP address` from auth.docker.io.
-        # This repository holds no Docker Hub credentials, so those are not our failed
-        # logins: it is abuse throttling against GitHub's shared runner IP pool.
-        #
-        # The digest is DOCKER HUB'S OWN for this tag, verified by comparing
-        # Docker-Content-Digest from registry-1.docker.io and public.ecr.aws. A manifest
-        # digest is content-addressed, so an identical digest means an identical image:
-        # this changes where the bytes come from, not what they are. Dependabot's `docker`
-        # ecosystem keeps the pin current.
-        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
       # TWO VARIABLES, TWO CONSUMERS, AND THE SECOND ONE IS NOT REDUNDANT.
       # `DATABASE_URL` is what `backend_app/alembic/env.py` reads to set
@@ -469,6 +398,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Not a `services:` block: that has one registry and no fallback. See the script.
+      - name: Start PostgreSQL
+        run: scripts/ci/start_test_service.sh postgres
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -639,35 +572,6 @@ jobs:
     needs: static-audit
     timeout-minutes: 25
 
-    services:
-      postgres:
-        # CI-DOCKER-01: AWS's mirror of the Docker Official Images, pinned by digest.
-        #
-        # A SERVICE CONTAINER IS PULLED BEFORE ANY STEP RUNS, so no `docker/login-action`
-        # in `steps:` can authenticate this pull -- it has already happened and failed by
-        # then. On 2026-12-17 every one of these failed with `429 Too Many Requests: too
-        # many failed login attempts for username or IP address` from auth.docker.io.
-        # This repository holds no Docker Hub credentials, so those are not our failed
-        # logins: it is abuse throttling against GitHub's shared runner IP pool.
-        #
-        # The digest is DOCKER HUB'S OWN for this tag, verified by comparing
-        # Docker-Content-Digest from registry-1.docker.io and public.ecr.aws. A manifest
-        # digest is content-addressed, so an identical digest means an identical image:
-        # this changes where the bytes come from, not what they are. Dependabot's `docker`
-        # ecosystem keeps the pin current.
-        image: public.ecr.aws/docker/library/postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
       # `DATABASE_URL` is read by `backend_app/alembic/env.py`; `AERORA_TEST_DATABASE_URL`
       # is what `tests/conftest.py` requires before it will let a DATABASE_URL survive
@@ -683,6 +587,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Not a `services:` block: that has one registry and no fallback. See the script.
+      - name: Start PostgreSQL
+        run: scripts/ci/start_test_service.sh postgres
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
