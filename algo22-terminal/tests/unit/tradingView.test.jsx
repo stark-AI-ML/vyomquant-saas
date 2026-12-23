@@ -94,3 +94,48 @@ describe('TradingView page', () => {
     expect(screen.queryByRole('button', { name: /Create strategy and alert URL/ })).toBeNull();
   });
 });
+
+describe('TradingView, Phase 4: contrast, card surface, inset and timestamps', () => {
+  const classes = (el) => el.className.split(/\s+/);
+  const RECEIVED = new Date('2026-12-15T10:00:00Z').toLocaleString();
+
+  it('TV-1: sets the alert-URL details and the alert times in a text token', async () => {
+    renderPage();
+    const details = await screen.findByText('No alerts yet');
+    expect(classes(details)).toContain('text-content-secondary');
+    expect(classes(details)).not.toContain('text-content-muted');
+    const time = await screen.findByText(RECEIVED);
+    expect(classes(time)).toContain('text-content-secondary');
+    expect(classes(time)).not.toContain('text-content-muted');
+  });
+
+  it('TV-1: sets "Last alert …" in the same text token', async () => {
+    tradingview.listWebhooks.mockResolvedValue({
+      available: true,
+      webhooks: [{ id: 'w1', strategy_id: 's1', strategy_name: 'TV BTC', last_alert_at: '2026-12-15T09:00:00Z' }],
+    });
+    renderPage();
+    const last = await screen.findByText(/^Last alert /);
+    expect(classes(last)).toContain('text-content-secondary');
+    expect(classes(last)).not.toContain('text-content-muted');
+  });
+
+  it('TV-2: keeps the alert-URL card on the panel surface, so Revoke keeps its contrast', async () => {
+    renderPage();
+    const card = (await screen.findByText('TV BTC')).closest('li');
+    expect(classes(card)).toContain('border-line-default');
+    expect(classes(card)).not.toContain('bg-surface-inset');
+  });
+
+  it('TV-3: insets the page, because the app shell gives it no padding', async () => {
+    const { container } = renderPage();
+    await screen.findByText('TV BTC');
+    expect(classes(container.firstElementChild)).toContain('p-6');
+  });
+
+  it('TV-4: sets each alert time in mono with tabular figures', async () => {
+    renderPage();
+    const time = await screen.findByText(RECEIVED);
+    expect(classes(time)).toEqual(expect.arrayContaining(['font-mono', 'tabular-nums']));
+  });
+});
