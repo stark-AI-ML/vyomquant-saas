@@ -891,10 +891,10 @@ describe('product pages', () => {
 
   it('answers 404 for a well-formed slug that has not been written', () => {
     for (const uri of [
-      '/features/strategy-builder',
-      '/features/paper-trading',
-      '/integrations/exchanges',
+      '/features/automated-trading',
+      '/features/risk-management',
       '/integrations/tradingview',
+      '/pricing',
     ]) {
       const out = route(uri);
       expect(out.uri, `${uri} must be a 404`).toBe('/404.html');

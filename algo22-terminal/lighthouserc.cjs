@@ -51,6 +51,11 @@ const PUBLIC_PAGES = [
   '/download',
   '/marketplace',
   '/features/backtesting',
+  '/features/strategy-builder',
+  '/features/paper-trading',
+  '/integrations/exchanges',
+  '/security',
+  '/about',
   '/legal/terms',
   '/legal/privacy',
   '/legal/risk',
@@ -202,9 +207,23 @@ module.exports = {
           },
         },
         {
+          // Renders the builder's own node cards and connection check: 246,614 bytes, 132,764 of
+          // them script.
+          matchingUrlPattern: '/features/strategy-builder$',
+          aggregationMethod: 'median',
+          assertions: {
+            ...SHARED_ASSERTIONS,
+            'categories:performance': ['error', { minScore: 0.85 }],
+            'resource-summary:total:size': ['error', { maxNumericValue: 271000 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: 146000 }],
+            'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3000 }],
+          },
+        },
+        {
           // Everything else, bounded by the heaviest: `/download` at 214,944 bytes, 109,396 of
           // them script.
-          matchingUrlPattern: '/(download|legal/[a-z]+|features/backtesting)$',
+          matchingUrlPattern: '/(download|legal/[a-z]+|features/(backtesting|paper-trading)|integrations/exchanges|security|about)$',
           aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,

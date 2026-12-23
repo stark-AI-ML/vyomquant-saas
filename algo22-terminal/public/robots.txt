@@ -21,6 +21,11 @@ Allow: /
 Allow: /download
 Allow: /marketplace
 Allow: /features/backtesting
+Allow: /features/strategy-builder
+Allow: /features/paper-trading
+Allow: /integrations/exchanges
+Allow: /security
+Allow: /about
 Allow: /signin
 Allow: /signup
 Allow: /legal

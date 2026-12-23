@@ -14,7 +14,10 @@ export const SOFTWARE_ID = `${CANONICAL_ORIGIN}/#software`;
 export const BLOG_URL = `${CANONICAL_ORIGIN}/blog`;
 
 /** Pages whose subject is the product itself. */
-const ABOUT_THE_PRODUCT = Object.freeze(['/', '/download', '/features/backtesting']);
+const ABOUT_THE_PRODUCT = Object.freeze([
+  '/', '/download', '/features/backtesting', '/features/strategy-builder',
+  '/features/paper-trading', '/integrations/exchanges', '/security',
+]);
 
 /**
  * JSON for a `<script>` element. `<` is escaped because `</script>` inside a string would end the
@@ -58,6 +61,11 @@ export function pageGraph({ url, title, description, trail = [], about, entities
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+function subjectOf(path) {
+  if (path === '/about') return ORGANIZATION_ID;
+  return ABOUT_THE_PRODUCT.includes(path) ? SOFTWARE_ID : undefined;
+}
+
 /** The graph for a page in `PUBLIC_PAGES`, or `null` for any other address. */
 export function structuredDataFor(pathname) {
   const meta = pageMetaFor(pathname);
@@ -68,6 +76,6 @@ export function structuredDataFor(pathname) {
     title: meta.title,
     description: meta.description,
     trail: meta.breadcrumb ? [{ name: meta.breadcrumb, url }] : [],
-    about: ABOUT_THE_PRODUCT.includes(meta.path) ? SOFTWARE_ID : undefined,
+    about: subjectOf(meta.path),
   });
 }

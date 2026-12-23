@@ -1,4 +1,4 @@
 {
-  "Comment": "SPA routing: prerendered and exact shell routes, branded 404 + notfound mark (v2.2)",
+  "Comment": "SPA routing: prerendered and exact shell routes, branded 404 + notfound mark (v2.3)",
   "Runtime": "cloudfront-js-2.0"
 }

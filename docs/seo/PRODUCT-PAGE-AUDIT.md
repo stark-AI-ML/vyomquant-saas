@@ -5,6 +5,10 @@ exists, and what has to change before any of them can be served at all.
 
 **Audited:** 2026-12-17, against `origin/main`.
 
+**Update, 2026-12-23 (Release F):** five more pages are written: strategy builder, paper trading,
+exchanges, security and about. §7 records what production answered and what the pages rest on.
+Sections 1 to 6 are the audit as it stood.
+
 **Nothing in this document is a page.** No routes were added and no copy was written. The
 brief asks for pages built only on confirmed functionality, so confirming comes first.
 
@@ -162,3 +166,34 @@ addition. Worth deciding before building.
 - That the features work *well*, only that they exist and are reachable in code.
 - Anything about production configuration. Every flag in §3 was read from the repository;
   the deployed values were not checked, and the distinction matters for what may be claimed.
+
+## 7. Release F: the open questions, answered
+
+Read from production on 2026-12-23, read-only.
+
+1. **Venues.** Orders can be routed to six: Binance, Bybit, OKX, Coinbase, Kraken and KuCoin. The
+   first three have a test environment and a withdrawal-permission check. None has completed
+   production certification.
+2. **Live trading** is on for the platform, places real orders, and is granted per account by an
+   operator. The pages say so.
+3. **Screenshots:** still unanswered. The strategy builder page renders the builder's own cards and
+   connection check instead (`BuilderShowcase`).
+4. **`/pricing`:** still unanswered, so not built.
+
+`tests/unit/productPages.test.jsx` compares the exchange table and the paper trading defaults with
+the backend files that decide them, and fails when either changes.
+
+**A mismatch the owner has to settle.** The Privacy Policy (§4) and the Terms (§4) say a key whose
+permissions cannot be verified is refused. In production `EXCHANGE_KEY_PERMISSIONS_STRICT` is not
+set, so keys for Coinbase, Kraken and KuCoin are stored with a warning, and no screen shows that
+warning. `/security` describes what happens today. Either set the flag, which stops new connections
+to those three, or change the two documents.
+
+**Still to write:** `/features/automated-trading`, `/features/risk-management`,
+`/integrations/tradingview` and `/methodology`.
+
+## 8. `llms.txt`
+
+`public/llms.txt` lists the pages the sitemap lists, generated from the same table by
+`npm run llms` and checked before every build. No search engine or assistant has said it reads the
+file, so do not expect a result from it. It holds no instructions to a model.

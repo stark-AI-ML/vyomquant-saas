@@ -1,0 +1,24 @@
+# VyomQuant
+
+> Build crypto trading strategies on a visual canvas, backtest them, rehearse in paper trading, then automate them on your own exchange account. Free tier.
+
+Made by Aerora Dynamics Private Limited, India. Trading can lose you all the money you put in,
+and backtest results do not predict future returns.
+
+## Product
+
+- [Download](https://www.vyomquant.in/download): The VyomQuant desktop terminal for Windows, macOS and Linux. An early beta: not yet code-signed, so your operating system will warn you on first launch.
+- [Strategy marketplace](https://www.vyomquant.in/marketplace): Browse systematic crypto trading strategies published by VyomQuant traders, with their backtested performance, and subscribe to the ones you want to follow.
+- [Backtesting](https://www.vyomquant.in/features/backtesting): Backtest crypto strategies on historical candles with commission and slippage per trade. Reports Sharpe, Sortino, Calmar, drawdown and out-of-sample results.
+- [Strategy builder](https://www.vyomquant.in/features/strategy-builder): Build crypto trading strategies by connecting blocks on a canvas: data, indicators, logic and orders. Connections are checked as you draw. Free plan, no card.
+- [Paper trading](https://www.vyomquant.in/features/paper-trading): Run a crypto strategy on live market prices with simulated money. How fills, fees and slippage are modelled, and what paper trading leaves out.
+- [Exchanges](https://www.vyomquant.in/integrations/exchanges): Connect Binance, Bybit, OKX, Coinbase, Kraken or KuCoin with your own API key. What we verify for each exchange, and what to check yourself.
+- [Security](https://www.vyomquant.in/security): How VyomQuant encrypts exchange API keys, where it refuses keys that can withdraw, and why changing one needs two-factor sign-in. And what we do not claim.
+- [About](https://www.vyomquant.in/about): VyomQuant is software for testing and automating crypto trading strategies, made by Aerora Dynamics Private Limited in India. Company details and contacts.
+
+## Legal
+
+- [Terms of Service](https://www.vyomquant.in/legal/terms): The terms governing use of VyomQuant, operated by Aerora Dynamics Private Limited.
+- [Privacy Policy](https://www.vyomquant.in/legal/privacy): What VyomQuant collects, the legal basis for it, how analytics consent works, and the rights you can exercise over your data.
+- [Risk Disclosure](https://www.vyomquant.in/legal/risk): The risks of algorithmic and leveraged crypto trading, and what VyomQuant does and does not guarantee about strategy performance.
+- [Refund and Cancellation Policy](https://www.vyomquant.in/legal/refund): How VyomQuant subscription cancellations and refunds are handled, including what is and is not refundable.

@@ -117,9 +117,11 @@ describe('prerender wiring', () => {
     // The function's PRERENDERED map and this script's outputPathFor() have to agree, or
     // the edge rewrites to a key the build never produced.
     const fn = read(path.resolve(ROOT, '../infra/cloudfront/spa-rewrite-v2.js'));
+    const handler = new Function(`${fn}\nreturn handler;`)();
     for (const page of SITEMAP_PAGES) {
       const key = page.path === '/' ? '/home/index.html' : `${page.path}/index.html`;
-      expect(fn, `${page.path} -> ${key} missing from the function`).toContain(`'${key}'`);
+      const out = handler({ request: { uri: page.path, method: 'GET', headers: {}, querystring: {} } });
+      expect(out.uri, page.path).toBe(key);
     }
     // The shell the function sends application routes to is the untouched index.html.
     expect(fn).toContain("var SHELL_DOCUMENT = '/index.html'");
