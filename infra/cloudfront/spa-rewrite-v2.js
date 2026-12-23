@@ -4,8 +4,8 @@
 //
 // RULES THAT MUST NOT BREAK:
 //  1. Branch order is NOT assets-first: root and canonical redirect match dotted URIs.
-//  2. Unknown navigation -> /404.html with a 200. Interim SOFT 404; CustomErrorResponses are
-//     distribution-wide and would rewrite the ALB's 403s. See cloudfront-404-architecture.md.
+//  2. Unknown navigation -> /404.html, marked; spa-404-status makes it a real 404. Never use
+//     CustomErrorResponses: distribution-wide, they would rewrite the ALB's 403s.
 //  3. A route mapped here MUST already exist in the bucket.
 //  4. PRERENDERED tracks src/seo/canonical.js; the tests fail if it drifts.
 
@@ -45,17 +45,13 @@ var CANONICAL_URL_FOR_DOCUMENT = {
 var BLOG_ROOT = '/blog';
 var BLOG_PREFIX = '/blog/';
 var SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// SEO-04: a WRITTEN product page is enumerated above and served its document by branch 6,
-// which runs first; this pattern shells the rest. All 11 cost 641 bytes, one costs 126, so
-// pages join the map as they are written. docs/seo/PRODUCT-PAGE-AUDIT.md.
-var PRODUCT_RE = /^\/(features|integrations)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Product pages have no rule: a written one is in the map above (126 bytes each), and one not
+// written yet is a real 404. docs/seo/PRODUCT-PAGE-AUDIT.md.
 
-// BLOG DOCUMENT ROUTING IS OFF UNTIL THE DOCUMENTS EXIST. prerender.mjs iterates
-// SITEMAP_PAGES and /blog is deliberately absent (no published articles), so
-// dist/blog/index.html is never built. Routing to it would 404 a route that WORKS today, by
-// the exact rule this header states: a mapped route must already exist in the bucket. While
-// false, blog paths are shell routes -- what v1 does now. Flip it in the SAME change that
-// adds blog paths to SITEMAP_PAGES and verifies the objects in S3. See the proposal doc.
+// BLOG DOCUMENT ROUTING IS OFF UNTIL THE DOCUMENTS EXIST. /blog is absent from SITEMAP_PAGES
+// (no published articles), so dist/blog/index.html is never built. While false, /blog is a
+// shell route and everything under it is a real 404. Flip it in the SAME change that publishes
+// the first article and verifies the objects in S3. See the proposal doc.
 var BLOG_PRERENDERED = false;
 
 // The shell. UNCHANGED FROM v1, and that is the safety property: the prerendered homepage
@@ -63,12 +59,17 @@ var BLOG_PRERENDERED = false;
 // deployed before this function and stay inert.
 var SHELL_DOCUMENT = '/index.html';
 
-// Client-rendered application routes. SEGMENT-BOUNDARY prefix match, never a bare startsWith:
-// '/app' must match '/app/dashboard' but not a future '/application'. '/legal' is here as well
-// as in PRERENDERED because App.jsx redirects it to /legal/terms client-side.
-var SHELL_PREFIXES = [
-  '/app', '/admin', '/signin', '/signup', '/reset-password', '/2fa', '/wizard', '/legal'
+// Client-rendered routes, matched EXACTLY: nothing in App.jsx lives below them, so
+// /signin/x is a real 404. '/legal' is redirected to /legal/terms client-side. The tests
+// check every App.jsx route against this file.
+var SHELL_ROUTES = [
+  '/signin', '/signup', '/reset-password', '/2fa', '/wizard', '/legal'
 ];
+
+// Private areas, matched as a prefix at a SEGMENT BOUNDARY ('/app/x', never '/application').
+// Always the shell: the app owns their not-found view, and a status here would tell an
+// anonymous caller which private routes exist.
+var SHELL_PREFIXES = ['/app', '/admin'];
 
 // Branded 404 from the app's own NotFound route, via prerender.mjs. See branch 9.
 var NOT_FOUND_DOCUMENT = '/404.html';
@@ -85,16 +86,13 @@ var APEX_HOST = 'vyomquant.in';
 var REDIRECT_APEX = false;
 
 function isShellRoute(uri) {
+  if (SHELL_ROUTES.indexOf(uri) !== -1) { return true; }
+  if (!BLOG_PRERENDERED && uri === BLOG_ROOT) { return true; }
   for (var i = 0; i < SHELL_PREFIXES.length; i++) {
     var prefix = SHELL_PREFIXES[i];
     if (uri === prefix || uri.indexOf(prefix + '/') === 0) { return true; }
   }
   return false;
-}
-
-/** Whether a URI is anywhere under the blog, valid slug or not. */
-function isBlogRoute(uri) {
-  return uri === BLOG_ROOT || uri.indexOf(BLOG_PREFIX) === 0;
 }
 
 /** The S3 document for a clean blog URL, or null. Single source for the prefix rule. */
@@ -195,11 +193,7 @@ function handler(event) {
   // 8. Application routes render from the CLEAN shell, not the prerendered homepage - v1
   //    sent these to /index.html, which is where the prerendered homepage now lands, so
   //    leaving it would paint homepage markup over /app/dashboard for a frame.
-  //
-  //    Blog routes join them while BLOG_PRERENDERED is false, so /blog renders client-side
-  //    as it does under v1 rather than 404ing on a document the build does not produce.
-  if (isShellRoute(uri) || PRODUCT_RE.test(uri)
-      || (!BLOG_PRERENDERED && isBlogRoute(uri))) {
+  if (isShellRoute(uri)) {
     request.uri = SHELL_DOCUMENT;
     return request;
   }

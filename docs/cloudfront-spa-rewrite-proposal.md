@@ -162,10 +162,9 @@ shell and React renders the blog home correctly. So the regression would be intr
 publishing the fix* — which is exactly the hazard rule 3 in the function header states: a
 route mapped here must already exist in the bucket.
 
-`BLOG_PRERENDERED = false` makes v2 publishable **now**. While it is false, `/blog` and every
-`/blog/<slug>` are treated as shell routes, which is byte-for-byte what v1 does with them
-today, and an invalid slug reaches the app's own not-found view rather than an edge 404 — so
-the site has one not-found experience rather than two.
+`BLOG_PRERENDERED = false` keeps the function publishable before the blog has content. While it
+is false, `/blog` is a shell route. Since v2.2 every path *under* `/blog` is a real 404: nothing
+is published, and the 404 document is the app's own not-found page, so visitors see the same view.
 
 The flag is modelled on `REDIRECT_APEX` in the same file: an off-by-default switch whose
 prerequisite is written down next to it, asserted by the test suite, and flipped in the same
@@ -177,6 +176,8 @@ change that satisfies the prerequisite.
 2. runs `npm run prerender` and confirms `dist/blog/index.html` and each
    `dist/blog/<slug>/index.html` exist and are non-empty,
 3. verifies those objects are present in `s3://vyomquant-frontend/` after the sync.
+4. gives `/blog/category/<slug>` a route too. `blogDocumentFor` handles articles only, so category
+   pages would be 404s; `spaRewriteFunction.test.js` fails as soon as an article is published.
 
 The prefix rule itself stays fully tested while the flag is off: the suite forces
 `BLOG_PRERENDERED` to true in an isolated evaluation and drives `blogDocumentFor` /
@@ -206,8 +207,11 @@ so this cannot regress silently.
 4. **Trailing slash** normalised, matching `normalisePath()` in `src/seo/canonical.js`.
 5. **Apex to `www`**, gated behind `REDIRECT_APEX`, which is `false` until DNS moves.
 6. **Prerendered documents** for the seven public routes.
-7. **Application routes** render from the untouched shell at `/index.html`.
-8. **Unknown paths are passed through unchanged**, deliberately -- see the 404 half below.
+7. **Application routes** render from the untouched shell at `/index.html`. `SHELL_ROUTES` match
+   exactly; `SHELL_PREFIXES` (`/app`, `/admin`) match everything below them, so a status never
+   tells an anonymous caller which private routes exist.
+8. **Unknown paths** are rewritten to `/404.html` and marked, and `spa-404-status` makes the
+   response a real 404. See `cloudfront-404-architecture.md`.
 
 ### The reachable `.html` duplicates, and the redirect that retires them
 

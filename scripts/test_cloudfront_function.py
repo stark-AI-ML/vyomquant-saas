@@ -39,12 +39,12 @@ CASES = [
     ("/app/dashboard", "/index.html"),
     ("/app/builder", "/index.html"),
     ("/signin", "/index.html"),
-    # Blog stays on the shell while BLOG_PRERENDERED is false. blog/index.html is NOT in S3,
-    # so any of these resolving to a document would be the 404 the guard exists to prevent.
+    # The blog index stays on the shell while BLOG_PRERENDERED is false: blog/index.html is NOT
+    # in S3. Nothing is published, so every path under it is a real 404.
     ("/blog", "/index.html"),
     ("/blog/", "/index.html"),
-    ("/blog/nonexistent-slug", "/index.html"),
-    ("/blog/category/nonexistent", "/index.html"),
+    ("/blog/nonexistent-slug", "/404.html"),
+    ("/blog/category/nonexistent", "/404.html"),
     # Segment boundary: /bloggy is not the blog.
     ("/bloggy", "/404.html"),
     # Unknown navigation -> branded 404 (soft: status stays 200).
@@ -66,11 +66,9 @@ CASES = [
     ("/app/", "/index.html"),
     ("/download/", "/download/index.html"),
     # ENCODED PATHS. A percent-encoded traversal must never be decoded into a document, nor
-    # admitted as a blog article. `/blog/...` still lands on the shell because it is under the
-    # blog prefix -- the SPA answers for it -- while the others are unknown navigation and so
-    # take the mark.
+    # admitted as a blog article. All of them are unknown navigation and take the mark.
     ("/%2e%2e/etc/passwd", "/404.html"),
-    ("/blog/%2e%2e%2fadmin", "/index.html"),
+    ("/blog/%2e%2e%2fadmin", "/404.html"),
     ("/caf%C3%A9", "/404.html"),
     # QUERY STRINGS, as the optional third element. Routing is decided by PATH ALONE: a
     # tracking parameter must not divert a prerendered page to the shell, and a parameter on an
@@ -81,16 +79,30 @@ CASES = [
     ("/blog", "/index.html", "page=2"),
     ("/nonexistent-xyz", "/404.html", "q=1"),
     # SEO-04: a WRITTEN product page is served its own prerendered document by the static
-    # map, which runs before the shell condition; one with no document yet renders
-    # client-side from the shell. A malformed slug is genuinely not a page and correctly
-    # takes the branded 404.
+    # map, which runs before the shell condition; one that is not written, or
+    # is malformed, is not a page and takes the branded 404.
     ("/features/backtesting", "/features/backtesting/index.html"),
     ("/features/backtesting/index.html",
      "REDIRECT:https://www.vyomquant.in/features/backtesting"),
-    ("/features/strategy-builder", "/index.html"),
-    ("/integrations/exchanges", "/index.html"),
+    ("/features/strategy-builder", "/404.html"),
+    ("/integrations/exchanges", "/404.html"),
     ("/features/Bad_Slug", "/404.html"),
     ("/features/a/b", "/404.html"),
+    # Client-rendered routes match exactly: nothing lives below them.
+    ("/signup", "/index.html"),
+    ("/reset-password", "/index.html"),
+    ("/2fa", "/index.html"),
+    ("/wizard", "/index.html"),
+    ("/legal", "/index.html"),
+    ("/signin/", "/index.html"),
+    ("/signin/x", "/404.html"),
+    ("/signup/x", "/404.html"),
+    ("/reset-password/x", "/404.html"),
+    ("/legal/nonexistent", "/404.html"),
+    # Private areas always get the shell, so a status never says which of their routes exist.
+    ("/app/nonexistent", "/index.html"),
+    ("/admin/waitlist", "/index.html"),
+    ("/admin/nonexistent", "/index.html"),
 ]
 
 
@@ -106,7 +118,8 @@ def aws(*args: str, attempts: int = 5) -> str:
 
     last = ""
     for attempt in range(attempts):
-        p = subprocess.run(["aws", *args], capture_output=True, text=True, shell=True)
+        p = subprocess.run(["aws", *args], capture_output=True, text=True,
+                           shell=os.name == "nt")  # Windows needs a shell to find aws.cmd
         if p.returncode == 0:
             return p.stdout.strip()
         last = p.stderr[:600]
