@@ -67,12 +67,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Bug fix in `ds/DataTable`: below 1024px a table with an expand column was 2,600px wide, so Trade History showed only its Time column. At 768 it is now 618px with seven columns visible.
     - Sortable column headings are uppercase like the others, in every `ds/DataTable`.
     - Audit: `inventory/trade-history.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Risk (PR open):
+  - [x] Risk (#642):
     - The Portfolio limits field hints pass contrast (they were 3.2:1 in dark).
     - "Save Changes" is the only brand-filled button; "Save portfolio limits" is secondary.
     - "Allocation" and the "No limit" placeholder are sans; figures keep mono. The Portfolio limits panel no longer touches the panel below it.
     - Audit: `inventory/risk.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Exchange, Marketplace, then the rest.
+  - [ ] Exchange (PR open):
+    - Connection cards lay out the same whatever the exchange's name: below 36rem of card width the name and status take the first row and the actions sit below.
+    - The Connected date is mono.
+    - Audit: `inventory/exchange.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Marketplace, then the rest.
 
 ## Decisions
 
