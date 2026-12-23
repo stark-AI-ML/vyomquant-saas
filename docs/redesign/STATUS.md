@@ -80,12 +80,17 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Listing-card figures line up along each row when a label wraps.
     - The selected category chip is outlined and tinted (as in `ds/FilterBar`) instead of brand-filled.
     - Audit: `inventory/marketplace.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Leaderboard (PR open):
+  - [x] Leaderboard (#651):
     - The trading pair after each name is readable (was 3.2:1 in dark, an axe serious violation).
     - The page has the 24px inset the other pages have.
     - The table headers use `ds/DataTable`'s header style.
     - Audit: `inventory/leaderboard.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Copy Trading and TradingView (both have the same missing inset), then the rest.
+  - [ ] Copy Trading (PR open):
+    - The follow details, listing id and accrued line are readable (were 2.77:1 dark, 4.26:1 light).
+    - Follow cards sit on the panel surface, so the red Stop button passes contrast (was 4.1:1 on the inset fill).
+    - The page has a 24px inset.
+    - Audit: `inventory/copy-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: TradingView (same missing inset), then Billing and the rest.
 
 ## Decisions
 

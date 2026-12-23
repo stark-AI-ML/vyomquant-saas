@@ -105,11 +105,11 @@ function Follow({ follow, onChanged, onError }) {
   };
   const paused = follow.status === 'paused';
   return (
-    <li className="flex flex-col gap-1 rounded-lg border border-line-default bg-surface-inset p-3">
+    <li className="flex flex-col gap-1 rounded-lg border border-line-default p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-title font-semibold text-content-primary">{follow.listing_name || 'Marketplace strategy'}</div>
-          <div className="text-micro text-content-muted">
+          <div className="text-micro text-content-secondary">
             {follow.symbol} · {follow.multiplier}x · {follow.pricing_model === 'profit_share'
               ? `${follow.profit_share_pct}% profit share`
               : 'subscription'} · {follow.status}
@@ -161,7 +161,8 @@ export default function CopyTrading() {
   const sellerListings = Object.entries(unwrap(seller.data)?.listings || {});
 
   return (
-    <div className="flex flex-col gap-5">
+    // The app shell gives the page no inset of its own; p-6 matches Risk Settings.
+    <div className="flex flex-col gap-5 p-6">
       <PageHeader title="Copy trading" subtitle="Copy a marketplace strategy's real trades with your own size and risk limits." />
 
       {status.data && !enabled ? (
@@ -206,12 +207,12 @@ export default function CopyTrading() {
               <ul className="flex flex-col divide-y divide-line-default text-body">
                 {sellerListings.map(([listingId, counts]) => (
                   <li key={listingId} className="flex flex-wrap justify-between gap-2 py-2">
-                    <span className="font-mono text-micro text-content-muted">{listingId}</span>
+                    <span className="font-mono text-micro text-content-secondary">{listingId}</span>
                     <span>{counts.active || 0} active · {counts.paused || 0} paused</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-micro text-content-muted">
+              <p className="mt-2 text-micro text-content-secondary">
                 Profit share accrued (test mode, not charged): {money(unwrap(seller.data)?.profit_share_accrued_test)}
                 {unwrap(seller.data)?.billing_test_mode === false ? (
                   <> · paid {money(unwrap(seller.data)?.profit_share_paid)} · due {money(unwrap(seller.data)?.profit_share_due)}</>
