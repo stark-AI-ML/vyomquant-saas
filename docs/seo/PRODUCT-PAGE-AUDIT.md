@@ -66,7 +66,8 @@ non-empty S3 object. So the order for every page is:
 4. only then publish the CloudFront rule
 
 Adding a path to `canonical.js` alone would put it in the sitemap and advertise a URL that
-CloudFront still sends to the SPA shell.
+CloudFront answers with a real 404. (Until `spa-rewrite` v2.2 it sent such paths to the SPA
+shell.)
 
 ## 2. Capability verdicts
 

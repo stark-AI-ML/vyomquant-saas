@@ -91,7 +91,9 @@ describe('the AWS harness case table', () => {
       '/',                          // prerendered
       '/app',                       // shell
       '/blog',                      // blog shell, guarded by BLOG_PRERENDERED
-      '/blog/nonexistent-slug',     // blog child
+      '/blog/nonexistent-slug',     // unpublished article
+      '/signin/x',                  // below an exact shell route
+      '/admin/nonexistent',         // private area, always the shell
       '/nonexistent-xyz',           // unknown navigation
       '/404.html',                  // the error document itself
       '/assets/missing-chunk.js',   // missing script
