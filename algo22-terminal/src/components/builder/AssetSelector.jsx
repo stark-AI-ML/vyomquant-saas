@@ -57,7 +57,7 @@ const FILTER_CLASS =
   'disabled:opacity-50';
 
 const LINK_CLASS =
-  'font-mono text-micro text-content-secondary underline focus:outline-none focus:ring-2 ' +
+  'text-micro text-content-secondary underline focus:outline-none focus:ring-2 ' +
   'focus:ring-brand';
 
 /** `aria-describedby` composes rather than replaces: the form's wiring stays intact. */
@@ -301,10 +301,10 @@ export function AssetSelector({
 
       {/* The chosen market restated in text. A combobox whose input holds a search string
           must say what is actually set, or the author cannot tell a search from a choice. */}
-      <p className="mt-1 font-mono text-micro text-content-secondary" data-testid="asset-selected">
+      <p className="mt-1 text-micro text-content-secondary" data-testid="asset-selected">
         {selected ? (
           <>
-            <span className="text-content-primary">{selected}</span>
+            <span className="font-mono text-content-primary">{selected}</span>
             {!disabled ? (
               <>
                 {' · '}
@@ -323,7 +323,7 @@ export function AssetSelector({
           quote, and these narrow it further. */}
       <button
         type="button"
-        className="mt-1 flex items-center gap-1 font-mono text-micro uppercase tracking-wider text-content-secondary focus:outline-none focus:ring-2 focus:ring-brand"
+        className="mt-1 flex items-center gap-1 text-micro uppercase tracking-wider text-content-secondary focus:outline-none focus:ring-2 focus:ring-brand"
         aria-expanded={filtersOpen}
         aria-controls={filtersId}
         onClick={() => setFiltersOpen((value_) => !value_)}
@@ -336,7 +336,7 @@ export function AssetSelector({
       <div id={filtersId} hidden={!filtersOpen} data-testid="asset-filters">
         {filtersOpen ? (
           <div className="mt-1 grid grid-cols-2 gap-1.5">
-            <label className="font-mono text-micro text-content-secondary" htmlFor={`${controlId}-base`}>
+            <label className="text-micro text-content-secondary" htmlFor={`${controlId}-base`}>
               Base
               <input
                 id={`${controlId}-base`}
@@ -354,7 +354,7 @@ export function AssetSelector({
               />
             </label>
 
-            <label className="font-mono text-micro text-content-secondary" htmlFor={`${controlId}-quote`}>
+            <label className="text-micro text-content-secondary" htmlFor={`${controlId}-quote`}>
               Quote
               <input
                 id={`${controlId}-quote`}
@@ -369,7 +369,7 @@ export function AssetSelector({
               />
             </label>
 
-            <label className="font-mono text-micro text-content-secondary" htmlFor={`${controlId}-market-type`}>
+            <label className="text-micro text-content-secondary" htmlFor={`${controlId}-market-type`}>
               Market type
               <select
                 id={`${controlId}-market-type`}
@@ -389,7 +389,7 @@ export function AssetSelector({
               </select>
             </label>
 
-            <label className="flex items-end gap-1 font-mono text-micro text-content-secondary" htmlFor={`${controlId}-active-only`}>
+            <label className="flex items-end gap-1 text-micro text-content-secondary" htmlFor={`${controlId}-active-only`}>
               <input
                 id={`${controlId}-active-only`}
                 type="checkbox"
@@ -411,7 +411,7 @@ export function AssetSelector({
         id={statusId}
         role="status"
         aria-live="polite"
-        className="mt-1 font-mono text-micro text-content-secondary"
+        className="mt-1 text-micro text-content-secondary"
         data-testid="asset-selector-status"
       >
         {statusText()}
@@ -421,7 +421,7 @@ export function AssetSelector({
       {search.universeChanged ? (
         <p
           role="status"
-          className="mt-1 font-mono text-micro text-status-warning"
+          className="mt-1 text-micro text-status-warning"
           data-testid="asset-universe-changed"
         >
           The market list was refreshed while these pages were being loaded, so this list was
@@ -433,13 +433,13 @@ export function AssetSelector({
       ) : null}
 
       {search.cursorRestarted ? (
-        <p role="status" className="mt-1 font-mono text-micro text-status-warning" data-testid="asset-cursor-restarted">
+        <p role="status" className="mt-1 text-micro text-status-warning" data-testid="asset-cursor-restarted">
           The page position expired, so the list restarted from the first page.
         </p>
       ) : null}
 
       {search.stale ? (
-        <p className="mt-1 font-mono text-micro text-content-secondary" data-testid="asset-universe-stale">
+        <p className="mt-1 text-micro text-content-secondary" data-testid="asset-universe-stale">
           {/* Real markets with their age stated, per task 7.1's reading of Requirement 11.6. */}
           These markets are from a cached list past its refresh interval
           {search.sourceMeta && Number.isFinite(search.sourceMeta.age_seconds)
@@ -460,14 +460,14 @@ export function AssetSelector({
           data-status={search.error.status ?? undefined}
           className="mt-1 rounded-sm border border-status-loss bg-surface-raised p-1.5"
         >
-          <p className="font-mono text-micro text-status-loss">{search.error.message}</p>
+          <p className="text-micro text-status-loss">{search.error.message}</p>
           {search.error.retryAfterSeconds !== null ? (
-            <p className="font-mono text-micro text-content-secondary" data-testid="asset-retry-after">
+            <p className="text-micro text-content-secondary" data-testid="asset-retry-after">
               {`The server asked for ${search.error.retryAfterSeconds}s before the next attempt.`}
             </p>
           ) : null}
           {search.error.authExpired ? (
-            <p className="font-mono text-micro text-content-secondary">
+            <p className="text-micro text-content-secondary">
               Sign in again — retrying will not help.
             </p>
           ) : (
@@ -525,11 +525,11 @@ export function AssetSelector({
           >
             <span className="font-mono text-body text-content-primary">{asset.symbol}</span>
             {asset.symbol === selected ? (
-              <span className="ml-1 font-mono text-micro text-brand">chosen</span>
+              <span className="ml-1 text-micro text-brand">chosen</span>
             ) : null}
             {/* The endpoint's own figures. An unpublished minimum reads "not published",
                 never 0 (Requirement 11.4). */}
-            <span className="block font-mono text-micro text-content-secondary">
+            <span className="block text-micro tabular-nums text-content-secondary">
               {describeAsset(asset)}
             </span>
           </li>
@@ -553,7 +553,7 @@ export function AssetSelector({
       {/* Provenance: which venues the list was assembled from, and any that failed. A market
           list quietly missing an exchange is how a universe silently narrows. */}
       {search.sourceMeta ? (
-        <p id={metaId} className="mt-1 font-mono text-micro text-content-secondary" data-testid="asset-source-meta">
+        <p id={metaId} className="mt-1 text-micro text-content-secondary" data-testid="asset-source-meta">
           {`Assembled from ${(search.sourceMeta.exchanges || []).join(', ') || 'no exchange'}`}
           {(search.sourceMeta.exchanges_failed || []).length > 0
             ? ` · unavailable: ${search.sourceMeta.exchanges_failed.join(', ')}`
