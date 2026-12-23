@@ -3032,6 +3032,7 @@ export default function LiveTrading() {
                 rows={deploymentRows}
                 getRowId={rowIdOf}
                 onRowClick={selectDeployment}
+                selectedRowId={selectedRow === null ? null : rowIdOf(selectedRow)}
                 // The union is the whole list and it is short; `0` disables pagination, so no
                 // page control is rendered that has nothing to page (Requirement 19.4).
                 pageSize={0}
@@ -3053,59 +3054,58 @@ export default function LiveTrading() {
           loading={{ kind: "skeleton-metric", rows: 1, columns: 6 }}
           data-region="tier-1"
         >
-          {/* Six equal-weight slots in ONE row: `flex-1` from a zero basis gives each the
-              same width, which is what "one row of equally-weighted figures" means. Not
-              `grid-cols-6` — Tailwind v4 generates a utility only where the source asks for
-              it, and the built stylesheet carries bare `grid-cols-1…4` plus
-              `lg:grid-cols-6`, so a bare `grid-cols-6` compiles to nothing and renders as
-              though the attribute were absent (`dead-tailwind`, design.md §1.2). */}
-          <div
-            {...{ [TIER_PAGE_ATTRIBUTE]: PAGES.LIVE_TRADING, [TIER_ATTRIBUTE]: 1 }}
-            className="flex min-w-0 items-start gap-4"
-          >
-            {TIER_ONE.map(({ key, label }) => (
-              key === ENVIRONMENT_FIELD ? (
-                <EnvironmentSlot
-                  key={key}
-                  label={label}
-                  className="flex-1"
-                  // The server's own label, or `null`. `ds/TradingEnvironmentBadge` renders
-                  // `ENVIRONMENT UNCONFIRMED` for `null` and for anything outside §8.2's
-                  // three named environments — never a guess (Requirement 7.4).
-                  environment={serverEnvironment}
-                />
-              ) : key === CONNECTION_FIELD ? (
-                /* The read figure, plus the ONE subscription on this page's tier 1
-                   (Requirement 7.5). The `Reported<T>` is split into two primitives so the
-                   `memo` holds and a frame re-renders this slot alone — see
-                   {@link LiveConnectionSlot}, which also records why the push is reported
-                   BESIDE this figure rather than into it. */
-                <LiveConnectionSlot
-                  key={key}
-                  label={label}
-                  pushLabel={fieldEntry(DEPLOYMENT_STATE_FIELD)?.label ?? "Deployment state"}
-                  seeded={tierOne[key]?.available ? tierOne[key].value : null}
-                  reason={tierOne[key]?.available ? undefined : tierOne[key]?.reason}
-                  strategyId={liveStrategyId}
-                  environment={serverEnvironment}
-                  syncedAt={exchangeSyncedAt}
-                  className="flex-1"
-                />
-              ) : (
-                <Metric
-                  key={key}
-                  tier={1}
-                  label={label}
-                  value={tierOne[key]}
-                  // `raw`: every tier-1 field here is a name, a state word or a symbol.
-                  // A numeric format would group and round text that is not a quantity.
-                  format="raw"
-                  hint={TIER_ONE_HINT[key] ?? fieldEntry(key)?.tooltip ?? undefined}
-                  className="flex-1"
-                  data-region={key}
-                />
-              )
-            ))}
+          {/* Phase 4 (live trading, L-2): the six figures are a grid that wraps with the width
+              of its own container (2, then 3 across; one row of six only from a 64rem row),
+              not six `flex-1` slots that squeeze a long strategy name or a two-line label. */}
+          <div className="@container min-w-0">
+            <div
+              {...{ [TIER_PAGE_ATTRIBUTE]: PAGES.LIVE_TRADING, [TIER_ATTRIBUTE]: 1 }}
+              className="grid min-w-0 grid-cols-2 items-start gap-4 @xl:grid-cols-3 @5xl:grid-cols-6"
+            >
+              {TIER_ONE.map(({ key, label }) => (
+                key === ENVIRONMENT_FIELD ? (
+                  <EnvironmentSlot
+                    key={key}
+                    label={label}
+                    className="min-w-0"
+                    // The server's own label, or `null`. `ds/TradingEnvironmentBadge` renders
+                    // `ENVIRONMENT UNCONFIRMED` for `null` and for anything outside §8.2's
+                    // three named environments — never a guess (Requirement 7.4).
+                    environment={serverEnvironment}
+                  />
+                ) : key === CONNECTION_FIELD ? (
+                  /* The read figure, plus the ONE subscription on this page's tier 1
+                     (Requirement 7.5). The `Reported<T>` is split into two primitives so the
+                     `memo` holds and a frame re-renders this slot alone — see
+                     {@link LiveConnectionSlot}, which also records why the push is reported
+                     BESIDE this figure rather than into it. */
+                  <LiveConnectionSlot
+                    key={key}
+                    label={label}
+                    pushLabel={fieldEntry(DEPLOYMENT_STATE_FIELD)?.label ?? "Deployment state"}
+                    seeded={tierOne[key]?.available ? tierOne[key].value : null}
+                    reason={tierOne[key]?.available ? undefined : tierOne[key]?.reason}
+                    strategyId={liveStrategyId}
+                    environment={serverEnvironment}
+                    syncedAt={exchangeSyncedAt}
+                    className="min-w-0"
+                  />
+                ) : (
+                  <Metric
+                    key={key}
+                    tier={1}
+                    label={label}
+                    value={tierOne[key]}
+                    // `raw`: every tier-1 field here is a name, a state word or a symbol.
+                    // A numeric format would group and round text that is not a quantity.
+                    format="raw"
+                    hint={TIER_ONE_HINT[key] ?? fieldEntry(key)?.tooltip ?? undefined}
+                    className="min-w-0"
+                    data-region={key}
+                  />
+                )
+              ))}
+            </div>
           </div>
         </Panel>
 
@@ -3174,9 +3174,9 @@ export default function LiveTrading() {
             tier-3 list so the order is the declaration's and each slot carries `data-region`
             spelled as its `pageFields` key. The container is rendered HERE and neither panel
             is told its page, so `data-page-tier="3"` occurs exactly once however the row is
-            split — see the "THREE PANELS" section. `flex-1` from a zero basis, as tiers 1 and
-            2 do: a bare `grid-cols-*` above 4 is not a utility this build emits, so it would
-            compile to nothing (design.md §1.2). */}
+            split — see the "THREE PANELS" section. It stays a `flex-1` row on purpose: two
+            panels side by side, unlike tiers 1 and 2, which are wrapping figure grids (Phase 4,
+            L-2). */}
         <div
           {...{ [TIER_PAGE_ATTRIBUTE]: PAGES.LIVE_TRADING, [TIER_ATTRIBUTE]: 3 }}
           className="flex min-w-0 items-start gap-4"

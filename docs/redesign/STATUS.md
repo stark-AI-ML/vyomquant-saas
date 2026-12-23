@@ -41,14 +41,18 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
   - [x] Sign-in pages (#623): contrast, plain button wording, one label style, wizard `<h1>`, reset page on `ds/Field`, and the reset button now submits on click. Audit: `inventory/auth.md`. 2FA, the email-code step and wizard steps 2–4 are unverified until the seeded account exists.
   - [x] Legal pages (#624): the decorative glow no longer widens the page at phone widths (was 105px at 390). The dev-only review box is on tokens and passes contrast. Tabs and links are in sans. Audit: `inventory/legal.md`.
   - [x] Dashboard (#627): the phone scroll no longer ends on blank space. Alert actions stack under the text on phones (`ds/Alert`). Wide or tall tables and the strategy list can be scrolled from the keyboard (`ds/DataTable`, new `ds/useScrollOverflow`). Light-theme status tokens are darker (warning #92400E, live/profit #115E59), so badges and alerts pass on their washes. Panel links are in sentence case. Audit: `inventory/dashboard.md`. The populated state was checked with the repo's mock fixtures; real data is unverified.
-  - [ ] Strategies and detail (PR open):
+  - [x] Strategies and detail (#630):
     - The list's card labels are in sans, with values in mono.
     - "New strategy" is the only brand-filled button; each card's Deploy is now secondary.
     - The card grid uses proper list markup.
     - On the detail page, cards stack on a phone, all 16 tabs are reachable, and 31 low-contrast text colours are fixed.
     - The detail page no longer sets mono page-wide; figures keep it.
     - Audit: `inventory/strategies.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Backtester, Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
+  - [ ] Live Trading (PR open):
+    - The selected deployment, the one Stop deployment acts on, is marked in the table: a tinted row, a brand bar and `aria-current` (new optional `ds/DataTable` `selectedRowId`).
+    - The Execution attribution and Position and risk figures wrap with their panel width (4 + 3 at 1440), so labels stay on one line and figures line up.
+    - Audit: `inventory/live-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
 
 ## Decisions
 
