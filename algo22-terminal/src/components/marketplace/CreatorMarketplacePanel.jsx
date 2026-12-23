@@ -303,7 +303,7 @@ export default function CreatorMarketplacePanel({ strategy }) {
             {runs.length === 0 ? (
               <div style={body}>No completed backtests yet. Run some in the Backtester first.</div>
             ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: token.text.body }}>
+              <table className="font-mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: token.text.body }}>
                 <thead>
                   <tr style={{ color: token.content.muted, textAlign: 'left' }}>
                     <th />

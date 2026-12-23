@@ -120,7 +120,7 @@ function Fact({ field, label, children }) {
   return (
     <>
       <dt className="text-content-secondary">{label}</dt>
-      <dd data-card-field={field} className="m-0 min-w-0 break-words text-content-primary">
+      <dd data-card-field={field} className="m-0 min-w-0 break-words font-mono text-content-primary">
         {children}
       </dd>
     </>
@@ -205,7 +205,8 @@ export function StrategyCard({ row, focused, facts, badges, actions, nameLabel }
 
       <dl
         data-testid={`strategy-card-facts-${row.id}`}
-        className="m-0 grid gap-x-3 gap-y-1 font-mono text-micro"
+        // Phase 4 (strategies, S-1): the `<dt>` names read in sans; each `<dd>` keeps mono.
+        className="m-0 grid gap-x-3 gap-y-1 text-micro"
         style={CARD_DL_COLUMNS}
       >
         {facts.map((fact) => (

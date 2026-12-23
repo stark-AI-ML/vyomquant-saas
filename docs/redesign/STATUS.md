@@ -39,13 +39,22 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
   - [x] Paper Trading (#619): contrast, sans prose, "simulated" phone banner. Audit: `inventory/paper-trading.md`.
   - [x] Phone header, title first (PT-4, #620): `inventory/phone-header.md`.
   - [x] Sign-in pages (#623): contrast, plain button wording, one label style, wizard `<h1>`, reset page on `ds/Field`, and the reset button now submits on click. Audit: `inventory/auth.md`. 2FA, the email-code step and wizard steps 2–4 are unverified until the seeded account exists.
-  - [ ] Legal pages (PR open): the decorative glow no longer widens the page at phone widths (was 105px at 390). The dev-only review box is on tokens and passes contrast. Tabs and links are in sans. Audit: `inventory/legal.md`.
-  - Next, the brief's order: Dashboard, Strategies and detail, Backtester, Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
+  - [x] Legal pages (#624): the decorative glow no longer widens the page at phone widths (was 105px at 390). The dev-only review box is on tokens and passes contrast. Tabs and links are in sans. Audit: `inventory/legal.md`.
+  - [ ] Strategies and detail (PR open):
+    - The list's card labels are in sans, with values in mono.
+    - "New strategy" is the only brand-filled button; each card's Deploy is now secondary.
+    - The card grid uses proper list markup.
+    - On the detail page, cards stack on a phone, all 16 tabs are reachable, and 31 low-contrast text colours are fixed.
+    - The detail page no longer sets mono page-wide; figures keep it.
+    - Audit: `inventory/strategies.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - [ ] Dashboard (#627, open).
+  - Next, the brief's order: Backtester, Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
 
 ## Decisions
 
 - 2026-12-17: Phase 3 plan approved as proposed. Q1: Leaderboard and Copy Trading go under Practise & Discover after Marketplace; TradingView alerts go under Build & Test after Backtester. Q2: keep the 768px gate for now; lifting it for read-only pages is revisited in Phase 4. Q3: add keyboard "add block". Q4: keep the on-canvas zoom controls and remove the toolbar's duplicate zoom in, zoom out and fit. Q5: Paper Trading's chip becomes "PRICE STREAM DISCONNECTED". Q6: scroll fix first, then 3a, 3c, 3b, 3d, then the rest of 3e.
 - 2026-12-22: Phase 3e (rest) approved and built: twelve sidebar entries (Q1), a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill reads "PRICE STREAM DISCONNECTED" / "PRICE STREAM CONNECTED" (Q5). The nav-contract tables and `.kiro` design §6.3 / Requirement 2.1 now list the twelve ("Approve all four"). `/app/tradingview` is now gated below the 768px floor like other unlisted pages; it used to inherit read-only phone access through Strategies. Merged (PR #610).
+- 2026-12-23: Strategies mockup approved as shown (S-1 to S-3, SD-1 to SD-5). The tab strip wraps at every width.
 - 2026-12-22: Legal pages mockup approved as shown (L-1 glow clip, L-2 review box on tokens, L-3 sans tabs).
 - 2026-12-22: Sign-in pages mockup approved as shown (AU-1 to AU-6). The test edits were allowed: only the button-name lookups change. Also included: the reset page's button was `type="button"`, so a click did nothing; it now submits ("Include in auth PR").
 - 2026-12-22: Phase 4 plan approved. Q1: populated states come from a seeded account on a non-production environment (`TEST_BASE_URL` + `A11Y_STORAGE_STATE`), which the owner provides; until then populated states are reported unverified. Q2: keep the six phone read-only pages; no additions. Q3: group the small pages: Leaderboard + Copy Trading + TradingView alerts; reset/update password with auth; download + legal + blog. Q4: one brand-filled primary action per page, with selected filters and toggles using a selected style instead; prose in sans, monospace for figures, codes, IDs and timestamps. Q5: defects first (Paper Trading, then auth, then Legal's phone overflow), then the brief's order with Portfolio dropped and TradingView alerts grouped after Copy Trading.
