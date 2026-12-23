@@ -18,7 +18,10 @@ const covers = (range, code) => range.split(',').some((part) => {
   return code >= from && code <= to;
 });
 
-const facesIn = (file) => [...read(file).matchAll(/@font-face \{([\s\S]*?)\n\}/g)].map(([, body]) => ({
+const bodiesIn = (file) => [...read(file).matchAll(/@font-face \{([\s\S]*?)\n\}/g)].map(([, body]) => body);
+
+/** The downloaded faces. Faces built only from the visitor's own fonts have no `url()`. */
+const facesIn = (file) => bodiesIn(file).filter((body) => body.includes('url(')).map((body) => ({
   family: body.match(/font-family: '([^']+)'/)[1],
   url: body.match(/url\('([^']+)'\)/)[1],
   range: body.match(/unicode-range: ([^;]+);/)[1],
@@ -52,5 +55,25 @@ describe('what a page actually downloads', () => {
     for (const file of ['index.html', 'src/bootstrap.js', 'src/main.jsx', 'src/index.css']) {
       expect(read(file), file).not.toMatch(/fonts\.(?:googleapis|gstatic)\.com/);
     }
+  });
+
+  it('has a stand-in as wide and as tall as Inter, so the swap does not move the page', () => {
+    const standIns = bodiesIn('src/styles/fonts.css').filter((body) => !body.includes('url('));
+    expect(standIns).toHaveLength(4);
+    const percent = (body, name) => Number(body.match(new RegExp(`${name}: ([\\d.]+)%`))[1]) / 100;
+    for (const body of standIns) {
+      const scale = percent(body, 'size-adjust');
+      expect(percent(body, 'ascent-override') * scale).toBeCloseTo(0.96875, 3);
+      expect(percent(body, 'descent-override') * scale).toBeCloseTo(0.24121, 3);
+      const family = body.match(/font-family: '([^']+)'/)[1];
+      expect(read('src/styles/tokens.css')).toMatch(new RegExp(`--font-sans: 'Inter',[^;]*'${family}'[^;]*system-ui`));
+    }
+  });
+
+  it('is requested before the stylesheet, so the first paint is already in Inter', () => {
+    // Vite adds the stylesheet at the end of <head>. In <head> and hashed by the build is enough.
+    const head = read('index.html').split('</head>')[0];
+    expect(head).toContain('<link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/inter-latin.woff2" crossorigin />');
+    expect(read('src/styles/fonts.css')).toContain("url('../assets/fonts/inter-latin.woff2')");
   });
 });

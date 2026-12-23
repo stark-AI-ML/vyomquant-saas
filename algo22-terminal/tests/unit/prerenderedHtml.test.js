@@ -161,6 +161,15 @@ describe('prerendered document checks', () => {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 whenPrerendered('prerendered documents', () => {
+  it('ask for the text font before the stylesheet', () => {
+    for (const page of SITEMAP_PAGES) {
+      const html = read(documentFor(page.path));
+      const font = html.search(/<link rel="preload" as="font"[^>]*inter-latin-[^>]*>/);
+      expect(font, page.path).toBeGreaterThan(-1);
+      expect(font, page.path).toBeLessThan(html.indexOf('rel="stylesheet"'));
+    }
+  });
+
   it('preload only what the build itself asked for', () => {
     // Hints captured from the running page (up to 60) delay the stylesheet, and with it the first
     // paint. This is what made the marketplace slower when it was first prerendered.

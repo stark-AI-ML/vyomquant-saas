@@ -9,7 +9,8 @@
  * declaring that would make every `font-black` heading heavier than it has ever been.
  *
  * Browsers download a file only when the page uses a character in its `unicode-range`, and the
- * last matching rule wins. The latin and currency files are cut down from the packages': see `scripts/gen-font-subsets.py`.
+ * last matching rule wins. The latin and currency files are cut down from the packages' by
+ * `scripts/gen-font-subsets.py`.
  */
 
 @font-face {
@@ -132,4 +133,55 @@
   font-display: swap;
   src: url('../assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * What Inter's text is drawn with until Inter arrives.
+ *
+ * System fonts are 2 to 9% narrower, so when Inter replaced them the lines wrapped differently and
+ * the page moved: a layout shift of 0.19 on the homepage. These are the visitor's own Arial or
+ * Roboto, scaled so that the site's text takes the width and height it will have in Inter.
+ *
+ * `size-adjust` is the average width of the homepage's text in Inter over its width in the system
+ * font, at 400 and at 700. The ascent and descent are Inter's (0.96875 and 0.24121) divided by it.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 106.78%;
+  ascent-override: 90.73%;
+  descent-override: 22.59%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 102.4%;
+  ascent-override: 94.6%;
+  descent-override: 23.56%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Inter Fallback Roboto';
+  font-weight: 400 500;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 107.2%;
+  ascent-override: 90.37%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Inter Fallback Roboto';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 108.68%;
+  ascent-override: 89.14%;
+  descent-override: 22.2%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+2000-206F;
 }

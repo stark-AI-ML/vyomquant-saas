@@ -395,6 +395,9 @@
        src/ would be bundled as a module and lose the synchronous property.
        Placed BEFORE the stylesheet link deliberately: the attribute it sets is what the
        token overrides key off, so it must exist before any CSS is applied. -->
+    <!-- Before the stylesheet, so that the first paint is already in Inter. Arriving later, it re-wraps
+         the text, and the largest paragraph is then measured again when the app takes over. -->
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/inter-latin.woff2" crossorigin />
   <script src="/theme-boot.js"></script>
 </head>
 

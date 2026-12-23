@@ -63,7 +63,7 @@
   --color-env-backtest:  #8B95A5;  --color-env-backtest-wash:  rgba(139, 149, 165, 0.10);
 
   /* ── Typography ──────────────────────────────────────────── */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', 'Inter Fallback Roboto', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
 
   --text-micro:   0.625rem;  --text-micro--line-height:   1rem;      /* 10px labels, chips */
