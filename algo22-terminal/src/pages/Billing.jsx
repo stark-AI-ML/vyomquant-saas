@@ -861,7 +861,7 @@ const INVOICE_COLUMNS = Object.freeze([
               "Instrument Instrument: not available". */}
           <span
             aria-hidden="true"
-            className="text-micro uppercase tracking-wide text-content-muted"
+            className="text-micro uppercase tracking-wide text-content-secondary"
           >
             {FIELD.invoiceInstrument.label}
           </span>
@@ -877,7 +877,7 @@ const INVOICE_COLUMNS = Object.freeze([
             {shortId(value.reference.value)}
           </span>
         ) : (
-          <span className="flex flex-wrap items-baseline gap-1 text-micro text-content-muted">
+          <span className="flex flex-wrap items-baseline gap-1 text-micro text-content-secondary">
             {/* `aria-hidden` for the same reason as the instrument label above: the marker's
                 own accessible name already names the field. */}
             <span aria-hidden="true">{FIELD.invoicePaymentReference.label}</span>
@@ -2035,7 +2035,7 @@ export default function Billing() {
               style={{ boxShadow: token.shadow.overlay }}
             >
               {/* fontSize: 10 → --text-micro (label — Q4). It names the list below it. */}
-              <div className="mb-1 border-b border-line-default px-2 py-1 text-micro font-bold uppercase tracking-wide text-content-muted">
+              <div className="mb-1 border-b border-line-default px-2 py-1 text-micro font-bold uppercase tracking-wide text-content-secondary">
                 Select currency
               </div>
               {displayCurrencies.map((option) => {
@@ -2062,7 +2062,7 @@ export default function Billing() {
                   >
                     <span className="font-mono">{`${option.code} (${option.symbol})`}</span>
                     {/* fontSize: 10 → --text-micro (label — Q4: it names the code beside it). */}
-                    <span className="truncate text-micro text-content-muted">{option.name}</span>
+                    <span className="truncate text-micro text-content-secondary">{option.name}</span>
                   </button>
                 );
               })}
@@ -2121,7 +2121,7 @@ export default function Billing() {
                   {planLabel(planName.value)}
                 </p>
               ) : (
-                <p className="inline-flex items-center gap-1 text-section text-content-muted">
+                <p className="inline-flex items-center gap-1 text-section text-content-secondary">
                   <Marker field={FIELD.planName} reason={planName.reason} />
                 </p>
               )}
@@ -2135,7 +2135,7 @@ export default function Billing() {
                   // paid subscription left behind.
                   <StatusBadge state={planIsPaid ? String(subscriptionStatus.value) : 'active'} dot />
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-muted">
+                  <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-secondary">
                     {FIELD.subscriptionStatus.label}
                     <Marker field={FIELD.subscriptionStatus} reason={subscriptionStatus.reason} />
                   </span>
@@ -2155,7 +2155,7 @@ export default function Billing() {
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       className={`text-micro uppercase tracking-wide ${
-                        cancelAtPeriodEnd.value ? 'text-status-loss' : 'text-content-muted'
+                        cancelAtPeriodEnd.value ? 'text-status-loss' : 'text-content-secondary'
                       }`}
                     >
                       {cancelAtPeriodEnd.value ? 'Cancels' : FIELD.renewalDate.label}
@@ -2167,7 +2167,7 @@ export default function Billing() {
                     )}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-muted">
+                  <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-secondary">
                     {FIELD.cancelAtPeriodEnd.label}
                     <Marker field={FIELD.cancelAtPeriodEnd} reason={cancelAtPeriodEnd.reason} />
                   </span>
@@ -2260,7 +2260,7 @@ export default function Billing() {
                   {/* fontSize: 12 → --text-micro for the label (Q4) and --text-body for the
                       figure (Q7). The quota keeps the monospace: it is a figure. `∞` is the
                       server's `-1`, which is a reading like any other. */}
-                  <p className="flex flex-wrap items-baseline gap-1 text-micro uppercase tracking-wide text-content-muted">
+                  <p className="flex flex-wrap items-baseline gap-1 text-micro uppercase tracking-wide text-content-secondary">
                     {allowance.quotaField.label}
                     {allowance.quota.available ? (
                       <span className="font-mono text-body normal-case tracking-normal tabular-nums text-content-secondary">
@@ -2374,7 +2374,7 @@ export default function Billing() {
           <div className="flex items-center gap-3">
             {plans.state === PANEL_STATES.REFRESHING ? (
               // fontSize: 11 → --text-body (sentence — Q1).
-              <p className="text-body text-content-muted">Updating pricing…</p>
+              <p className="text-body text-content-secondary">Updating pricing…</p>
             ) : null}
             {/* Monthly / annual. Both cycles arrive priced in the same response, so this changes
                 which figure is shown and which cycle a checkout names — it issues no request and
@@ -2394,9 +2394,9 @@ export default function Billing() {
                   type="button"
                   onClick={() => setCheckoutInterval(option.value)}
                   aria-pressed={checkoutInterval === option.value}
-                  className={`rounded px-2.5 py-1 text-small font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`rounded px-2.5 py-1 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                     checkoutInterval === option.value
-                      ? 'bg-brand text-content-inverse'
+                      ? 'bg-brand-wash text-brand ring-1 ring-inset ring-brand'
                       : 'text-content-secondary hover:text-content-primary'
                   }`}
                 >
@@ -2506,7 +2506,7 @@ export default function Billing() {
                     {plan.name.value}
                   </h3>
                 ) : (
-                  <h3 className="inline-flex items-center gap-1 text-title text-content-muted">
+                  <h3 className="inline-flex items-center gap-1 text-title text-content-secondary">
                     <Marker field={FIELD.cataloguePlanName} reason={plan.name.reason} />
                   </h3>
                 )}
@@ -2514,9 +2514,9 @@ export default function Billing() {
                 {/* fontSize: 12 → --text-body (sentence — Q1), and the monospace goes with it:
                     a plan summary is prose. */}
                 {plan.description.available ? (
-                  <p className="mt-1 text-body text-content-muted">{plan.description.value}</p>
+                  <p className="mt-1 text-body text-content-secondary">{plan.description.value}</p>
                 ) : (
-                  <p className="mt-1 inline-flex items-center gap-1 text-body text-content-muted">
+                  <p className="mt-1 inline-flex items-center gap-1 text-body text-content-secondary">
                     {FIELD.cataloguePlanDescription.label}
                     <Marker
                       field={FIELD.cataloguePlanDescription}
@@ -2569,7 +2569,7 @@ export default function Billing() {
                     gone: the charge is stated in the currency the server named it in, with no
                     glyph in front of it that could belong to a different one. */}
                 {plan.showsCheckoutConversion ? (
-                  <p className="mt-2 text-body text-content-muted">
+                  <p className="mt-2 text-body text-content-secondary">
                     Billed as{' '}
                     {plan.checkoutPrice.available ? (
                       <span className="font-mono tabular-nums text-content-secondary">
@@ -2787,7 +2787,7 @@ export default function Billing() {
 
             fontSize: --text-micro (label — Q4), inside the panel, so it is not standing prose.
           */}
-          <p className="mt-2.5 text-micro text-content-muted">
+          <p className="mt-2.5 text-micro text-content-secondary">
             {FIELD.invoiceReceipt.reason}
           </p>
         </Panel>

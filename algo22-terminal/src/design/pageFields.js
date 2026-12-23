@@ -3746,10 +3746,12 @@ const BILLING_FIELDS = [
     verdict: VERDICT.UNAVAILABLE,
     absence: ABSENCE.UNREPORTED,
     documentedIn: BILLING_API_MODULE,
-    reason: 'No receipt document is published for this charge. `GET /api/billing/invoices` '
-      + 'reports no receipt or invoice URL, and Razorpay serves no self-service download for '
-      + 'it, so the payment reference beside the amount is what identifies the charge.',
-    note: 'DECLARED SO THE ABSENCE IS STATED ONCE RATHER THAN RENDERED AS A COLUMN OF '
+    reason: 'No receipt document is available for this charge. The payment reference beside '
+      + 'the amount identifies it.',
+    note: 'WORDED FOR THE CUSTOMER: the reason is rendered on the page, so it names no '
+      + 'endpoint. `GET /api/billing/invoices` reports no receipt or invoice URL, and Razorpay '
+      + 'serves no self-service download for it. '
+      + 'DECLARED SO THE ABSENCE IS STATED ONCE RATHER THAN RENDERED AS A COLUMN OF '
       + 'DASHES. The response carries nine keys — id, date, amtUSD, amtINR, status, '
       + 'currency, provider, providerPaymentId, plan — and not one of them is a URL. '
       + 'Composing a Razorpay dashboard link from `providerPaymentId` would be inventing a '
