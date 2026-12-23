@@ -85,17 +85,22 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The page has the 24px inset the other pages have.
     - The table headers use `ds/DataTable`'s header style.
     - Audit: `inventory/leaderboard.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Copy Trading (PR open):
+  - [x] Copy Trading (#653):
     - The follow details, listing id and accrued line are readable (were 2.77:1 dark, 4.26:1 light).
     - Follow cards sit on the panel surface, so the red Stop button passes contrast (was 4.1:1 on the inset fill).
     - The page has a 24px inset.
     - Audit: `inventory/copy-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] TradingView (PR open):
+  - [x] TradingView (#654):
     - The alert-URL details and alert times are readable (were 2.77:1 dark, 4.26:1 light).
     - Alert-URL cards sit on the panel surface, so the red Revoke button passes contrast (was 4.1:1).
     - The page has a 24px inset, and each alert time is mono.
     - Audit: `inventory/tradingview.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Billing, Profile, Support, Notifications, then download and blog. Billing and Profile use a 20px inset (`p-5`), to look at there.
+  - [x] Billing (#657):
+    - 15 pieces of text are readable (were 3.0–3.2:1 in dark), including the plan descriptions and the history labels.
+    - The selected Monthly/Annual toggle is outlined instead of brand-filled, with keyboard focus drawn outside it.
+    - The receipt note no longer names an API endpoint (wording approved). Plan-card buttons are unchanged.
+    - Audit: `inventory/billing.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Profile, Support, Notifications, then download and blog. Profile uses a 20px inset (`p-5`), to look at there.
 
 ## Decisions
 
