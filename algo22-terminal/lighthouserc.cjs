@@ -210,6 +210,7 @@ module.exports = {
         {
           // The homepage: 294,463 bytes, 164,279 of them script.
           matchingUrlPattern: '^http://localhost:\\d+/$',
+          aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
             'categories:performance': ['error', { minScore: 0.75 }],
@@ -222,6 +223,7 @@ module.exports = {
         {
           // The marketplace: 292,725 bytes. It carries the API client that the others do not.
           matchingUrlPattern: '/marketplace$',
+          aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
             'categories:performance': ['error', { minScore: 0.8 }],
@@ -235,6 +237,7 @@ module.exports = {
           // Everything else, bounded by the heaviest: `/download` at 214,944 bytes, 109,396 of
           // them script.
           matchingUrlPattern: '/(download|legal/[a-z]+|features/backtesting)$',
+          aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,
             'categories:performance': ['error', { minScore: 0.8 }],
