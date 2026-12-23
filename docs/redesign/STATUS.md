@@ -72,11 +72,15 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - "Save Changes" is the only brand-filled button; "Save portfolio limits" is secondary.
     - "Allocation" and the "No limit" placeholder are sans; figures keep mono. The Portfolio limits panel no longer touches the panel below it.
     - Audit: `inventory/risk.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Exchange (PR open):
+  - [x] Exchange (#645):
     - Connection cards lay out the same whatever the exchange's name: below 36rem of card width the name and status take the first row and the actions sit below.
     - The Connected date is mono.
     - Audit: `inventory/exchange.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Marketplace, then the rest.
+  - [ ] Marketplace (PR open):
+    - Listing-card figures line up along each row when a label wraps.
+    - The selected category chip is outlined and tinted (as in `ds/FilterBar`) instead of brand-filled.
+    - Audit: `inventory/marketplace.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Leaderboard, Copy Trading and TradingView, then the rest.
 
 ## Decisions
 
