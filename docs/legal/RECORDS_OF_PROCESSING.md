@@ -73,7 +73,7 @@ Article 27 representatives are **not yet appointed**.
 | **Lawful basis** | Art 6(1)(b) — contract |
 | **Categories** | API key, secret and passphrase where required — **encrypted at rest** |
 | **Source** | `public.exchange_keys` (`encrypted_api_key`, `encrypted_secret_key`, `encrypted_password`) |
-| **Security** | Authenticated symmetric encryption (`MultiFernet`, `backend_app/backend/api_key_vault.py`); key held in AWS Secrets Manager, separate from the database. **Credentials permitting withdrawal are refused and never stored** (`routers/exchange.py`); credentials whose permissions cannot be verified are also refused |
+| **Security** | Authenticated symmetric encryption (`MultiFernet`, `backend_app/backend/api_key_vault.py`); key held in AWS Secrets Manager, separate from the database. **Credentials the exchange reports as permitting withdrawal are refused and never stored** (`routers/exchange.py`). Permissions are checked for Binance, Bybit and OKX only. Where there is no check, or it fails, the credential is stored unverified and the customer is warned, unless `EXCHANGE_KEY_PERMISSIONS_STRICT` is set, which it is not in production |
 | **Recipients** | The exchange the user chooses to connect |
 | **Retention** | Until the user deletes them, or with the account |
 | **Open issue** | **VAULT-01** — the two credentials currently stored were encrypted under a key that no longer exists and are unreadable. They cannot be decrypted by us or by anyone |

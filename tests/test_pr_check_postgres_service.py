@@ -37,6 +37,8 @@ import yaml
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PR_CHECK_YML = os.path.join(REPO, ".github", "workflows", "01-pr-check.yml")
 
+START_SERVICE = os.path.join(REPO, "scripts", "ci", "start_test_service.sh")
+
 CANCELLATION_FILE = "tests/test_atomic_order_cancellation_fix.py"
 GLOBAL_SERIALIZABLE_FILE = "tests/test_transaction_isolation_serializable.py"
 
@@ -61,6 +63,15 @@ def db_job(workflow):
     return workflow["jobs"]["database-tests"]
 
 
+def _started_before_use(job):
+    """The service the job starts, which must be the first thing after the checkout."""
+    match = re.fullmatch(
+        r"scripts/ci/start_test_service\.sh (\w+)", job["steps"][1].get("run", "").strip()
+    )
+    assert match, f"step 2 does not start a service: {job['steps'][1]}"
+    return match.group(1)
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # 1. THE SERVICE EXISTS
 # ══════════════════════════════════════════════════════════════════════════════
@@ -71,40 +82,27 @@ def test_the_workflow_parses(workflow):
     assert "jobs" in workflow
 
 
-def test_a_postgres_service_container_is_declared(db_job):
-    services = db_job.get("services") or {}
-    assert "postgres" in services, f"no postgres service; services are {list(services)}"
+def test_the_job_starts_postgres_before_anything_can_use_it(db_job):
+    assert _started_before_use(db_job) == "postgres"
 
 
-def test_the_postgres_image_is_pinned_to_a_major_version(db_job):
+def test_the_images_are_pinned():
     """Production reports ``server_version 17.6``. An unpinned ``postgres:latest`` would
     let the lane drift to a different major than the one being tested against.
     """
-    image = db_job["services"]["postgres"]["image"]
-    # The image may come from Docker Hub (``postgres:17``) or from the official-image
-    # mirror on ECR Public (``public.ecr.aws/docker/library/postgres:17-alpine@sha256:...``),
-    # which CI uses so it never depends on anonymous Docker Hub pulls.
-    reference = image.split("@", 1)[0]
-    repository, _, tag = reference.rpartition(":")
-    assert repository in ("postgres", "public.ecr.aws/docker/library/postgres"), image
-    assert tag != "latest", "the postgres image tag must be pinned, not 'latest'"
-    assert tag.split("-")[0] == "17", (
-        f"production is PostgreSQL 17.x; the service is pinned to {tag}"
-    )
+    with open(START_SERVICE, encoding="utf-8") as handle:
+        images = re.findall(r"^\s*image='([^']+)'", handle.read(), re.M)
+    assert len(images) == 2, images
+    for image in images:
+        assert re.search(r"@sha256:[0-9a-f]{64}$", image), f"not pinned by digest: {image}"
+    assert [i for i in images if i.startswith("postgres:17-")], images
 
 
-def test_the_service_is_health_checked_before_the_steps_run(db_job):
-    """Without a health gate the first step races the server's startup, which fails as a
-    connection error that looks like a test failure.
+def test_no_job_depends_on_a_single_registry(workflow):
+    """A ``services:`` image is pulled before any step and has no fallback, which is how one
+    registry's refusal failed this workflow and stopped a deploy on 2026-12-23.
     """
-    options = db_job["services"]["postgres"]["options"]
-    assert "--health-cmd" in options
-    assert "pg_isready" in options
-    assert "--health-retries" in options
-
-
-def test_the_service_port_is_published_to_the_runner(db_job):
-    assert "5432:5432" in db_job["services"]["postgres"]["ports"]
+    assert [name for name, job in workflow["jobs"].items() if "services" in job] == []
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -168,9 +166,16 @@ def test_the_unit_tests_job_still_has_no_database_url(workflow):
         )
 
 
-def test_the_unit_tests_job_keeps_its_redis_service(workflow):
-    """Adding a job must not have disturbed the one that was already there."""
-    assert "redis" in workflow["jobs"]["unit-tests"]["services"]
+@pytest.mark.parametrize(
+    "job, service",
+    [
+        ("unit-tests", "redis"),
+        ("paper-mode-tests", "redis"),
+        ("provisioning-and-isolation", "postgres"),
+    ],
+)
+def test_the_other_jobs_keep_their_services(workflow, job, service):
+    assert _started_before_use(workflow["jobs"][job]) == service
 
 
 def test_the_two_jobs_are_independent(workflow):

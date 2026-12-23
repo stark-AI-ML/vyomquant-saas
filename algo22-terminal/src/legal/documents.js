@@ -38,11 +38,13 @@
  *     between now and launch, and avoids needing a rewrite afterwards.
  *
  *  2. Privacy: "Read-only API permissions are enforced by default."
- *     FALSE, and backwards. routers/exchange.py:426 refuses a key that can
- *     WITHDRAW; :449 refuses a key whose permissions cannot be verified. TRADE
- *     permission is required — a read-only key cannot place the orders the
- *     product exists to place. Corrected to "trade required, withdrawal
- *     refused", which is what the code does.
+ *     FALSE, and backwards. routers/exchange.py refuses a key the exchange says
+ *     can WITHDRAW. TRADE permission is required — a read-only key cannot place
+ *     the orders the product exists to place.
+ *     The first correction went too far: it promised to refuse a key whose
+ *     permissions cannot be verified. That happens only when
+ *     EXCHANGE_KEY_PERMISSIONS_STRICT is set, and production does not set it.
+ *     Corrected in version 2026-12-24.
  *
  *  3. Privacy: "We do not use third-party tracking or advertising cookies."
  *     FALSE. src/bootstrap.js loads Google Analytics and Microsoft Clarity and
@@ -74,10 +76,17 @@
  * Version identity of this text. Date-based so it sorts and reads.
  * MUST equal backend_app/core/legal_documents.py::LEGAL_VERSION.
  */
-export const LEGAL_VERSION = '2026-11-25';
+export const LEGAL_VERSION = '2026-12-24';
 
 /** Human-facing effective date for the same body of text. */
-export const LEGAL_EFFECTIVE_DATE = '25 November 2026';
+export const LEGAL_EFFECTIVE_DATE = '24 December 2026';
+
+/** What changed in this version, for someone asked to accept it. Rewrite it with every bump. */
+export const LEGAL_CHANGE_SUMMARY =
+  'We corrected what we say about exchange API keys. We used to say we refuse any key whose '
+  + 'permissions we cannot verify. That was not accurate: we cannot check keys for Coinbase, Kraken '
+  + 'or KuCoin, and a check for Binance, Bybit or OKX can fail. Please make sure withdrawals are '
+  + 'switched off at the exchange for every key you have connected.';
 
 /**
  * The operating entity. Published because Razorpay's merchant terms and the
@@ -160,6 +169,7 @@ export const ENTITY = {
  * and mirrored in LEGAL-01's ledger entry.
  */
 export const REVIEW_NOTES = [
+  'COUNSEL — EXCHANGE KEYS WE CANNOT CHECK, 2026-12-24. Terms section 4 and Privacy section 4 said we refuse any credential whose permissions we cannot verify. In production we store it: there is no permission check for Coinbase, Kraken or KuCoin, and for Binance, Bybit and OKX the check can fail. Both sections now say so and ask the customer to switch withdrawal off. LEGAL_VERSION was bumped from 2026-11-25 because this promises less than the old text, so every user is asked to accept it. The product owner approved it on 2026-12-23. Counsel should confirm whether customers who connected a key under the old promise need to be told directly, and whether the duty placed on the customer is fair to a consumer.',
   'PRODUCT OWNER DECISION, 2026-11-25 — BILL-TRIAL-02. Cancelling during the trial now ENDS THE PAID PLAN IMMEDIATELY (the account moves to Free), where the 2026-11-23 text promised access for the rest of the 10 days. Reason: a customer could pay the trial amount, cancel at once and keep ten days of a paid plan. The code is routers/billing.py (cancel_subscription: cancel_at_period_end=not in_trial; the subscription.cancelled webhook downgrades a never-converted trial when the mandate is revoked from the bank or UPI app). Terms 6A and Refund sections 1 and 3 were rewritten to match, and LEGAL_VERSION was bumped from 2026-11-23 to 2026-11-25 because this reduces what a customer receives, so every user is re-prompted to accept. A customer who has paid the full price is unaffected: they keep the period they paid for. COUNSEL: confirm that ending access on a trial cancellation, with the trial amount not refunded, is acceptable under the Consumer Protection (E-Commerce) Rules 2020 and the other declared jurisdictions, and that the new wording is prominent enough at the point of sale.',
   'COUNSEL AND PRODUCT OWNER — BILL-TRIAL-01 AUTOPAY. This version adds Terms section 6A and rewrites Refund sections 1, 2, 3 and 5, because the previous text said the OPPOSITE of what the product now does: it stated that plans "DO NOT RENEW AUTOMATICALLY", that they are "ONE-TIME PURCHASES FOR THAT TERM", and that cancelling means you "are not charged again" — while the platform now registers a standing mandate that debits the full published price when a 10-day trial ends and at every period after. LEGAL_VERSION was bumped from 2026-10-23 to 2026-11-23 for exactly the reason Terms section 12 gives: this materially affects rights and obligations, so every user is re-prompted to accept. WHAT THE NEW TEXT DESCRIBES IS THE IMPLEMENTED BEHAVIOUR, verified against the code rather than drafted aspirationally — the 10-day window (core.subscription_engine.TRIAL_DAYS), the trial charge being the payment partner\'s per-currency minimum rather than a Rupee conversion (trial_price_minor), cancellation during the trial withdrawing the mandate IMMEDIATELY rather than at cycle end so the debit never occurs (routers/billing.py, at_cycle_end=not in_trial), cancellation being terminal and unreinstatable (409 SUBSCRIPTION_CANNOT_BE_RESUMED), one trial per account (uq_billing_subscriptions_one_trial_per_user), the payment partner retrying a failed debit before collection is abandoned (subscription.pending then subscription.halted), and no card or UPI detail being stored by us. THREE THINGS ARE COMMERCIAL DECISIONS THAT WERE NOT INVENTED HERE AND NEED YOUR CONFIRMATION. (1) THE TRIAL AMOUNT IS STATED AS NON-REFUNDABLE, which matches the code — nothing refunds it — but it is a policy choice rather than a technical fact, and Refund section 5 now says so in terms. If you want it refunded on cancellation, or credited against the first full charge, that is a code change as well as a text change. (2) THERE IS NO COOLING-OFF WINDOW ON THE FIRST FULL CHARGE beyond the existing section 4 grounds and whatever consumer law gives. The text deliberately does not promise one. A "cancel within N days of the first charge for a full refund" offer would be a new commitment needing both drafting and implementation. (3) PRE-DEBIT NOTIFICATION is described as coming from the payment partner "to the extent [its] pre-debit notification requires", because that is factually where it comes from — Razorpay sends it, and the subscription is created with customer_notify enabled. RBI\'s recurring-mandate rules place that obligation on the regulated entity, so counsel should confirm whether relying on the partner\'s notification discharges it for this business, or whether we must send our own in addition. The platform already dispatches its own trial-start and renewal notifications, which are additional rather than a substitute. ALSO FOR COUNSEL: the international trial is priced at the payment partner\'s per-currency floor, so a non-Indian customer pays roughly eighty times what an Indian one pays in absolute value for the same trial period (about $1.00 against about $0.012). That asymmetry is a rails constraint rather than a pricing strategy — no card network will process a Rupee-equivalent amount — and Refund section 2 discloses that the trial amount is not a conversion of the Rupee figure. Confirm that disclosure is sufficient wherever this is sold.',
   'OWNER ACTION, BLOCKING FOR EU/UK — ARTICLE 27 REPRESENTATIVES ARE NOT APPOINTED. The product owner has decided to accept customers globally INCLUDING the EU and UK, so GDPR and UK GDPR apply in full. Article 27 obliges a controller established outside the Union to designate a representative in writing where it offers services to people in the EU OR monitors their behaviour; BOTH limbs apply here, since Google Analytics and Microsoft Clarity are behaviour monitoring. The Article 27(2) exemptions are narrow and session analytics across every visitor is not "occasional". A separate UK representative is required on the same basis. These render as VISIBLE PLACEHOLDERS in Privacy section 1 rather than being omitted, so they cannot ship unnoticed. This is an appointment, not code.',
@@ -216,7 +226,9 @@ LIVE TRADING sends real orders to your own exchange account using your API crede
 
 YOU ARE SOLELY RESPONSIBLE FOR EVERY ORDER placed through your account — whether you placed it, a strategy you configured placed it, or a strategy you obtained from the marketplace placed it. Automated means automated: a strategy you start can place orders without asking you again.
 
-Exchange API credentials you connect must permit trading. Credentials permitting WITHDRAWAL are refused and never stored, because a trading platform never needs the right to move your funds. We also refuse credentials whose permissions we cannot verify.`,
+Exchange API credentials you connect must permit trading and MUST NOT permit withdrawal, because a trading platform never needs the right to move your funds. Where we can check a credential's permissions with the exchange and find that it can withdraw, we refuse it and do not store it.
+
+WE CANNOT CHECK EVERY CREDENTIAL. At present we can check credentials for Binance, Bybit and OKX only, and a check can fail. If we cannot complete the check, we may still store the credential. You must therefore make sure that withdrawal is switched off at the exchange before you connect any credential, and keep it switched off.`,
       },
       {
         heading: '5. Your account and your credentials',
@@ -507,9 +519,13 @@ WE DO NOT SELL YOUR PERSONAL DATA. We do not use your data to train machine-lear
 
 Your API key and secret are encrypted before storage using authenticated symmetric encryption, and the encrypting key is held in a managed secrets service separate from the database.
 
-TRADE PERMISSION IS REQUIRED; WITHDRAWAL PERMISSION IS REFUSED. A credential needs trade permission to place the orders you configure. We check a credential's permissions before storing it: IF IT CAN WITHDRAW FUNDS WE REFUSE IT AND DO NOT STORE IT, because a trading platform never needs the ability to move your money and holding such a key would turn any compromise into theft. If we cannot verify a credential's permissions, we refuse it rather than guess.
+TRADE PERMISSION IS REQUIRED; WITHDRAWAL PERMISSION MUST BE OFF. A credential needs trade permission to place the orders you configure. It never needs permission to withdraw, and holding a credential that could withdraw would turn any compromise into theft.
 
-We recommend you also restrict the credential to our server addresses at the exchange. We warn you when you have not, but we do not currently require it.
+For Binance, Bybit and OKX, we ask the exchange what a credential can do before we store it. IF THE EXCHANGE TELLS US IT CAN WITHDRAW FUNDS, WE REFUSE IT AND DO NOT STORE IT.
+
+WE CANNOT ALWAYS CHECK. We have no such check for Coinbase, Kraken or KuCoin, and for the other three the check can fail. In those cases we may store the credential without knowing whether it can withdraw, and we warn you when you save it. Please confirm at the exchange that withdrawal is switched off before you connect it.
+
+We recommend you also restrict the credential to our server addresses at the exchange. Where the exchange tells us you have not, we warn you when you save it. We do not currently require it.
 
 You can delete a stored credential at any time. Deletion removes it from our systems; it does not revoke it at the exchange, which you should also do.`,
       },

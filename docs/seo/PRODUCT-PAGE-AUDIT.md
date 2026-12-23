@@ -183,12 +183,11 @@ Read from production on 2026-12-23, read-only.
 `tests/unit/productPages.test.jsx` compares the exchange table and the paper trading defaults with
 the backend files that decide them, and fails when either changes.
 
-**A mismatch the owner has to settle.** The Privacy Policy (§4) and the Terms (§4) say a key whose
-permissions cannot be verified is refused. In production `EXCHANGE_KEY_PERMISSIONS_STRICT` is not
+**A mismatch, settled.** Until legal version 2026-12-24 the Privacy Policy (§4) and the Terms (§4)
+said a key whose permissions cannot be verified is refused. In production `EXCHANGE_KEY_PERMISSIONS_STRICT` is not
 set, so keys for Coinbase, Kraken and KuCoin are stored with a warning, as is a Binance, Bybit or OKX
 key whose check fails. The Exchange Manager shows that warning when the key is saved. `/security`
-describes what happens today. Either set the flag, which stops new connections
-to those three, or change the two documents.
+and both documents now describe that.
 
 **Still to write:** `/features/automated-trading`, `/features/risk-management`,
 `/integrations/tradingview` and `/methodology`.
