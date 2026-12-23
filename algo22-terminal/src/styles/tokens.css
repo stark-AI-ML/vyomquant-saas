@@ -218,9 +218,15 @@
      content-secondary #4A5361 on #FFFFFF  =  7.6:1   (AAA body)
      content-muted     #6B7280 on #FFFFFF  =  4.8:1   (AA body; see note)
      brand             #0369A1 on #FFFFFF  =  5.9:1   (AA body, AAA large)
-     status-profit     #0F766E on #FFFFFF  =  5.3:1   (AA)
+     status-profit     #115E59 on #FFFFFF  =  7.6:1   (AAA body)
      status-loss       #B91C1C on #FFFFFF  =  6.2:1   (AA)
-     status-warning    #B45309 on #FFFFFF  =  4.8:1   (AA)
+     status-warning    #92400E on #FFFFFF  =  7.1:1   (AAA body)
+
+   Phase 4 (dashboard, D-3): profit/live/connected were #0F766E and warning/guidance
+   #B45309. Those passed on bare white, but badges and alerts draw the hue on its own
+   10% wash over a tinted panel, and there they measured 3.77-4.41:1 (warning) and
+   4.08-4.75:1 (live). The darker pair keeps the hue and passes on every light surface
+   with its wash: warning 5.2-6.1:1, live 5.6-6.5:1.
 
    --color-content-muted is NON-TEXT ONLY in the dark theme at 3.2:1. In light
    it reaches 4.8:1, so it would pass for text -- but it stays non-text-only on
@@ -265,13 +271,13 @@
   --color-brand-wash:        rgba(3, 105, 161, 0.08);
 
   /* ── SEMANTIC STATUS ────────────────────────────────────── */
-  --color-status-live:        #0F766E;  --color-status-live-wash:        rgba(15, 118, 110, 0.10);
-  --color-status-connected:   #0F766E;  --color-status-connected-wash:   rgba(15, 118, 110, 0.10);
-  --color-status-profit:      #0F766E;  --color-status-profit-wash:      rgba(15, 118, 110, 0.10);
+  --color-status-live:        #115E59;  --color-status-live-wash:        rgba(17, 94, 89, 0.10);
+  --color-status-connected:   #115E59;  --color-status-connected-wash:   rgba(17, 94, 89, 0.10);
+  --color-status-profit:      #115E59;  --color-status-profit-wash:      rgba(17, 94, 89, 0.10);
   --color-status-loss:        #B91C1C;  --color-status-loss-wash:        rgba(185, 28, 28, 0.09);
   --color-status-error:       #B91C1C;  --color-status-error-wash:       rgba(185, 28, 28, 0.09);
-  --color-status-warning:     #B45309;  --color-status-warning-wash:     rgba(180, 83, 9, 0.10);
-  --color-status-guidance:    #B45309;  --color-status-guidance-wash:    rgba(180, 83, 9, 0.10);
+  --color-status-warning:     #92400E;  --color-status-warning-wash:     rgba(146, 64, 14, 0.10);
+  --color-status-guidance:    #92400E;  --color-status-guidance-wash:    rgba(146, 64, 14, 0.10);
   --color-status-neutral:     #4A5361;  --color-status-neutral-wash:     rgba(74, 83, 97, 0.08);
 
   /* ── ENVIRONMENT ────────────────────────────────────────── */

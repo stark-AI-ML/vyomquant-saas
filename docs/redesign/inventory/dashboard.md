@@ -1,4 +1,4 @@
-# Phase 4 — Dashboard: inventory, audit and mockup
+# Phase 4 — Dashboard: inventory, audit, mockup and build
 
 Route: `/app/dashboard` (`pages/Dashboard.jsx`, 3,070 lines).
 
@@ -29,7 +29,7 @@ Looked at and **not** a finding:
 - No brand-filled button: the page has no single primary action. *EMERGENCY HALT* is a danger control and its capitals are deliberate.
 - The phone header's actions scroll, as decided in PT-4.
 
-## Mockup (proposed, not yet committed)
+## Mockup (approved as shown, D-3 included, 2026-12-23)
 
 | # | Change | Reach |
 |---|---|---|
@@ -47,3 +47,36 @@ Looked at and **not** a finding:
 - Related unit tests: 509 of 510 pass. The one failure is the dead-tailwind guard, which needs a fresh build to see the new classes; it runs in the build step.
 
 Comparisons: `docs/redesign/phase4/dashboard/cmp-*.jpg` (before on the left) and `scroll-390-*.jpg`.
+
+## Found while building
+
+- **The strategy list (D-4, same defect).** In the `longNames` scenario, the *Active strategies* list (`max-h-72 overflow-y-auto`) scrolls but could not take focus. It gets the same overflow-only tab stop, named "Active strategies". The overflow check is now one small shared hook, `ds/useScrollOverflow.js`, used by `DataTable` and this list.
+- **The light-token change fixes `/download` too.** A light-theme contrast sweep over 18 routes (the shell routes, `/download` and `/`) gave 1 failure before (the `/download` beta badge, #b45309 at 4.18:1) and **0 after**. It made no route worse.
+
+## Build verification
+
+| Check | Result |
+|---|---|
+| `npm run prebuild && npm run build` | pass |
+| `npm run lint` | 116 warnings, 0 errors (same as `main`) |
+| `npx vitest run` (full, before the review fixes) | 254 files, 4,916 passed / 14 skipped |
+| After the review fixes: the guards plus every file that uses `DataTable` or `Alert` | 29 files, 501 tests pass. New `tests/unit/ds/phase4SharedDashboard.test.jsx` (6 tests); without the change, its overflow and alert tests fail |
+| dead-tailwind guard (after the build) | pass |
+| Playwright `layout` / `a11y` | 34 passed / 20 passed |
+| Dashboard matrix, `livePositive`: 7 widths × 2 themes × reduced motion on/off (28) | axe 0, overflow 0, one `<h1>` each |
+| `longNames`, `manyPositions`, `positionsUnreadable`, `freshAccount`, `paperTrading` at 1440/768/390 × dark/light (30) | axe 0, overflow 0 |
+| `<main>` height at 390 | 723px, its own height (was 1,884px) |
+
+**Unverified:** a real account, and the endpoints the fixture does not cover (risk, positions, config). No landing LCP/CLS or bundle check, because no landing code changed.
+
+## Reviewer (separate agent)
+
+No high findings.
+
+- **Medium, fixed:** a `stickyHeader` table also scrolls vertically, so the overflow check now covers both directions for those tables. This affects Trade History, Backtester, Signal Trace and Live Trading. New test added.
+- **Low, fixed:** the alert indent is now 22px (14px icon + 8px gap; the comment said 16px).
+- **Low, fixed:** the region is named with `aria-labelledby` pointing at the caption, so the name is spoken once, not twice.
+- **Low, fixed:** the strategy list's name is now "Active strategies" (it was "…scrollable list", which a screen reader followed with "list").
+- **Low, left:** the hook re-measures after every render. The reviewer judged this fine: the Dashboard root re-renders on its 15s read, there is no render loop, and re-measuring each render picks up list items being added or removed.
+- **Low, left:** comments in the download components still quote the old #b45309. They describe past measurements.
+- **Checked, no change needed:** the halt confirmation dialog and drawer render through a portal, so `relative` on the root does not affect them.

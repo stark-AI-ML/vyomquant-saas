@@ -266,7 +266,7 @@ export function Alert({
       data-alert-severity={resolvedSeverity}
       data-alert-variant={resolvedVariant}
       data-status-group={group}
-      className={`flex items-start gap-2 ${VARIANT_CLASSES[resolvedVariant]} ${className}`.trim()}
+      className={`flex flex-wrap items-start gap-2 sm:flex-nowrap ${VARIANT_CLASSES[resolvedVariant]} ${className}`.trim()}
       // Inline for the reason `ds/StatusBadge` gives: composing `bg-status-*` from the
       // group would put the hue behind string concatenation. `statusToken` hands over the
       // resolved values and this is where they land.
@@ -302,8 +302,12 @@ export function Alert({
         )}
       </div>
 
+      {/* Phase 4 (dashboard, D-2): below `sm` the action takes a row of its own, under the
+          text and lined up with it (`pl-[22px]` = the 14px icon + the 8px gap). Beside the text
+          it squeezed the message into a column a word or two wide at 390. `order-last` keeps
+          a dismiss button on the first row, next to the title. */}
       {action ? (
-        <div className="shrink-0">
+        <div className="order-last shrink-0 basis-full pl-[22px] sm:order-none sm:basis-auto sm:pl-0">
           <AlertAction action={action} />
         </div>
       ) : null}

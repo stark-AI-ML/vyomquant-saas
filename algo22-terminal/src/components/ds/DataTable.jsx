@@ -162,6 +162,7 @@ import { Link, useInRouterContext } from 'react-router-dom';
 
 import { assertContract, hasText, warnContract } from './devAssert';
 import { SKELETON_GEOMETRY } from './LoadingState';
+import { useScrollOverflow } from './useScrollOverflow';
 
 /* ══════════════════════════════════════════════════════════════════════════
  * THE COLUMN CONTRACT
@@ -1182,10 +1183,25 @@ export function DataTable({
    */
   const detailColSpan = normalizedColumns.length - droppedColumns.length + 1;
 
+  /*
+   * Phase 4 (dashboard, D-4): a table wider than its box scrolls sideways, and a keyboard
+   * user can only scroll a box that takes focus (axe `scrollable-region-focusable`). The
+   * box joins the tab order ONLY while it actually overflows, so a table that fits does
+   * not gain a tab stop. It is named by the caption (`aria-labelledby`, so the name is
+   * spoken once, not repeated).
+   */
+  // With `stickyHeader` the box also scrolls vertically (`maxHeight` + `overflowY`).
+  const [scrollBoxRef, scrollsSideways] = useScrollOverflow(stickyHeader ? 'both' : 'x');
+  const captionId = useId();
+
   return (
     <div className={`w-full${className ? ` ${className}` : ''}`} {...rest}>
       <div
+        ref={scrollBoxRef}
         className="w-full overflow-x-auto"
+        {...(scrollsSideways
+          ? { tabIndex: 0, role: 'region', 'aria-labelledby': captionId, 'data-scrolls-sideways': 'true' }
+          : null)}
         style={{
           scrollbarGutter: 'stable',
           ...(stickyHeader ? { maxHeight: STICKY_MAX_HEIGHT, overflowY: 'auto' } : null),
@@ -1199,7 +1215,7 @@ export function DataTable({
         >
           {/* The accessible name, not a visible title — the enclosing `Panel` carries
               the heading a sighted trader reads. */}
-          <caption className="sr-only">{caption}</caption>
+          <caption id={captionId} className="sr-only">{caption}</caption>
 
           <thead>
             <tr className="border-b border-line-default">
