@@ -85,6 +85,10 @@ export default function ExchangesPage() {
           </table>
         </div>
         <p className="mt-5 text-sm leading-relaxed text-content-secondary">
+          If an exchange does not answer the permission check, the key may still be saved and we will
+          warn you. Switch withdrawals off in every case.
+        </p>
+        <p className="mt-5 text-sm leading-relaxed text-content-secondary">
           A test environment is the exchange&rsquo;s own practice system, with practice balances.
           It is separate from <TextLink to="/features/paper-trading">paper trading</TextLink>, which
           never contacts an exchange account.

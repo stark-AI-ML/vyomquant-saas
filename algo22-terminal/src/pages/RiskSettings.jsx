@@ -979,7 +979,10 @@ export default function RiskSettings() {
         </div>
       </Panel>
 
-      <PortfolioLimitsPanel />
+      {/* `mb-6` like the Margin health panel above, so the two panels below it do not touch. */}
+      <div className="mb-6">
+        <PortfolioLimitsPanel />
+      </div>
 
       <Panel
         title={`Strategy capital allocations (${strategyLimits.length})`}
@@ -1015,7 +1018,7 @@ export default function RiskSettings() {
                     <>
                       <NotAvailableMarker label={FIELD.strategyName.label} reason={s.name.reason} />
                       {s.fallbackName ? (
-                        <span className="ml-2 font-mono text-micro text-content-muted">
+                        <span className="ml-2 font-mono text-micro text-content-secondary">
                           {s.fallbackName}
                         </span>
                       ) : null}
@@ -1025,8 +1028,9 @@ export default function RiskSettings() {
                 {s.allocation.available ? (
                   // fontSize: 12 → --text-body (value — Q7, in-panel secondary, so it sits
                   // one step below the card's name rather than competing with it).
-                  <span className="font-mono text-body font-semibold text-brand">
-                    {`${s.allocationPct}% Allocation`}
+                  <span className="text-body font-semibold text-brand">
+                    <span className="font-mono tabular-nums">{`${s.allocationPct}%`}</span>
+                    {' Allocation'}
                   </span>
                 ) : (
                   <NotAvailableMarker

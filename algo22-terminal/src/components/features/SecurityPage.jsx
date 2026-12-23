@@ -5,8 +5,8 @@
  * `routers/exchange.py` (`require_aal2`), and the withdrawal check from
  * `backend/exchange_key_permissions.py`.
  *
- * THE WITHDRAWAL CHECK COVERS THREE EXCHANGES, and this page says which. The other three are stored
- * without it unless `EXCHANGE_KEY_PERMISSIONS_STRICT` is on, and production has it unset (read on
+ * THE WITHDRAWAL CHECK COVERS THREE EXCHANGES, and this page says which. The other three, and any key
+ * whose check fails, are stored without it unless `EXCHANGE_KEY_PERMISSIONS_STRICT` is on, and production has it unset (read on
  * 2026-12-23). `EXCHANGES` holds the list; do not widen it without a parser behind it.
  *
  * No certification, audit or "bank-grade" claim: there is none to point at.
@@ -90,7 +90,8 @@ export default function SecurityPage() {
       >
         <p className="mt-8 leading-relaxed text-content-secondary">
           For {CHECKED}, we ask the exchange what the key is allowed to do before storing it. If it can
-          withdraw, we refuse it.
+          withdraw, we refuse it. If the exchange does not answer that check, the key may still be
+          saved and we will warn you, so switch withdrawals off yourself in every case.
         </p>
         <p className="mt-5 rounded-lg border border-line-default bg-surface-raised p-5 leading-relaxed text-content-secondary">
           <span className="font-semibold text-content-primary">Check this yourself for {UNCHECKED}.</span>{' '}

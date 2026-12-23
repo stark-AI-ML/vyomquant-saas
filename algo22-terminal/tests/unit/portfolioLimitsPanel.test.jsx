@@ -106,3 +106,28 @@ describe('PortfolioLimitsPanel', () => {
     expect(screen.queryByRole('button', { name: /Save portfolio limits/ })).toBeNull();
   });
 });
+
+describe('Phase 4 (risk) — hints, the save button and the placeholder', () => {
+  // R-1: `content-muted` is not a text token; the hints failed contrast at 3.2:1.
+  it('sets the field hints in a text colour', async () => {
+    render(<PortfolioLimitsPanel />);
+    const hint = await screen.findByText(/Cost of everything your bots hold/);
+    expect(hint.className).toMatch(/\btext-content-secondary\b/);
+    expect(hint.className).not.toMatch(/\btext-content-muted\b/);
+  });
+
+  // R-2: the page header's "Save Changes" is the one brand-filled action.
+  it('renders "Save portfolio limits" as a secondary button', async () => {
+    render(<PortfolioLimitsPanel />);
+    const button = await screen.findByRole('button', { name: /Save portfolio limits/ });
+    expect(button.getAttribute('data-ds-intent')).toBe('secondary');
+  });
+
+  // R-3: "No limit" is prose; a typed figure stays mono.
+  it('sets the "No limit" placeholder in sans while values stay mono', async () => {
+    render(<PortfolioLimitsPanel />);
+    const input = await screen.findByLabelText(/Total exposure/);
+    expect(input.className).toMatch(/\bfont-mono\b/);
+    expect(input.className).toMatch(/placeholder:font-sans/);
+  });
+});

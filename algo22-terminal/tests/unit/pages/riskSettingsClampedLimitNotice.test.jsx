@@ -231,3 +231,30 @@ describe('RiskSettings: a limit the server lowered', () => {
     expect(noticeSeverity()).toBe('warning');
   });
 });
+
+describe('Phase 4 (risk) — allocation figure and panel spacing', () => {
+  // R-3: the figure is mono; the word after it is prose and is not.
+  it('sets the allocation percentage in mono and the word "Allocation" in sans', async () => {
+    risk.getStrategyLimits.mockResolvedValue({
+      limits: [{ strategy_id: 'stg_1', strategy_name: 'Momentum Breakout', max_position_size: 25 }],
+    });
+    await mountLoaded();
+    const figure = await screen.findByText('25%', {}, SETTLE);
+    expect(figure.className).toMatch(/\bfont-mono\b/);
+    const outer = figure.parentElement;
+    expect(outer.textContent).toBe('25% Allocation');
+    expect(outer.className).not.toMatch(/\bfont-mono\b/);
+  });
+
+  // R-4: the portfolio-limits panel is spaced from the panel after it like the others are.
+  it('spaces the portfolio-limits panel from the panel below it', async () => {
+    await mountLoaded();
+    const title = await screen.findByText('Portfolio limits (all bots)', {}, SETTLE);
+    const spacer = title.closest('.mb-6');
+    expect(spacer).not.toBeNull();
+    // The wrapper holds exactly the portfolio-limits panel, not a larger region.
+    expect(spacer.children).toHaveLength(1);
+    expect(spacer.firstElementChild.contains(title)).toBe(true);
+    expect(spacer.textContent).not.toMatch(/Margin health/);
+  });
+});

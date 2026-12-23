@@ -371,6 +371,7 @@ import { CommandButton } from '../components/ds/CommandButton';
 import { ConfirmDialog } from '../components/ds/ConfirmDialog';
 import { MfaStepUpDialog } from '../components/MfaStepUpDialog';
 import { isMfaStepUpRequired } from '../lib/mfaStepUp';
+import { exchangeKeyWarnings } from '../lib/exchangeKeyWarnings';
 import { ExchangeStatus } from '../components/ds/ExchangeStatus';
 import { Field } from '../components/ds/Field';
 import { Metric, NotAvailableMarker } from '../components/ds/Metric';
@@ -920,7 +921,7 @@ export default function ExchangeManager() {
   const [isTesting, setIsTesting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [processingById, setProcessingById] = useState({});
-  /** One `{ severity, message }`, where `toast` was a `{ type, msg }` with a 4s timer. */
+  /** One `{ severity, message, details? }`, where `toast` was a `{ type, msg }` with a 4s timer. */
   const [notice, setNotice] = useState(null);
   /*
     Rows this page has deleted, layered over the response rather than written into it.
@@ -1166,7 +1167,7 @@ export default function ExchangeManager() {
     setIsSaving(true);
     setNotice(null);
     try {
-      await api.exchange.saveKeys({
+      const saved = await api.exchange.saveKeys({
         exchange_id: selectedExchange.id,
         api_key: credentialValues.api_key,
         secret_key: credentialValues.secret_key,
@@ -1177,7 +1178,15 @@ export default function ExchangeManager() {
         // orders route to the venue's testnet or to live. See handleTestConnection.
         sandbox: credentialValues.sandbox === true,
       });
-      setNotice({ severity: 'info', message: 'Exchange keys encrypted and stored securely.' });
+      const warnings = exchangeKeyWarnings(saved, {
+        venue: selectedExchange.display_name || selectedExchange.name || 'your exchange',
+        sandbox: credentialValues.sandbox === true,
+      });
+      setNotice({
+        severity: warnings.length > 0 ? 'warning' : 'info',
+        message: 'Exchange keys encrypted and stored securely.',
+        details: warnings,
+      });
 
       setCredentialValues({});
       setRevealed({});
@@ -1358,7 +1367,11 @@ export default function ExchangeManager() {
             title={notice.message}
             onDismiss={() => setNotice(null)}
             dismissLabel="Dismiss this message"
-          />
+          >
+            {notice.details?.length > 0
+              ? notice.details.map((detail) => <p key={detail} className="mt-1">{detail}</p>)
+              : null}
+          </Alert>
         </div>
       ) : null}
 
