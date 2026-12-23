@@ -235,6 +235,33 @@ export const UNAVAILABLE_REASONS = Object.freeze({
     'Not signed in for live updates, so this list changes only when you refresh it.',
 });
 
+/** Tailwind's `lg` floor, which `ds/PageHeader`'s header row is laid out against. */
+const LG_MIN_WIDTH_PX = 1024;
+
+/**
+ * Whether the viewport is at least `px` wide (Phase 4, signal trace S-2). Where
+ * `matchMedia` is missing (jsdom) it answers `true`, so the desktop layout every existing
+ * test renders is unchanged. (`shell/ResponsiveGate` falls back to `innerWidth` instead; it
+ * decides whether the page renders at all, this only where two fields sit.)
+ */
+function useMinWidth(px) {
+  const query = `(min-width: ${px}px)`;
+  const [matches, setMatches] = useState(() => (
+    typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? true
+      : window.matchMedia(query).matches
+  ));
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const list = window.matchMedia(query);
+    const onChange = () => setMatches(list.matches);
+    onChange();
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
 /** @param {string|null|undefined} status @returns {Object} */
 export function signalConnectionPresentation(status) {
   return SIGNAL_CONNECTION_PRESENTATION[status] ?? UNREADABLE_CONNECTION_PRESENTATION;
@@ -273,13 +300,15 @@ export function SignalConnectionIndicator({ status, watching = 0 }) {
       aria-live="polite"
       data-testid="signal-trace-connection"
       data-status={status ?? 'unreadable'}
-      className="flex flex-wrap items-baseline gap-2 rounded-sm px-3 py-2 font-mono text-micro"
+      // Phase 4 (signal trace, S-3): the glyph and the status word keep mono; the sentence
+      // after them is prose, in sans.
+      className="flex flex-wrap items-baseline gap-2 rounded-sm px-3 py-2 text-micro"
       style={{ border: presentation.border, background: presentation.background }}
     >
-      <span aria-hidden="true" style={{ color: presentation.color }}>
+      <span aria-hidden="true" className="font-mono" style={{ color: presentation.color }}>
         {presentation.glyph}
       </span>
-      <span className="font-bold tracking-wide" style={{ color: presentation.color }}>
+      <span className="font-mono font-bold tracking-wide" style={{ color: presentation.color }}>
         {presentation.word}
       </span>
       <span className="text-content-secondary">{note}</span>
@@ -1759,6 +1788,14 @@ export default function SignalTrace() {
    */
   const { viewport } = useViewportAccess();
   const isPhone = viewport === 'BELOW';
+  /*
+   * Phase 4 (signal trace, S-2): the two filter fields stay in the header only from `lg`
+   * (1024px). Between 768 and 1023 the header's title cannot shrink and its actions do not
+   * either, so the 176px + 160px fields drew over "Signal Trace" and its badge at 768. Below
+   * `lg` they render in the body, as they already did on a phone; the buttons keep their
+   * words, which only `isPhone` drops.
+   */
+  const filtersInHeader = useMinWidth(LG_MIN_WIDTH_PX) && !isPhone;
 
   const navigate = useNavigate();
   const { signalId } = useParams();
@@ -2136,7 +2173,7 @@ export default function SignalTrace() {
         { label: 'Signal Trace', to: '/app/signal-trace' },
         { label: `Signal ${signalId.slice(0, 8)}` },
       ] : undefined}
-      /* MOBILE-RO-03. THE FILTERS LEAVE THIS HEADER ON A PHONE and render in the page body;
+      /* MOBILE-RO-03. THE FILTERS LEAVE THIS HEADER ON A PHONE (and, since Phase 4 S-2, below `lg`) and render in the page body;
          see the list return below for where and why.
 
          This route carried the worst header load of the six: the two `Field` selects alone
@@ -2155,9 +2192,9 @@ export default function SignalTrace() {
         </CommandButton>
       ) : (
         <>
-          {/* At `md` and wider the filters stay exactly where they have always been. Below
-              it they render in the page body instead — see the list return below. */}
-          {isPhone ? null : listFilters}
+          {/* From `lg` (1024px) the filters sit here. Below it they render in the page body
+              instead — see the list return below (Phase 4, S-2). */}
+          {filtersInHeader ? listFilters : null}
           <CommandButton
             intent="ghost"
             icon={Activity}
@@ -2219,7 +2256,7 @@ export default function SignalTrace() {
     <div className="flex min-w-0 flex-col gap-4 overflow-y-auto bg-surface-canvas p-5 text-content-primary">
       {header}
 
-      {/* MOBILE-RO-03. THE FILTERS RENDER HERE ON A PHONE, in the body, not in the header.
+      {/* MOBILE-RO-03. THE FILTERS RENDER HERE ON A PHONE (and, since Phase 4 S-2, below `lg`), in the body, not in the header.
 
           This is the one route the secondary row could not take. `Field` stacks its label
           above its input, so each is about 50px tall: in the 64px header row the pair
@@ -2234,14 +2271,14 @@ export default function SignalTrace() {
 
           Still ONE instance: `listFilters` is rendered here or in the `actions` group, never
           in both — the two conditions are complements. */}
-      {isPhone ? (
+      {filtersInHeader ? null : (
         <div
           data-region="signal-filters-mobile"
           className="flex min-w-0 flex-wrap items-end gap-3 border-b border-line-subtle pb-4"
         >
           {listFilters}
         </div>
-      ) : null}
+      )}
 
       <SignalConnectionIndicator status={connectionStatus} watching={heldChannels.length} />
 
@@ -2364,7 +2401,7 @@ export default function SignalTrace() {
             <DataTable
               columns={columns}
               rows={displayRows}
-              observe={(row) => ({ version: row.version })}
+              observe={(row) => ({ version: row.version, strategyName: row.strategyName })}
               totalCount={total}
               page={page}
               pageSize={PAGE_SIZE}
