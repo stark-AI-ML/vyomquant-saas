@@ -431,3 +431,32 @@ describe('Requirement 19.3: what the engine does not produce says so', () => {
     expect(fees.textContent).toContain('3.50');
   });
 });
+
+describe('Phase 4 (backtester) — layout', () => {
+  it('B-1: the six figures sit in a grid that wraps, under a container-query wrapper', async () => {
+    renderPage();
+    await run();
+    await waitFor(() => expect(tierContainer(1)).not.toBeNull());
+    const row = tierContainer(1);
+    expect(row.classList.contains('grid')).toBe(true);
+    expect(row.classList.contains('grid-cols-2')).toBe(true);
+    expect(row.classList.contains('@5xl:grid-cols-6')).toBe(true);
+    expect(row.parentElement.classList.contains('@container')).toBe(true);
+  });
+
+  it('B-2/B-3: one column below lg, and the saved runs span the full width outside the results column', async () => {
+    mockStrategies.listBacktests.mockResolvedValue({
+      backtests: [{ id: 'bt-9', strategy_id: 's-1', version: 'v1.0', dataset: 'BTC/USDT', status: 'completed', created_at: '2024-01-02T00:00:00+00:00' }],
+      total: 1,
+    });
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Saved Backtest History')).toBeTruthy());
+    const results = document.querySelector('[data-region="backtest-results"]');
+    const history = document.querySelector('[data-region="saved-history"]');
+    expect(results.parentElement.classList.contains('grid-cols-1')).toBe(true);
+    expect(results.parentElement.classList.contains('lg:grid-cols-3')).toBe(true);
+    expect(history.classList.contains('lg:col-span-3')).toBe(true);
+    expect(results.contains(history)).toBe(false);
+    expect(history.contains(screen.getByText('Saved Backtest History'))).toBe(true);
+  });
+});
