@@ -169,3 +169,42 @@ describe('profit-share collection', () => {
     expect(screen.queryByRole('button', { name: /^Pay/ })).toBeNull();
   });
 });
+
+describe('CopyTrading, Phase 4: contrast and inset', () => {
+  const FOLLOW = {
+    id: 'f1', listing_name: 'Momentum', symbol: 'BTC/USDT', multiplier: 1, pricing_model: 'subscription', status: 'active',
+  };
+  const mountPage = () => {
+    api.copyTrading.status.mockResolvedValue({ enabled: true });
+    api.copyTrading.listFollows.mockResolvedValue({ follows: [FOLLOW] });
+    api.copyTrading.sellerFollowers.mockResolvedValue({
+      listings: { 'lst-1': { active: 2, paused: 0 } }, profit_share_accrued_test: 1,
+    });
+    return renderIn(<CopyTrading />);
+  };
+  const classes = (el) => el.className.split(/\s+/);
+
+  it('CT-1: sets the follow details, listing id and accrued line in a text token', async () => {
+    mountPage();
+    const details = (await screen.findByText(/BTC\/USDT · 1x/)).closest('div');
+    expect(classes(details)).toContain('text-content-secondary');
+    expect(classes(details)).not.toContain('text-content-muted');
+    const listingId = await screen.findByText('lst-1');
+    expect(classes(listingId)).toContain('text-content-secondary');
+    const accrued = (await screen.findByText(/Profit share accrued/)).closest('p');
+    expect(classes(accrued)).toContain('text-content-secondary');
+  });
+
+  it('CT-2: keeps the follow card on the panel surface, so the Stop button keeps its contrast', async () => {
+    mountPage();
+    const card = (await screen.findByText('Momentum')).closest('li');
+    expect(classes(card)).toContain('border-line-default');
+    expect(classes(card)).not.toContain('bg-surface-inset');
+  });
+
+  it('CT-3: insets the page, because the app shell gives it no padding', async () => {
+    const { container } = mountPage();
+    await screen.findByText('Momentum');
+    expect(classes(container.firstElementChild)).toContain('p-6');
+  });
+});
