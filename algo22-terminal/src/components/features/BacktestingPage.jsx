@@ -320,7 +320,11 @@ export default function BacktestingPage() {
                 </ul>
 
                 <p className="mt-10 leading-relaxed text-content-secondary">
-                  This is why paper trading sits between a backtest and live capital, and why
+                  This is why{' '}
+                  <Link to="/features/paper-trading" className="underline hover:text-content-primary">
+                    paper trading
+                  </Link>{' '}
+                  sits between a backtest and live capital, and why
                   it is the default. See the{' '}
                   <Link to="/legal/risk" className="underline hover:text-content-primary">
                     risk disclosure

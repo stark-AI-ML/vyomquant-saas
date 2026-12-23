@@ -193,6 +193,7 @@ export default function HowItWorks() {
             title="Real market data, simulated capital"
             body="The strategy sees the same prices and the same order flow it would see live, and its accounting is kept in decimals so a long forward test does not accumulate float drift. Nothing about promotion to live is automatic."
             cta="Start a paper run"
+            more={{ label: 'How simulated orders are filled', to: '/features/paper-trading' }}
           />
         </div>
       </div>

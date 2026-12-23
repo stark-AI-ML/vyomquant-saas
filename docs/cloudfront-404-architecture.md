@@ -244,7 +244,7 @@ The harness is the gate, and it now checks the mark header rather than `request.
 build that rewrites correctly but sets no mark would otherwise pass every case and still leave
 the 404 soft.
 
-`function-config-v2.json` carries a comment ending in the version, now `(v2.2)`. That string is how
+`function-config-v2.json` carries a comment ending in the version, now `(v2.3)`. That string is how
 `describe-function` answers "is the marking version live?" — the previous comment ended `(v2)`.
 Checking the comment is cheaper and less ambiguous than diffing the body.
 
@@ -419,3 +419,39 @@ aws cloudfront publish-function --name spa-rewrite --if-match <new-ETag>
 
 Do not use `rollback/spa-rewrite-LIVE-snapshot.js` for this. That is v1, and it would also undo
 prerendering.
+
+## v2.3: the Release F product pages
+
+**Status: not published.** Until it is, a direct request for any of the five new pages is a 404,
+although links inside the site open them. Publishing needs the owner's approval and the five
+objects in the bucket first.
+
+v2.3 adds `/features/strategy-builder`, `/features/paper-trading`, `/integrations/exchanges`,
+`/security` and `/about`. The two hand-written maps are now built from one list, `PAGES`, so a page
+costs about 30 bytes instead of about 130, and the file is smaller than v2.2. Nothing else routes
+differently. Unknown addresses under `/features` and `/integrations` are still real 404s.
+
+### Before publishing
+
+```bash
+# Every object must exist and not be empty. Stop on any error or a 0.
+for d in features/strategy-builder features/paper-trading integrations/exchanges security about; do
+  aws s3api head-object --bucket <bucket> --key "$d/index.html" --query ContentLength; done
+
+# The live code must still be v2.2. Stop if this prints anything.
+aws cloudfront get-function --name spa-rewrite --stage LIVE /tmp/spa-rewrite-live.js
+diff /tmp/spa-rewrite-live.js infra/cloudfront/rollback/spa-rewrite-v2.2-LIVE-snapshot.js
+```
+
+If `INDEXNOW_KEY` is set, publish soon after the deploy: it submits every sitemap URL, and these
+five answer 404 until this step.
+
+Then stage, test and publish with steps 2 to 4 of the v2.2 section. Verify with its two lists plus
+the five new paths, which must answer 200.
+
+### Roll back
+
+As for v2.2, with `rollback/function-config-v2.2.json` and
+`rollback/spa-rewrite-v2.2-LIVE-snapshot.js`. That snapshot was compared with the live function on
+2026-12-23 and is identical (SHA-256 `eb54bb40…1179`). Rolling back makes the five pages 404 again
+on a direct request and changes nothing else.

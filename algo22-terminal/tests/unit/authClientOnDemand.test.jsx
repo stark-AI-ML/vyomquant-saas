@@ -13,6 +13,7 @@ import { BrowserRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PasswordRecoveryHandler } from '../../src/App';
+import { SITEMAP_PAGES } from '../../src/seo/canonical.js';
 import {
   hasStoredSession,
   isPublicPath,
@@ -73,6 +74,11 @@ afterEach(() => {
 });
 
 describe('which addresses are public', () => {
+  it('counts every page in the sitemap', () => {
+    const loading = SITEMAP_PAGES.map((page) => page.path).filter((path) => !isPublicPath(path));
+    expect(loading).toEqual([]);
+  });
+
   it.each([
     '/', '/download', '/marketplace', '/features/backtesting', '/legal', '/legal/terms', '/blog', '/blog/a-post',
   ])('%s is public', (path) => expect(isPublicPath(path)).toBe(true));

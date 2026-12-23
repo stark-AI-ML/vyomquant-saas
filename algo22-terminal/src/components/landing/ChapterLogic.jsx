@@ -131,6 +131,7 @@ export default function ChapterLogic() {
             title="Seven block families, connected by type"
             body="Because every port declares what it carries, the canvas can reject a wiring mistake at the moment you make it rather than failing at runtime. That is the difference between a diagram tool and a compiler."
             cta="Open the builder"
+            more={{ label: 'What the builder does, and what it cannot', to: '/features/strategy-builder' }}
           />
         </div>
       </div>

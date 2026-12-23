@@ -521,6 +521,11 @@ const H1_SOURCES = Object.freeze({
   '/signin': ['src/pages/AuthPage.jsx'],
   '/signup': ['src/pages/AuthPage.jsx'],
   '/features/backtesting': ['src/components/features/BacktestingPage.jsx'],
+  '/features/strategy-builder': ['src/components/features/parts.jsx'],
+  '/features/paper-trading': ['src/components/features/parts.jsx'],
+  '/integrations/exchanges': ['src/components/features/parts.jsx'],
+  '/security': ['src/components/features/parts.jsx'],
+  '/about': ['src/components/features/parts.jsx'],
 });
 
 function checkHeadings() {

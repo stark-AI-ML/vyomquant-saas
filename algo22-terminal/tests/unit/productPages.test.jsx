@@ -1,0 +1,120 @@
+/**
+ * The product pages make claims about the platform. These tests hold the ones that can drift to the
+ * backend file that decides them.
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { cleanup, render, screen } from '@testing-library/react';
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import AboutPage from '../../src/components/features/AboutPage';
+import ExchangesPage from '../../src/components/features/ExchangesPage';
+import PaperTradingPage from '../../src/components/features/PaperTradingPage';
+import SecurityPage from '../../src/components/features/SecurityPage';
+import StrategyBuilderPage from '../../src/components/features/StrategyBuilderPage';
+import { EXCHANGES } from '../../src/components/features/exchangeFacts';
+import { SITEMAP_PAGES, canonicalPathFor } from '../../src/seo/canonical.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const backend = (file) => fs.readFileSync(path.join(ROOT, '../backend_app', file), 'utf-8');
+
+const PAGES = {
+  '/features/strategy-builder': StrategyBuilderPage,
+  '/features/paper-trading': PaperTradingPage,
+  '/integrations/exchanges': ExchangesPage,
+  '/security': SecurityPage,
+  '/about': AboutPage,
+};
+
+const mount = (Page) => render(<MemoryRouter><Page /></MemoryRouter>);
+
+afterEach(cleanup);
+
+describe.each(Object.entries(PAGES))('%s', (route, Page) => {
+  it('has one h1 and is advertised', () => {
+    mount(Page);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(SITEMAP_PAGES.map((page) => page.path)).toContain(route);
+  });
+
+  it('links only to pages that exist', () => {
+    const { container } = mount(Page);
+    const targets = [...container.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute('href'));
+    expect(targets.length).toBeGreaterThan(0);
+    for (const target of targets) expect(canonicalPathFor(target), target).not.toBeNull();
+  });
+
+  it('claims no certification, rating, customer count or return', () => {
+    const { container } = mount(Page);
+    const text = container.querySelector('main').textContent;
+    expect(text).not.toMatch(/SOC ?2|ISO ?27001|bank-grade|military-grade|guaranteed|risk-free|trusted by/i);
+    expect(text).not.toMatch(/\d[\d,.]*\+? (users|traders|customers)/i);
+  });
+});
+
+describe('exchange facts', () => {
+  it('lists the exchanges orders can be routed to, no more and no fewer', () => {
+    const list = backend('backend/exchange_executor.py').match(/^ {4}SUPPORTED_EXCHANGES = \[([^\]]*)\]/m)[1];
+    const routed = [...list.matchAll(/"([a-z]+)"/g)].map((match) => match[1]);
+    expect(EXCHANGES.map((exchange) => exchange.id).sort()).toEqual(routed.sort());
+  });
+
+  it('says a test environment exists only where the registry does', () => {
+    const records = backend('core/exchange_certification.py').split('exchange_id="').slice(1);
+    for (const { id, practice } of EXCHANGES) {
+      const record = records.find((text) => text.startsWith(`${id}"`));
+      expect(/^\s*sandbox=(True|False)/m.exec(record)[1] === 'True', id).toBe(practice);
+    }
+  });
+
+  it('says withdrawal rights are checked only where there is a parser for the answer', () => {
+    const source = backend('backend/exchange_key_permissions.py');
+    const parsed = [...source.matchAll(/^def parse_([a-z]+)\(/gm)].map((match) => match[1]);
+    expect(EXCHANGES.filter((e) => e.withdrawalCheck).map((e) => e.id).sort()).toEqual(parsed.sort());
+  });
+
+  it('tells the reader to check the exchanges we cannot', () => {
+    mount(SecurityPage);
+    expect(screen.getByText('Check this yourself for Coinbase, Kraken, and KuCoin.')).toBeTruthy();
+  });
+
+  it('keeps live trading a separate step that uses real funds', () => {
+    const { container } = mount(ExchangesPage);
+    expect(container.textContent).toContain('It is enabled by us for each account');
+    expect(container.textContent).toContain('Live orders use real funds.');
+    expect(container.textContent).toContain('No exchange has completed our production certification.');
+  });
+});
+
+describe('paper trading facts', () => {
+  it('quotes the simulator defaults', () => {
+    const source = backend('backend/paper/paper_simulator.py');
+    const rate = (name) => Number(new RegExp(`^DEFAULT_${name}_RATE = Decimal\\("([\\d.]+)"\\)`, 'm').exec(source)[1]);
+    const percent = (value) => `${Number((value * 100).toFixed(4))}%`;
+    const { container } = mount(PaperTradingPage);
+    expect(container.textContent).toContain(`a ${percent(rate('FEE'))} fee`);
+    expect(container.textContent).toContain(`${percent(rate('SLIPPAGE'))} slippage`);
+    expect(container.textContent).toContain(`at most ${percent(rate('PARTICIPATION'))} of it`);
+  });
+});
+
+describe('strategy builder facts', () => {
+  it('describes as many templates as there are', () => {
+    const templates = backend('backend/strategy_templates.py').match(/^ {8}name="/gm);
+    expect(templates).toHaveLength(3);
+  });
+});
+
+describe('llms.txt', () => {
+  it('is in step with the route table and names no private path', () => {
+    execFileSync('node', ['scripts/generate-llms.mjs', '--check'], { cwd: ROOT });
+    const text = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf-8');
+    for (const { url } of SITEMAP_PAGES.slice(1)) expect(text).toContain(`(${url})`);
+    expect(text).not.toMatch(/\/(app|admin|api|auth|signin|blog)\b/);
+  });
+});

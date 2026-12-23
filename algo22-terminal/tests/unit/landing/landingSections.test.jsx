@@ -846,7 +846,7 @@ describe('Landing_Surface — each rendered section carries its own content', ()
 
       expect(screen.getByRole('contentinfo', { name: 'Footer' })).toBeTruthy();
 
-      ['Platform', 'Get started', 'Legal'].forEach((column) =>
+      ['Platform', 'Get started', 'Company'].forEach((column) =>
         expect(screen.getByRole('navigation', { name: column })).toBeTruthy(),
       );
 

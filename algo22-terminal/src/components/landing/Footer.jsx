@@ -85,8 +85,11 @@ const COLUMNS = [
       { label: 'Logic', href: '#logic' },
       { label: 'Checks', href: '#checks' },
       { label: 'Paper then live', href: '#paper-live' },
-      { label: 'Security', href: '#security' },
+      { label: 'Strategy builder', to: '/features/strategy-builder' },
       { label: 'Backtesting', to: '/features/backtesting' },
+      { label: 'Paper trading', to: '/features/paper-trading' },
+      { label: 'Exchanges', to: '/integrations/exchanges' },
+      { label: 'Security', to: '/security' },
     ],
   },
   {
@@ -99,8 +102,9 @@ const COLUMNS = [
     ],
   },
   {
-    heading: 'Legal',
+    heading: 'Company',
     links: [
+      { label: 'About', to: '/about' },
       { label: 'Privacy Policy', to: '/legal/privacy' },
       { label: 'Terms of Service', to: '/legal/terms' },
       { label: 'Risk Disclosure', to: '/legal/risk' },

@@ -253,6 +253,51 @@ export const PUBLIC_PAGES = Object.freeze([
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {
+    path: '/features/strategy-builder',
+    breadcrumb: 'Strategy builder',
+    title: 'No-Code Crypto Strategy Builder — VyomQuant',
+    description:
+      'Build crypto trading strategies by connecting blocks on a canvas: data, indicators, logic '
+      + 'and orders. Connections are checked as you draw. Free plan, no card.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
+    path: '/features/paper-trading',
+    breadcrumb: 'Paper trading',
+    title: 'Crypto Paper Trading on Live Prices — VyomQuant',
+    description:
+      'Run a crypto strategy on live market prices with simulated money. How fills, fees and '
+      + 'slippage are modelled, and what paper trading leaves out.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
+    path: '/integrations/exchanges',
+    breadcrumb: 'Exchanges',
+    title: 'Supported Crypto Exchanges — VyomQuant',
+    description:
+      'Connect Binance, Bybit, OKX, Coinbase, Kraken or KuCoin with your own API key. What we '
+      + 'verify for each exchange, and what to check yourself.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
+    path: '/security',
+    breadcrumb: 'Security',
+    title: 'Exchange API Key Security — VyomQuant',
+    description:
+      'How VyomQuant encrypts exchange API keys, where it refuses keys that can withdraw, and '
+      + 'why changing one needs two-factor sign-in. And what we do not claim.',
+    sitemap: { changefreq: 'monthly', priority: '0.6' },
+  },
+  {
+    path: '/about',
+    breadcrumb: 'About',
+    title: 'About VyomQuant — Aerora Dynamics Private Limited',
+    description:
+      'VyomQuant is software for testing and automating crypto trading strategies, made by '
+      + 'Aerora Dynamics Private Limited in India. Company details and contacts.',
+    sitemap: { changefreq: 'monthly', priority: '0.5' },
+  },
+  {
     path: '/signin',
     breadcrumb: 'Sign in',
     title: 'Sign in — VyomQuant',

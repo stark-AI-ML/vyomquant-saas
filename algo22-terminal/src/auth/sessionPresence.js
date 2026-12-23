@@ -23,7 +23,9 @@ export function supabaseSessionStorageKey(url = import.meta.env.VITE_SUPABASE_UR
 }
 
 /** Pages that render the same for everyone. Prefixes match whole path segments. */
-const PUBLIC_PATHS = Object.freeze(['/download', '/marketplace', '/features', '/legal', '/blog']);
+const PUBLIC_PATHS = Object.freeze([
+  '/download', '/marketplace', '/features', '/integrations', '/security', '/about', '/legal', '/blog',
+]);
 
 export function isPublicPath(pathname) {
   return pathname === '/'

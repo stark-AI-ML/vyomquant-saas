@@ -24,6 +24,21 @@ Three runs per page, medians. Bytes are transfer sizes from the same build.
 Best practices is 96 on two pages because the audit server has no API behind it, and the failed
 price-list and listing requests are logged to the console.
 
+### The Release F pages
+
+Transfer sizes from a local build, one load per page in Chromium. Timings are for CI to report.
+
+| Page | Total | Script |
+|---|---:|---:|
+| `/features/strategy-builder` | 246,614 | 132,764 |
+| `/features/paper-trading` | 212,737 | 101,264 |
+| `/integrations/exchanges` | 210,518 | 99,768 |
+| `/security` | 227,137 | 115,925 |
+| `/about` | 224,466 | 114,092 |
+
+The builder page has its own budget, because it renders the builder's real cards and connection
+check. `/security` and `/about` carry the legal documents file, which holds the company details.
+
 ### Do not compare these with the figures this file used to hold
 
 Until Release D the job opened `/legal/terms/index.html` and similar file paths. The app has no
@@ -44,13 +59,13 @@ So the job answers "did we make it slower", not "how fast is it for a trader in 
 
 ## The budgets
 
-| Assertion | `/` | `/marketplace` | The other six |
-|---|---:|---:|---:|
-| `categories:performance` | ≥ 0.80 | ≥ 0.85 | ≥ 0.85 |
-| `resource-summary:total:size` | ≤ 325,000 | ≤ 325,000 | ≤ 237,000 |
-| `resource-summary:script:size` | ≤ 181,000 | ≤ 208,000 | ≤ 121,000 |
-| `resource-summary:font:size` | ≤ 81,000 | ≤ 81,000 | ≤ 81,000 |
-| `largest-contentful-paint` | ≤ 3,600 ms | ≤ 3,000 ms | ≤ 3,000 ms |
+| Assertion | `/` | `/marketplace` | `/features/strategy-builder` | The other ten |
+|---|---:|---:|---:|---:|
+| `categories:performance` | ≥ 0.80 | ≥ 0.85 | ≥ 0.85 | ≥ 0.85 |
+| `resource-summary:total:size` | ≤ 325,000 | ≤ 325,000 | ≤ 271,000 | ≤ 237,000 |
+| `resource-summary:script:size` | ≤ 181,000 | ≤ 208,000 | ≤ 146,000 | ≤ 121,000 |
+| `resource-summary:font:size` | ≤ 81,000 | ≤ 81,000 | ≤ 81,000 | ≤ 81,000 |
+| `largest-contentful-paint` | ≤ 3,600 ms | ≤ 3,000 ms | ≤ 3,000 ms | ≤ 3,000 ms |
 
 On every page: SEO and accessibility = 1.00, best practices ≥ 0.96, CLS ≤ 0.1, TBT ≤ 200 ms.
 

@@ -99,12 +99,19 @@ export default function SecuritySection() {
           </div>
 
           <p className="mt-8 text-center text-body text-content-secondary">
-            Read the full{' '}
+            Read the{' '}
             <Link
               to="/legal/risk"
               className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
             >
               risk disclosure
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/security"
+              className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
+            >
+              how keys are protected
             </Link>{' '}
             before connecting an exchange.
           </p>

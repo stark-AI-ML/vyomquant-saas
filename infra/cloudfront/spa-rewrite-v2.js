@@ -7,36 +7,29 @@
 //  2. Unknown navigation -> /404.html, marked; spa-404-status makes it a real 404. Never use
 //     CustomErrorResponses: distribution-wide, they would rewrite the ALB's 403s.
 //  3. A route mapped here MUST already exist in the bucket.
-//  4. PRERENDERED tracks src/seo/canonical.js; the tests fail if it drifts.
+//  4. PAGES tracks src/seo/canonical.js; the tests fail if it drifts.
 
-// Static public routes, each with its own prerendered document.
-var PRERENDERED = {
-  '/': '/home/index.html',
-  '/index.html': '/home/index.html',
-  '/download': '/download/index.html',
-  '/marketplace': '/marketplace/index.html',
-  '/legal/terms': '/legal/terms/index.html',
-  '/legal/privacy': '/legal/privacy/index.html',
-  '/legal/risk': '/legal/risk/index.html',
-  '/legal/refund': '/legal/refund/index.html',
-  '/features/backtesting': '/features/backtesting/index.html'
-};
+// Static public routes. Each one's document is its own path plus /index.html.
+var PAGES = [
+  '/download', '/marketplace', '/security', '/about',
+  '/legal/terms', '/legal/privacy', '/legal/risk', '/legal/refund',
+  '/features/backtesting', '/features/strategy-builder', '/features/paper-trading',
+  '/integrations/exchanges'
+];
 
-// Reverse of PRERENDERED: document key -> the clean URL it backs. These keys answer 200 today
-// because v1 only rewrites dotless URIs, so they are orphaned duplicates; one hop retires
-// them. BOTH ROOT SPELLINGS ARE EXCLUDED: redirecting /index.html to / can bounce forever,
-// since DefaultRootObject may rewrite / first. Branch 1 rewrites them. /404.html is the error
-// target and has no clean URL.
-var CANONICAL_URL_FOR_DOCUMENT = {
-  '/home/index.html': '/',
-  '/download/index.html': '/download',
-  '/marketplace/index.html': '/marketplace',
-  '/legal/terms/index.html': '/legal/terms',
-  '/legal/privacy/index.html': '/legal/privacy',
-  '/legal/risk/index.html': '/legal/risk',
-  '/legal/refund/index.html': '/legal/refund',
-  '/features/backtesting/index.html': '/features/backtesting'
-};
+// Route -> document. The homepage is the exception: its document is not the shell.
+var PRERENDERED = { '/': '/home/index.html', '/index.html': '/home/index.html' };
+
+// The reverse: a document key answers 301 to the clean URL it backs, or each page would have two
+// addresses. /index.html IS EXCLUDED: redirecting it to / can bounce forever, since
+// DefaultRootObject may rewrite / first. Branch 1 rewrites it. /404.html is the error target
+// and has no clean URL.
+var CANONICAL_URL_FOR_DOCUMENT = { '/home/index.html': '/' };
+
+PAGES.forEach(function (path) {
+  PRERENDERED[path] = path + '/index.html';
+  CANONICAL_URL_FOR_DOCUMENT[path + '/index.html'] = path;
+});
 
 // COMPUTED, NOT ENUMERATED: one article cost ~230 bytes across the two maps against 324 free,
 // so enumeration admitted exactly ONE. SLUG_PATTERN is the security boundary and rejects BY
@@ -45,8 +38,7 @@ var CANONICAL_URL_FOR_DOCUMENT = {
 var BLOG_ROOT = '/blog';
 var BLOG_PREFIX = '/blog/';
 var SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Product pages have no rule: a written one is in the map above (126 bytes each), and one not
-// written yet is a real 404. docs/seo/PRODUCT-PAGE-AUDIT.md.
+// Product pages have no pattern: a written one is in PAGES, any other is a real 404.
 
 // BLOG DOCUMENT ROUTING IS OFF UNTIL THE DOCUMENTS EXIST. /blog is absent from SITEMAP_PAGES
 // (no published articles), so dist/blog/index.html is never built. While false, /blog is a

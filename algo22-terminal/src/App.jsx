@@ -16,6 +16,11 @@ import { needsAuthClient, supabaseSessionStorageKey } from './auth/sessionPresen
 const LandingPage    = lazyRoute(() => import('./components/landing/LandingPage'));
 const DownloadPage   = lazyRoute(() => import('./components/download/DownloadPage'));
 const BacktestingPage = lazyRoute(() => import('./components/features/BacktestingPage'));
+const StrategyBuilderPage = lazyRoute(() => import('./components/features/StrategyBuilderPage'));
+const PaperTradingPage = lazyRoute(() => import('./components/features/PaperTradingPage'));
+const ExchangesPage = lazyRoute(() => import('./components/features/ExchangesPage'));
+const SecurityPage = lazyRoute(() => import('./components/features/SecurityPage'));
+const AboutPage = lazyRoute(() => import('./components/features/AboutPage'));
 const NotFound       = lazyRoute(() => import('./pages/NotFound'));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 const AdminMarketplaceReview = lazy(() => import('./pages/AdminMarketplaceReview'));
@@ -61,6 +66,11 @@ const PRERENDERED_ROUTES = {
   '/': LandingPage,
   '/download': DownloadPage,
   '/features/backtesting': BacktestingPage,
+  '/features/strategy-builder': StrategyBuilderPage,
+  '/features/paper-trading': PaperTradingPage,
+  '/integrations/exchanges': ExchangesPage,
+  '/security': SecurityPage,
+  '/about': AboutPage,
   '/marketplace': PublicMarketplace,
   '/legal/privacy': LegalPageRoute,
   '/legal/terms': LegalPageRoute,
@@ -463,6 +473,11 @@ export default function AppWrapper() {
         <Route path="/" element={<RootRoute />} />
         <Route path="/download" element={<Suspense fallback={PUBLIC_FALLBACK}><DownloadPage /></Suspense>} />
         <Route path="/features/backtesting" element={<Suspense fallback={PUBLIC_FALLBACK}><BacktestingPage /></Suspense>} />
+        <Route path="/features/strategy-builder" element={<Suspense fallback={PUBLIC_FALLBACK}><StrategyBuilderPage /></Suspense>} />
+        <Route path="/features/paper-trading" element={<Suspense fallback={PUBLIC_FALLBACK}><PaperTradingPage /></Suspense>} />
+        <Route path="/integrations/exchanges" element={<Suspense fallback={PUBLIC_FALLBACK}><ExchangesPage /></Suspense>} />
+        <Route path="/security" element={<Suspense fallback={PUBLIC_FALLBACK}><SecurityPage /></Suspense>} />
+        <Route path="/about" element={<Suspense fallback={PUBLIC_FALLBACK}><AboutPage /></Suspense>} />
         <Route path="/legal" element={<Navigate to="/legal/terms" replace />} />
         <Route path="/legal/privacy" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="privacy" /></Suspense>} />
         <Route path="/legal/terms" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="terms" /></Suspense>} />
