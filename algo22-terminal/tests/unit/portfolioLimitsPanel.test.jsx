@@ -61,7 +61,9 @@ describe('limitsFromForm', () => {
 describe('PortfolioLimitsPanel', () => {
   it('shows the stored limits and both books', async () => {
     render(<PortfolioLimitsPanel />);
-    expect((await screen.findByLabelText(/Daily loss/)).value).toBe('250');
+    // The field is on screen before the stored value arrives.
+    const dailyLoss = await screen.findByLabelText(/Daily loss/);
+    await waitFor(() => expect(dailyLoss.value).toBe('250'));
     expect(screen.getByLabelText(/Total exposure/).value).toBe('');
     expect(screen.getByText('Paper bots')).toBeTruthy();
     expect(screen.getByText('Live bots')).toBeTruthy();
