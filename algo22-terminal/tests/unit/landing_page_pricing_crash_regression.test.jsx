@@ -63,6 +63,7 @@ import { MemoryRouter } from 'react-router-dom';
 import LandingPage from '../../src/components/landing/LandingPage';
 import Pricing from '../../src/components/landing/Pricing';
 import { api } from '../../src/api';
+import { publicBillingApi } from '../../src/api/modules/publicBilling';
 
 /**
  * A `GET /api/billing/plans` response, in the shape `PricingService.get_localized_plans` returns.
@@ -134,7 +135,7 @@ describe('Landing Page & Pricing — the published plan contract', () => {
     // The DEFAULT is a failed read, so the suite's baseline is the offline fallback: the published
     // rupee list, labelled in rupees. A test that wants a localised catalogue says so.
     getPublicPlans = vi
-      .spyOn(api.billing, 'getPublicPlans')
+      .spyOn(publicBillingApi, 'getPublicPlans')
       .mockRejectedValue(new Error('offline'));
   });
 

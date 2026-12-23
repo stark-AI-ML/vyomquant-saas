@@ -65,6 +65,8 @@
  * verify their reads against real responses.
  */
 
+import { DOWNLOAD_CARDS } from './downloadCards';
+
 /**
  * §7's verdict vocabulary, minus 🔶.
  *
@@ -1817,21 +1819,17 @@ const SIGNAL_TRACE_FIELDS = [
  * is precisely the link being withdrawn.
  */
 const DOWNLOAD_READ = 'the browser fetching the artifact directly from the CDN';
-const RUN_IN_BROWSER = ' Run VyomQuant in the browser instead — the web platform is the '
-  + 'supported way to trade today.';
-
 const DOWNLOAD_FIELDS = [
   entry({
     page: PAGES.DOWNLOAD,
     field: 'windows',
-    label: 'Windows installer',
+    label: DOWNLOAD_CARDS.windows.label,
     requirement: '1.30',
     read: DOWNLOAD_READ,
     endpoint: 'GET /releases/windows/VyomQuant-Setup-0.1.0.exe',
     verdict: VERDICT.UNAVAILABLE,
     absence: ABSENCE.UNREPORTED,
-    reason: 'No Windows installer is published for this release, so there is nothing to '
-      + 'download here.' + RUN_IN_BROWSER,
+    reason: DOWNLOAD_CARDS.windows.reason,
     note: 'PUBLISHED as `VyomQuant_0.1.6_x64-setup.exe` under `/downloads/desktop-v0.1.6/`; '
       + 'the live '
       + 'url, byte count and SHA-256 are in `design/desktopReleases.js` and this reason is now '
@@ -1844,14 +1842,13 @@ const DOWNLOAD_FIELDS = [
   entry({
     page: PAGES.DOWNLOAD,
     field: 'macos',
-    label: 'macOS DMG',
+    label: DOWNLOAD_CARDS.macos.label,
     requirement: '1.30',
     read: DOWNLOAD_READ,
     endpoint: 'GET /releases/mac/VyomQuant-0.1.0-universal.dmg',
     verdict: VERDICT.UNAVAILABLE,
     absence: ABSENCE.UNREPORTED,
-    reason: 'No macOS build has been produced for this release, so there is nothing to '
-      + 'download here.' + RUN_IN_BROWSER,
+    reason: DOWNLOAD_CARDS.macos.reason,
     note: 'PUBLISHED as `VyomQuant_0.1.6_universal.dmg` (arm64 + x86_64) under '
       + '`/downloads/desktop-v0.1.6/`; url, byte count and SHA-256 in '
       + '`design/desktopReleases.js`. It is '
@@ -1863,14 +1860,13 @@ const DOWNLOAD_FIELDS = [
   entry({
     page: PAGES.DOWNLOAD,
     field: 'linuxAppImage',
-    label: 'Linux AppImage',
+    label: DOWNLOAD_CARDS.linuxAppImage.label,
     requirement: '1.30',
     read: DOWNLOAD_READ,
     endpoint: 'GET /releases/linux/VyomQuant-0.1.0.AppImage',
     verdict: VERDICT.UNAVAILABLE,
     absence: ABSENCE.UNREPORTED,
-    reason: 'No Linux AppImage has been produced for this release, so there is nothing to '
-      + 'download here.' + RUN_IN_BROWSER,
+    reason: DOWNLOAD_CARDS.linuxAppImage.reason,
     note: 'PUBLISHED as `VyomQuant_0.1.6_amd64.AppImage` under `/downloads/desktop-v0.1.6/`; '
       + 'url, '
       + 'byte count and SHA-256 in `design/desktopReleases.js`. Built on ubuntu-22.04 on '
@@ -1884,14 +1880,13 @@ const DOWNLOAD_FIELDS = [
   entry({
     page: PAGES.DOWNLOAD,
     field: 'linuxDeb',
-    label: 'Linux DEB package',
+    label: DOWNLOAD_CARDS.linuxDeb.label,
     requirement: '1.30',
     read: DOWNLOAD_READ,
     endpoint: 'GET /releases/linux/vyomquant_0.1.0_amd64.deb',
     verdict: VERDICT.UNAVAILABLE,
     absence: ABSENCE.UNREPORTED,
-    reason: 'No Debian package has been produced for this release, so there is nothing to '
-      + 'download here.' + RUN_IN_BROWSER,
+    reason: DOWNLOAD_CARDS.linuxDeb.reason,
     note: 'PUBLISHED as `VyomQuant_0.1.6_amd64.deb` under `/downloads/desktop-v0.1.6/`; url, '
       + 'byte '
       + 'count and SHA-256 in `design/desktopReleases.js`. An `.rpm` and an `.msi` are served '

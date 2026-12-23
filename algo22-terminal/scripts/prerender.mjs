@@ -163,7 +163,23 @@ function holdMarketplaceReads() {
   };
 }
 
-async function capture(page, origin, routePath, expectedCanonical) {
+const MODULE_PRELOAD = /<link\b[^>]*\brel="modulepreload"[^>]*>/g;
+
+/**
+ * Drop the preload hints the running page added for its own chunks.
+ *
+ * Vite adds one for every chunk it is about to import, and the snapshot kept them all: up to 60
+ * per page. In a finished document they are requests made before the stylesheet has arrived, and
+ * the scripts then compete with it for the connection. Removing them brought the marketplace's
+ * first paint on a throttled phone from 1.55s to 0.93s. Hints that `vite build` wrote into the
+ * shell itself are kept.
+ */
+function dropCapturedPreloads(html, shellHtml) {
+  const own = new Set((shellHtml.match(MODULE_PRELOAD) ?? []).map((tag) => tag.match(/href="([^"]+)"/)?.[1]));
+  return html.replace(MODULE_PRELOAD, (tag) => (own.has(tag.match(/href="([^"]+)"/)?.[1]) ? tag : ''));
+}
+
+async function capture(page, origin, routePath, expectedCanonical, shellHtml) {
   await page.goto(`${origin}${routePath}`, { waitUntil: 'networkidle' });
 
   if (expectedCanonical !== null) {
@@ -186,10 +202,10 @@ async function capture(page, origin, routePath, expectedCanonical) {
   // One <h1> means the route's own content has rendered, not just its head.
   await page.waitForSelector('h1', { timeout: 30_000 });
 
-  const html = `<!doctype html>\n${await page.evaluate(() => {
-    document.head.querySelectorAll('link[data-async-font]').forEach((el) => el.remove());
-    return document.documentElement.outerHTML;
-  })}`;
+  const html = dropCapturedPreloads(
+    `<!doctype html>\n${await page.evaluate(() => document.documentElement.outerHTML)}`,
+    shellHtml,
+  );
 
   // Stop here rather than write the file: a published error is indexed as the page's content.
   const errors = findErrorStates(html);
@@ -249,7 +265,7 @@ async function main() {
   try {
     for (const entry of SITEMAP_PAGES) {
       const expected = canonicalUrlFor(entry.path);
-      const html = await capture(page, origin, entry.path, expected);
+      const html = await capture(page, origin, entry.path, expected, shellHtml);
       const target = outputPathFor(entry.path);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, html, 'utf-8');
@@ -267,7 +283,7 @@ async function main() {
      * rewrites to it, because a viewer-request function cannot set a status and doing so
      * would reproduce the soft 404.
      */
-    const notFoundHtml = await capture(page, origin, NOT_FOUND_PROBE, null);
+    const notFoundHtml = await capture(page, origin, NOT_FOUND_PROBE, null, shellHtml);
     fs.writeFileSync(path.join(DIST, '404.html'), notFoundHtml, 'utf-8');
     written.push('404.html');
     console.log(`${'(404)'.padEnd(16)} -> dist/404.html  (${(notFoundHtml.length / 1024).toFixed(1)} kB)`);

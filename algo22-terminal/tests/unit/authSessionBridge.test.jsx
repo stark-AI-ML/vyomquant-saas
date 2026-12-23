@@ -92,28 +92,28 @@ describe('apiClient mirrors a restored session', () => {
     sessionStorage.clear();
     handler = null;
 
-    vi.doMock('../../src/supabase.js', () => ({
-      supabase: {
-        auth: {
-          // Captured so the test can fire the events supabase-js would.
-          onAuthStateChange: (cb) => {
-            handler = cb;
-            return { data: { subscription: { unsubscribe: () => {} } } };
-          },
-          signOut: vi.fn().mockResolvedValue({}),
-        },
-      },
-    }));
   });
 
   afterEach(() => {
-    vi.doUnmock('../../src/supabase.js');
     vi.resetModules();
     sessionStorage.clear();
   });
 
   const loadBridge = async () => {
     await import('../../src/apiClient.js');
+    // `supabase.js` makes this call when it is loaded; apiClient waits for it and never loads
+    // the client itself.
+    expect(handler, 'apiClient registered before there was a client').toBeNull();
+    const { announceAuthClient } = await import('../../src/auth/authClientReady.js');
+    announceAuthClient({
+      auth: {
+        // Captured so the test can fire the events supabase-js would.
+        onAuthStateChange: (cb) => {
+          handler = cb;
+          return { data: { subscription: { unsubscribe: () => {} } } };
+        },
+      },
+    });
     expect(handler, 'apiClient did not register an auth listener').toBeTypeOf('function');
     return handler;
   };

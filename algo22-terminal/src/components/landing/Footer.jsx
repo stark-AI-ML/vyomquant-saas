@@ -55,7 +55,7 @@ import { Globe, MonitorDown } from 'lucide-react'
 
 // LEGAL-01: the risk paragraph is single-sourced rather than literal JSX here,
 // and the cookie control makes the Privacy Policy's withdrawal promise real.
-import { SUMMARY_DISCLAIMER } from '../../legal/documents'
+import { SUMMARY_DISCLAIMER } from '../../legal/summary'
 // BRAND-01 — the footer lockup and the five verified profiles, on every public page.
 import SocialMediaLinks from '../brand/SocialMediaLinks'
 import VyomQuantLogo from '../brand/VyomQuantLogo'

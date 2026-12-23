@@ -106,6 +106,12 @@ describe('prerender wiring', () => {
     expect(main).not.toMatch(/hydrateRoot/);
   });
 
+  it('the app waits for the page code before it replaces a prerendered page', () => {
+    // Otherwise the visitor reads the page, sees it wiped to a loading screen, then sees it again.
+    const main = read(path.join(ROOT, 'src', 'main.jsx'));
+    expect(main).toMatch(/preloadPrerenderedRoute\(/);
+  });
+
   it('writes to the exact paths the CloudFront function will ask for', () => {
     // The function's PRERENDERED map and this script's outputPathFor() have to agree, or
     // the edge rewrites to a key the build never produced.
@@ -155,6 +161,17 @@ describe('prerendered document checks', () => {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 whenPrerendered('prerendered documents', () => {
+  it('preload only what the build itself asked for', () => {
+    // Hints captured from the running page (up to 60) delay the stylesheet, and with it the first
+    // paint. This is what made the marketplace slower when it was first prerendered.
+    const preloads = (html) => [...html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/g)]
+      .map(([tag]) => attr(tag, /href="([^"]+)"/));
+    const allowed = new Set(preloads(read(path.join(DIST, 'index.html'))));
+    for (const page of SITEMAP_PAGES) {
+      expect(preloads(read(documentFor(page.path))).filter((href) => !allowed.has(href)), page.path).toEqual([]);
+    }
+  });
+
   it('exist for every sitemap route, plus the 404', () => {
     for (const page of SITEMAP_PAGES) {
       expect(fs.existsSync(documentFor(page.path)), `${page.path} not prerendered`).toBe(true);
