@@ -332,3 +332,90 @@ describe('Billing page — starting a trial', () => {
     expect(screen.queryByTestId('billing-trial-cta-pro')).toBeNull();
   });
 });
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/billing.md). Visual only: no amount, price, trial
+  term or checkout path changes, and the cases above still pin every one of them.
+*/
+describe('Billing, Phase 4: text contrast, the cycle toggle and the receipt note', () => {
+  const classes = (el) => (el.getAttribute('class') || '').split(/\s+/);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.setItem('token', 'test-token');
+    getPlans.mockResolvedValue(PLANS);
+    getEntitlements.mockResolvedValue({
+      ...FREE_ENTITLEMENTS,
+      plan: 'pro',
+      display_name: 'Pro Quant',
+      renewal_date: '2027-01-04T00:00:00Z',
+      trial_consumed: true,
+      has_gateway_subscription: true,
+    });
+    getInvoices.mockResolvedValue([]);
+    getTrialEligibility.mockResolvedValue({ eligible: false, reason: null, message: null });
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('B-1: sets each plan description in the readable secondary token, not the muted one', async () => {
+    mount();
+    for (const text of ['Free plan', 'Trader plan', 'Pro Quant plan']) {
+      const el = await screen.findByText(text);
+      expect(classes(el)).toContain('text-content-secondary');
+      expect(classes(el)).not.toContain('text-content-muted');
+    }
+  });
+
+  it('B-1: sets the Renews label in the secondary token', async () => {
+    mount();
+    const label = await screen.findByText(/^Renews$/i);
+    expect(classes(label)).toContain('text-content-secondary');
+    expect(classes(label)).not.toContain('text-content-muted');
+  });
+
+  it('B-2: marks the selected billing cycle with the outlined wash, not a brand fill', async () => {
+    mount();
+    const monthly = await screen.findByRole('button', { name: 'Monthly' });
+    const annual = screen.getByRole('button', { name: 'Annual' });
+    expect(monthly.getAttribute('aria-pressed')).toBe('true');
+    expect(classes(monthly)).toEqual(expect.arrayContaining(['bg-brand-wash', 'text-brand', 'ring-brand']));
+    expect(classes(monthly)).not.toContain('bg-brand');
+
+    // The selected button carries an inset brand ring, so keyboard focus is an outline set
+    // outside it; a focus ring would only thicken the same inset ring.
+    expect(classes(monthly)).toEqual(
+      expect.arrayContaining(['focus-visible:outline-2', 'focus-visible:outline-offset-2', 'focus-visible:outline-brand']),
+    );
+    expect(classes(monthly)).not.toContain('focus-visible:ring-2');
+
+    fireEvent.click(annual);
+    expect(annual.getAttribute('aria-pressed')).toBe('true');
+    expect(classes(annual)).toContain('bg-brand-wash');
+    expect(classes(monthly)).not.toContain('bg-brand-wash');
+  });
+
+  it('B-3: words the receipt note for the customer and sets it in the secondary token', async () => {
+    getInvoices.mockResolvedValue([
+      {
+        id: 'a41f27c9-61b4-4d2f-9a07-7c1f5b0e3d88',
+        date: '2026-10-04T08:12:44Z',
+        amtUSD: null,
+        amtINR: 999,
+        status: 'paid',
+        currency: 'INR',
+        provider: 'razorpay',
+        providerPaymentId: 'pay_SyNtH3t1cId',
+        plan: 'pro',
+      },
+    ]);
+    mount();
+    const note = await screen.findByText(
+      'No receipt document is available for this charge. The payment reference beside the amount identifies it.',
+    );
+    expect(note.textContent).not.toMatch(/\/api\/|`/);
+    expect(classes(note)).toContain('text-content-secondary');
+  });
+});

@@ -32,7 +32,7 @@ The empty state is a Free account with no invoices. Real data is **unverified** 
 
 Looked at and **not changed here**. Two of these are decisions for the owner:
 - **D-1, plan buttons.** Each plan card's main button is brand-filled. For a Pro customer, that includes the Free card's "Start Automating", a downgrade, so the page shows two or three brand buttons. Which plan's button should be the brand one is a pricing decision, not a fix.
-- **D-2, developer text in the UI.** The receipt note reads "No receipt document is published for this charge. `GET /api/billing/invoices` reports no receipt or invoice URL, and Razorpay serves no self-service download for it, …". Rewording it is a wording change, so it needs the owner's approval.
+- **D-2, developer text in the UI.** The receipt note named an API endpoint to customers. **Approved and built as B-3:** it now reads "No receipt document is available for this charge. The payment reference beside the amount identifies it." The endpoint detail moved to the field's developer note in `design/pageFields.js`.
 - **Inset.** The page uses `p-5` (20px). Risk, Marketplace, Leaderboard, Copy Trading and TradingView use `p-6` (24px). That is a 4px difference, and I'm leaving it.
 - Figures and invoice ids are mono, and the amounts are right-aligned.
 - No overflow, and one h1.
@@ -44,6 +44,9 @@ Looked at and **not changed here**. Two of these are decisions for the owner:
 |---|---|
 | B-1 | The 15 text uses move to `text-content-secondary`. The allowance icon is unchanged. |
 | B-2 | The selected cycle uses `bg-brand-wash text-brand ring-1 ring-inset ring-brand`, the selected-filter look of `ds/FilterBar` and the Marketplace chips. `aria-pressed` and the behaviour are unchanged. |
+| B-3 | The receipt note is reworded as above (approved). |
+
+The selected cycle's keyboard focus is an outline outside the button, so it stays visible over the inset brand ring.
 
 ### Result of the mockup
 
