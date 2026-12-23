@@ -450,3 +450,54 @@ describe('SignalTrace connection indicator', () => {
     expect(status()).toBe(SIGNAL_REALTIME_STATES.CONNECTED);
   });
 });
+
+describe('Phase 4 (signal trace) — names, filter placement and the banner', () => {
+  beforeEach(() => {
+    mockClient.get.mockImplementation(async (url) => {
+      if (typeof url === 'string' && url.startsWith('/api/signal-trace/signals?')) {
+        return { signals: [signalRow()], total: 1, limit: 50, offset: 0 };
+      }
+      if (url === '/api/strategies') {
+        return { strategies: [{ id: STRATEGY_ID, name: 'Momentum Breakout' }], total: 1 };
+      }
+      return {};
+    });
+    mockStrategies.listDeployments.mockResolvedValue(listing([{ deployment_id: DEP_A, status: 'running' }]));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('S-1: the strategy column shows the name the strategies list reports', async () => {
+    await renderPage();
+    await waitFor(() => {
+      const cell = document.querySelector('tbody td[data-column-key="strategy"]');
+      expect(cell.textContent).toContain('Momentum Breakout');
+    });
+    expect(document.querySelector('tbody').textContent).not.toContain('Removed strategy');
+  });
+
+  it('S-2: the filters render in the header from lg, and in the body below it', async () => {
+    const first = await renderPage();
+    expect(document.querySelector('[data-region="signal-filters-mobile"]')).toBeNull();
+    first.unmount();
+
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: false, media: query, addEventListener() {}, removeEventListener() {},
+    }));
+    await renderPage();
+    const body = document.querySelector('[data-region="signal-filters-mobile"]');
+    expect(body).not.toBeNull();
+    expect(body.querySelector('#signal-trace-strategy')).not.toBeNull();
+    expect(document.querySelectorAll('#signal-trace-strategy')).toHaveLength(1);
+  });
+
+  it('S-3: the banner sentence is sans; the status word keeps mono', async () => {
+    await renderPage();
+    const banner = screen.getByTestId('signal-trace-connection');
+    expect(banner.classList.contains('font-mono')).toBe(false);
+    const spans = banner.querySelectorAll(':scope > span');
+    expect(spans[1].classList.contains('font-mono')).toBe(true);
+    expect(spans[2].classList.contains('font-mono')).toBe(false);
+  });
+});
