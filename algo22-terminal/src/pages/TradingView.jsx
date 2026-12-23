@@ -143,7 +143,8 @@ export default function TradingView() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    // The app shell gives the page no inset of its own; p-6 matches Risk Settings.
+    <div className="flex flex-col gap-5 p-6">
       <PageHeader title="TradingView alerts" subtitle="Trade a running strategy from TradingView alerts." />
 
       {newUrl ? <NewUrl url={newUrl} onDone={() => setNewUrl(null)} /> : null}
@@ -180,10 +181,10 @@ export default function TradingView() {
       >
         <ul className="flex flex-col gap-2">
           {(hooks.data?.webhooks || []).map((h) => (
-            <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-default bg-surface-inset p-3">
+            <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-default p-3">
               <div>
                 <div className="text-title font-semibold text-content-primary">{h.strategy_name || 'TradingView strategy'}</div>
-                <div className="text-micro text-content-muted">
+                <div className="text-micro text-content-secondary">
                   {h.last_alert_at ? `Last alert ${new Date(h.last_alert_at).toLocaleString()}` : 'No alerts yet'}
                 </div>
               </div>
@@ -218,7 +219,7 @@ export default function TradingView() {
               <span className={a.outcome === 'queued' ? 'text-content-primary' : 'text-status-warning'}>
                 {a.outcome}{a.reason ? ` · ${a.reason}` : ''}
               </span>
-              <span className="text-micro text-content-muted">{new Date(a.received_at).toLocaleString()}</span>
+              <span className="font-mono text-micro tabular-nums text-content-secondary">{new Date(a.received_at).toLocaleString()}</span>
             </li>
           ))}
         </ul>

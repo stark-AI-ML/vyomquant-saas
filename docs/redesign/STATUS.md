@@ -90,7 +90,12 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Follow cards sit on the panel surface, so the red Stop button passes contrast (was 4.1:1 on the inset fill).
     - The page has a 24px inset.
     - Audit: `inventory/copy-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: TradingView (same missing inset), then Billing and the rest.
+  - [ ] TradingView (PR open):
+    - The alert-URL details and alert times are readable (were 2.77:1 dark, 4.26:1 light).
+    - Alert-URL cards sit on the panel surface, so the red Revoke button passes contrast (was 4.1:1).
+    - The page has a 24px inset, and each alert time is mono.
+    - Audit: `inventory/tradingview.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Billing, Profile, Support, Notifications, then download and blog. Billing and Profile use a 20px inset (`p-5`), to look at there.
 
 ## Decisions
 
