@@ -48,13 +48,11 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - On the detail page, cards stack on a phone, all 16 tabs are reachable, and 31 low-contrast text colours are fixed.
     - The detail page no longer sets mono page-wide; figures keep it.
     - Audit: `inventory/strategies.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Backtester (PR open):
-    - The six headline figures wrap (3 × 2 at 1440, one row only on a very wide panel) instead of overlapping.
-    - Below 1024px the page is one column; the form is no longer a 200px strip at 768.
-    - Saved runs span the full width, so Delete is visible at 1440.
-    - Help and error text in the market and interval pickers is sans (shared with the Strategy Builder); symbols keep mono.
-    - Audit: `inventory/backtester.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
+  - [ ] Live Trading (PR open):
+    - The selected deployment, the one Stop deployment acts on, is marked in the table: a tinted row, a brand bar and `aria-current` (new optional `ds/DataTable` `selectedRowId`).
+    - The Execution attribution and Position and risk figures wrap with their panel width (4 + 3 at 1440), so labels stay on one line and figures line up.
+    - Audit: `inventory/live-trading.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
 
 ## Decisions
 

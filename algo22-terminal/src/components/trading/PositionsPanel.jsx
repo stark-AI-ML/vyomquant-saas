@@ -142,7 +142,7 @@ const LivePositionFigure = memo(function LivePositionFigure({
       format={format}
       precision={precision}
       hint={hint}
-      className="flex-1"
+      className="min-w-0"
       data-region={region}
     />
   );
@@ -235,56 +235,57 @@ export function PositionsPanel({
           </Alert>
         )}
 
-        {/* ONE container, one row, `flex-1` from a zero basis so the slots are equally
-            weighted — which is what "one row of equally-weighted figures" means. Not
-            `grid-cols-*` above 4: Tailwind v4 emits a utility only where the source asks
-            for it and this build's stylesheet carries no bare `grid-cols-5` and up, so it
-            would compile to nothing (design.md §1.2).
+        {/* Phase 4 (live trading, L-2): the figures are a grid that wraps with the width of
+            its own container — 2, 3, then 4 across, and one row of seven only from an 80rem
+            row. Seven `flex-1` slots wrapped "Realised P&L (account, today)" onto two or
+            three lines and pushed its figure below its neighbours'.
 
             `page` is what decides whether this panel OWNS the tier container. A page whose
             tier is split across more than one panel supplies the container itself and passes
             `tier` alone, so that Property 4's "exactly one container per tier" claim cannot
             be broken by two panels each declaring the same tier. */}
-        <div
-          {...(page === undefined
-            ? {}
-            : { [TIER_PAGE_ATTRIBUTE]: page, [TIER_ATTRIBUTE]: tier })}
-          className="flex min-w-0 items-start gap-4"
-        >
-          {slots.map((slot) => {
-            const valueField = LIVE_FIELD_BY_SLOT[slot.key];
-            const read = readReported(slot.value);
+        <div className="@container min-w-0">
+          <div
+            {...(page === undefined
+              ? {}
+              : { [TIER_PAGE_ATTRIBUTE]: page, [TIER_ATTRIBUTE]: tier })}
+            className="grid min-w-0 grid-cols-2 items-start gap-4 @xl:grid-cols-3 @4xl:grid-cols-4 @7xl:grid-cols-7"
+          >
+            {slots.map((slot) => {
+              const valueField = LIVE_FIELD_BY_SLOT[slot.key];
+              const read = readReported(slot.value);
 
-            return valueField === undefined ? (
-              <Metric
-                key={slot.key}
-                tier={tier}
-                label={slot.label}
-                value={slot.value}
-                format={slot.format}
-                precision={slot.precision}
-                hint={slot.hint}
-                className="flex-1"
-                data-region={slot.key}
-              />
-            ) : (
-              <LivePositionFigure
-                key={slot.key}
-                label={slot.label}
-                tier={tier}
-                format={slot.format}
-                precision={slot.precision}
-                hint={slot.hint}
-                region={slot.key}
-                symbol={symbol}
-                environment={environment}
-                syncedAt={syncedAt}
-                valueField={valueField}
-                seeded={read.available ? read.value : null}
-                reason={read.reason ?? undefined}
-              />
-            );
-          })}
+              return valueField === undefined ? (
+                <Metric
+                  key={slot.key}
+                  tier={tier}
+                  label={slot.label}
+                  value={slot.value}
+                  format={slot.format}
+                  precision={slot.precision}
+                  hint={slot.hint}
+                  className="min-w-0"
+                  data-region={slot.key}
+                />
+              ) : (
+                <LivePositionFigure
+                  key={slot.key}
+                  label={slot.label}
+                  tier={tier}
+                  format={slot.format}
+                  precision={slot.precision}
+                  hint={slot.hint}
+                  region={slot.key}
+                  symbol={symbol}
+                  environment={environment}
+                  syncedAt={syncedAt}
+                  valueField={valueField}
+                  seeded={read.available ? read.value : null}
+                  reason={read.reason ?? undefined}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </Panel>
