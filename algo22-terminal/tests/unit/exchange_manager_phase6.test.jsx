@@ -410,4 +410,35 @@ describe('Phase 6B ExchangeManager Contract & Lifecycle Test Suite', () => {
     expect(screen.queryAllByLabelText('Active bots: not available')).toHaveLength(0);
     expect(screen.getAllByText('0').length).toBeGreaterThan(0);
   });
+
+  // Phase 4, E-1: the card header lays out the same whatever the venue's name. Below 36rem of
+  // card width the name and status take the first row; from 36rem they share it with the actions.
+  it('Phase 4 E-1: every connection card header wraps the same way', async () => {
+    api.exchange.getSupported.mockResolvedValue(mockSupportedExchanges);
+    api.exchange.list.mockResolvedValue(mockConnectedExchanges);
+    render(<ExchangeManager />);
+    await screen.findByText('BINANCE');
+    const statuses = Array.from(document.querySelectorAll('[data-exchange]'));
+    expect(statuses).toHaveLength(2);
+    for (const status of statuses) {
+      expect(status.className).toMatch(/(^|\s)basis-full(\s|$)/);
+      expect(status.className).toMatch(/@xl:basis-0/);
+      // The card is the nearest size container around the status, and the header row the
+      // status sits in is inside it, so `@xl:` measures the card.
+      const card = status.closest('[class~="@container"]');
+      expect(card).not.toBeNull();
+      expect(card).not.toBe(status.parentElement);
+      expect(card.contains(status.parentElement)).toBe(true);
+    }
+  });
+
+  // Phase 4, E-2: the connection date is a timestamp, so it is set in mono (plan Q4).
+  it('Phase 4 E-2: sets the Connected date in mono', async () => {
+    api.exchange.getSupported.mockResolvedValue(mockSupportedExchanges);
+    api.exchange.list.mockResolvedValue(mockConnectedExchanges);
+    render(<ExchangeManager />);
+    const date = await screen.findByText(new Date('2026-08-20T12:00:00Z').toLocaleDateString());
+    expect(date.className).toMatch(/\bfont-mono\b/);
+    expect(date.className).toMatch(/\btabular-nums\b/);
+  });
 });
