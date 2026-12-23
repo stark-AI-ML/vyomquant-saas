@@ -442,6 +442,7 @@ import {
 import { Alert } from '../components/ds/Alert';
 import { CommandButton } from '../components/ds/CommandButton';
 import { SUBSCRIPTION_CONTROL, subscriptionControlFor } from '../lib/billingControls';
+import { trackPurchase, trackTrialStarted } from '../analytics/funnel';
 import { planOffersTrial, resolveTrialState, trialOfferCopy } from '../lib/trialState';
 import { DataTable } from '../components/ds/DataTable';
 import { Metric, NotAvailableMarker } from '../components/ds/Metric';
@@ -1346,6 +1347,9 @@ export default function Billing() {
             already landed, this refresh shows it, and if it has not, the trader sees the
             plan they still have rather than one the server has not granted.
           */
+          const bought = { plan: planId, interval: checkoutInterval };
+          if (data.is_trial === true) trackTrialStarted(bought);
+          else trackPurchase({ product: 'plan', ...bought });
           setNotice({ severity: 'info', message: outcome.message });
           refreshSubscription();
         } else if (outcome.status === CheckoutOutcome.DISMISSED) {

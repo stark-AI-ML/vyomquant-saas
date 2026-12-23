@@ -55,6 +55,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { CANONICAL_ORIGIN, isPrivatePath } from '../src/seo/canonical.js';
+import { visibleText } from '../src/seo/prerenderedChecks.js';
+import { documentPathFor } from './lib/prerenderRoutes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITEMAP = path.join(ROOT, 'public', 'sitemap.xml');
@@ -104,22 +106,36 @@ function setupInstructions() {
     '         Name:  INDEXNOW_KEY',
     '         Value: the key from step 1',
     '',
-    '  3. Add the environment variable to the deploy job that runs this script:',
+    '  3. Deploy the frontend. 06-frontend-deploy.yml writes the ownership file before the S3',
+    `     sync, so that https://${HOST}/<key>.txt is readable, and submits afterwards.`,
     '',
-    '       env:',
-    '         INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}',
-    '',
-    '  4. The deploy must run `--write-key-file` BEFORE syncing dist/ to S3, so that',
-    `     https://${HOST}/<key>.txt is readable. IndexNow verifies ownership by`,
-    '     fetching that file; if it 404s, every submission is rejected.',
-    '',
-    '  5. Optionally register the same key in Bing Webmaster Tools. Registration is not',
+    '  4. Optionally register the same key in Bing Webmaster Tools. Registration is not',
     '     required for submission to be accepted, but it is where the results surface.',
     '',
     'Until then this script is a no-op, which is the correct state for an integration',
     'whose credential does not exist yet. See docs/seo/INDEXNOW.md.',
     '',
   ].join('\n');
+}
+
+/** The visible text of a page in `dist/`, or nothing when it has not been prerendered. */
+function pageText(url) {
+  const file = path.join(DIST, documentPathFor(new URL(url).pathname));
+  return fs.existsSync(file) ? visibleText(fs.readFileSync(file, 'utf-8')) : '';
+}
+
+/**
+ * Whether the ownership file is live. Without it IndexNow discards every submission, and the only
+ * sign is a status code nobody looks up.
+ */
+async function keyFileProblem(key) {
+  try {
+    const response = await fetch(`${CANONICAL_ORIGIN}/${key}.txt`, { signal: AbortSignal.timeout(20_000) });
+    if (response.status !== 200) return `HTTP ${response.status}`;
+    return (await response.text()).trim() === key ? null : 'it does not contain the key';
+  } catch (error) {
+    return error.message;
+  }
 }
 
 /**
@@ -143,11 +159,10 @@ function urlsFromSitemap() {
     const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(block);
     entries.push({
       url: loc[1].trim(),
-      // The digest is what decides "has this changed". `lastmod` is the only per-URL
-      // freshness fact the sitemap carries, so it is the honest input: a page with no
-      // lastmod is submitted once and then left alone until it gains one.
+      // The digest is what decides "has this changed": the sitemap's date, and the page's own
+      // words when it has been prerendered. Asset names change on every build and are not words.
       digest: crypto.createHash('sha256')
-        .update(`${loc[1].trim()}|${lastmod === null ? '' : lastmod[1].trim()}`)
+        .update(`${loc[1].trim()}|${lastmod === null ? '' : lastmod[1].trim()}|${pageText(loc[1].trim())}`)
         .digest('hex')
         .slice(0, 16),
     });
@@ -323,6 +338,13 @@ async function main() {
     if (toSubmit.length > 20) console.log(`  … and ${toSubmit.length - 20} more`);
     console.log('\nPass --submit to send.');
     return;
+  }
+
+  const notServed = await keyFileProblem(key);
+  if (notServed !== null) {
+    console.error(`REFUSING TO SUBMIT: the ownership file ${redact(key)}.txt is not being served `
+      + `(${notServed}). Run --write-key-file before the S3 sync.`);
+    process.exit(1);
   }
 
   let allOk = true;

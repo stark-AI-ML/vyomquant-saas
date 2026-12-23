@@ -54,7 +54,8 @@ import {
   assertNoPublicPageIsBlocked,
   parseRobotsGroups,
 } from '../src/seo/crawlers.js';
-import { checkLinks, findErrorStates } from '../src/seo/prerenderedChecks.js';
+import { checkLinks, checkStructuredData, findErrorStates } from '../src/seo/prerenderedChecks.js';
+import { documentPathFor, prerenderRoutes } from './lib/prerenderRoutes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -315,11 +316,11 @@ function checkSitemap(xml, label) {
     }
   }
 
-  const expected = SITEMAP_PAGES.map((p) => p.url);
+  const expected = prerenderRoutes().map((p) => p.url);
   if (locs.length !== expected.length || locs.some((loc, i) => loc !== expected[i])) {
     critical(`${label}: drift from src/seo/canonical.js`,
-      `sitemap has [${locs.join(', ')}]; SITEMAP_PAGES expects [${expected.join(', ')}]`);
-  } else pass(`${label}: matches SITEMAP_PAGES`, `${locs.length} URLs`);
+      `sitemap has [${locs.join(', ')}]; expected [${expected.join(', ')}]`);
+  } else pass(`${label}: lists every public page`, `${locs.length} URLs`);
 
   const apexHits = xml.match(APEX_URL);
   if (apexHits !== null) {
@@ -550,9 +551,8 @@ function checkHeadings() {
 function checkPrerendered() {
   const documents = new Map();
   const missing = [];
-  for (const { path: route } of SITEMAP_PAGES) {
-    const file = route === '/' ? 'home/index.html' : `${route.slice(1)}/index.html`;
-    const html = readOrNull(path.join(DIST, file));
+  for (const { path: route } of prerenderRoutes()) {
+    const html = readOrNull(path.join(DIST, documentPathFor(route)));
     if (html === null) missing.push(route);
     else documents.set(route, html);
   }
@@ -571,6 +571,9 @@ function checkPrerendered() {
       critical(`prerendered ${route}: canonical`,
         `expected exactly "${expected}", found [${canonicals.map((m) => m[1]).join(', ')}]`);
     }
+    for (const problem of checkStructuredData(html, expected)) {
+      critical(`prerendered ${route}: structured data`, problem);
+    }
     for (const error of findErrorStates(html)) {
       critical(`prerendered ${route}: error state`, `${error} would be indexed as page content`);
     }
@@ -581,7 +584,7 @@ function checkPrerendered() {
   for (const orphan of orphans) {
     critical('prerendered links: orphan', `${orphan} is in the sitemap and no public page links to it`);
   }
-  pass('prerendered documents checked', `${documents.size} pages: canonical, error states, links`);
+  pass('prerendered documents checked', `${documents.size} pages: canonical, structured data, error states, links`);
 }
 
 /* ── report ───────────────────────────────────────────────────────────────── */

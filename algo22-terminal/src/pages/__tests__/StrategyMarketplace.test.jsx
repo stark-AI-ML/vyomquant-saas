@@ -483,6 +483,8 @@ describe('StrategyMarketplace transport (Requirements 20.2, 20.10)', () => {
       '../design/apiErrors',
       '../design/errorCopy',
       '../design/subscriptionState',
+      // Consent-gated conversion events through the GA tag. No request of its own.
+      '../analytics/funnel',
       '../hooks/usePanelState',
       // AUTO-REFRESH-01: only the REFRESH cadence constants; it issues no request (the poll
       // re-runs the reader usePanelState was given, which is still `../api`'s).

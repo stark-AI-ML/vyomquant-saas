@@ -7,7 +7,7 @@ import './App.css';
 // Imported here and not from index.css: Tailwind inlines that file's imports without rebasing url().
 import './styles/fonts.css';
 
-// Initialize Sentry dynamically after first paint so @sentry/react (tracing + replay)
+// Initialize Sentry dynamically after first paint so it
 // stays out of the critical public entry bundle.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
 const isDummySentry = !sentryDsn ||
@@ -17,18 +17,9 @@ const isDummySentry = !sentryDsn ||
 
 if (!isDummySentry) {
   const loadSentry = () => {
-    import("@sentry/react").then((Sentry) => {
-      Sentry.init({
-        dsn: sentryDsn,
-        integrations: [
-          Sentry.browserTracingIntegration(),
-          Sentry.replayIntegration(),
-        ],
-        tracesSampleRate: 1.0,
-        replaysSessionSampleRate: 0.1,
-        replaysOnErrorSampleRate: 1.0,
-      });
-    }).catch(() => {});
+    import("./observability/initSentry")
+      .then(({ initSentry }) => initSentry(sentryDsn, import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE))
+      .catch(() => {});
   };
   if (typeof window !== "undefined" && "requestIdleCallback" in window) {
     window.requestIdleCallback(loadSentry, { timeout: 3000 });

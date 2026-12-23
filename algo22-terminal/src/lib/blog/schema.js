@@ -92,7 +92,7 @@ export function readingTimeFor(source) {
  * the whole list, not one error per build.
  *
  * @param {object} frontmatter
- * @param {{filename?: string, knownCategories?: string[]}} [context]
+ * @param {{filename?: string, knownCategories?: string[], knownAuthors?: string[]}} [context]
  * @returns {string[]} empty when valid
  */
 export function validateArticle(frontmatter, context = {}) {
@@ -136,6 +136,13 @@ export function validateArticle(frontmatter, context = {}) {
     problems.push(
       `${where}category '${frontmatter.category}' is not in the registry `
       + `(${context.knownCategories.join(', ')})`,
+    );
+  }
+
+  if (context.knownAuthors && typeof frontmatter.author === 'string'
+      && !context.knownAuthors.includes(frontmatter.author)) {
+    problems.push(
+      `${where}author '${frontmatter.author}' is not in the registry (src/lib/blog/authors.js)`,
     );
   }
 

@@ -67,6 +67,16 @@ vi.mock('../../../src/api', async () => {
   return { api, endpoints: api, default: api, isAuthenticated, getToken };
 });
 
+const { funnel, runRazorpayCheckout } = vi.hoisted(() => ({
+  funnel: { trackTrialStarted: vi.fn(), trackPurchase: vi.fn() },
+  runRazorpayCheckout: vi.fn(),
+}));
+vi.mock('../../../src/analytics/funnel', () => funnel);
+vi.mock('../../../src/utils/razorpayCheckout', async (original) => ({
+  ...(await original()),
+  runRazorpayCheckout,
+}));
+
 import Billing from '../../../src/pages/Billing';
 
 const {
@@ -213,6 +223,32 @@ describe('Billing page — starting a trial', () => {
       tier: 'pro',
       start_trial: true,
     });
+  });
+
+  it('counts a trial or a purchase only after the payment is verified', async () => {
+    const press = async (name) => {
+      const { unmount } = mount();
+      fireEvent.click((await screen.findAllByRole('button', { name }))[0]);
+      await waitFor(() => expect(runRazorpayCheckout).toHaveBeenCalled());
+      await waitFor(() => expect(screen.getByText('outcome text')).toBeTruthy());
+      unmount();
+    };
+    const TRIAL = /start (your )?10-day trial/i;
+
+    runRazorpayCheckout.mockResolvedValue({ status: 'dismissed', message: 'outcome text' });
+    await press(TRIAL);
+    expect(funnel.trackTrialStarted).not.toHaveBeenCalled();
+
+    runRazorpayCheckout.mockResolvedValue({ status: 'verified', message: 'outcome text' });
+    await press(TRIAL);
+    expect(funnel.trackTrialStarted).toHaveBeenCalledExactlyOnceWith({ plan: 'starter', interval: 'month' });
+    expect(funnel.trackPurchase).not.toHaveBeenCalled();
+
+    // Asked for a trial, given an ordinary checkout: that is a purchase.
+    createCheckout.mockResolvedValue({ provider: 'razorpay', is_trial: false, order_id: 'order_1', key_id: 'rzp_live_x' });
+    await press(TRIAL);
+    expect(funnel.trackPurchase).toHaveBeenCalledExactlyOnceWith({ product: 'plan', plan: 'starter', interval: 'month' });
+    expect(funnel.trackTrialStarted).toHaveBeenCalledTimes(1);
   });
 
   it('states the trial charge and the price that follows it, in one sentence', async () => {

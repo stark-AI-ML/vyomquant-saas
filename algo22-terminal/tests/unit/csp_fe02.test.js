@@ -341,8 +341,10 @@ describe('FE-02: src/bootstrap.js reproduces the old inline scripts behaviour', 
     expect(document.querySelector('script[src*="sentry-cdn.com"]')).toBeNull();
 
     const main = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'main.jsx'), 'utf8');
-    expect(main).toMatch(/import\(\s*["']@sentry\/react["']\s*\)/);
-    expect(main).toMatch(/Sentry\.init\(\s*\{\s*dsn:\s*sentryDsn/);
+    const init = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'observability', 'initSentry.js'), 'utf8');
+    expect(init).toMatch(/from '@sentry\/react'/);
+    expect(init).toMatch(/\binit\(\{ dsn,/);
+    expect(main).toMatch(/import\("\.\/observability\/initSentry"\)[\s\S]*initSentry\(sentryDsn/);
     expect(main).toMatch(/if\s*\(\s*!isDummySentry\s*\)/);
   });
 });

@@ -1,7 +1,7 @@
 # IndexNow
 
-**Status: implemented and switched off.** No key exists, so `scripts/submit-indexnow.mjs`
-is a deliberate no-op. Nothing has been submitted to any search engine.
+**Status: wired into the frontend deploy, and off until a key exists.** Without the `INDEXNOW_KEY`
+secret both deploy steps print the setup instructions and do nothing. Nothing has been submitted to any search engine.
 
 **Canonical host:** `https://www.vyomquant.in`
 **Script:** `algo22-terminal/scripts/submit-indexnow.mjs`
@@ -42,26 +42,14 @@ made-up value buys nothing except a log line that looks like success.
    | Name | `INDEXNOW_KEY` |
    | Value | the key from step 1 |
 
-3. **Expose it to the deploy job** that runs the script:
+3. **Deploy the frontend.** `06-frontend-deploy.yml` does the rest: it writes the ownership file
+   into `dist/` before the S3 sync, and submits the changed pages after the CloudFront invalidation.
+   The submission step cannot fail a deploy, so read its log the first time.
 
-   ```yaml
-   env:
-     INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-   ```
+   IndexNow verifies ownership by fetching `https://www.vyomquant.in/<key>.txt`. The script fetches
+   it first and refuses to submit if it is not served.
 
-4. **Write the ownership proof before syncing to S3:**
-
-   ```bash
-   npm run build
-   node scripts/submit-indexnow.mjs --write-key-file   # writes dist/<key>.txt
-   # ... then aws s3 sync dist/ ...
-   node scripts/submit-indexnow.mjs --submit
-   ```
-
-   IndexNow verifies ownership by fetching `https://www.vyomquant.in/<key>.txt`. **If that
-   file 404s, every submission is rejected.** Order matters: write, deploy, then submit.
-
-5. **Optionally register the key in Bing Webmaster Tools.** Not required for a submission to
+4. **Optionally register the key in Bing Webmaster Tools.** Not required for a submission to
    be accepted, but it is where the results become visible.
 
 ### Why the key file goes to `dist/` and not `public/`
@@ -114,26 +102,13 @@ differences are sent.
 | State file corrupt | treated as "submit everything once" |
 | A batch was refused | **state not updated**, so the next run retries |
 
-The digest covers the URL plus its `lastmod` — the only per-URL freshness fact the sitemap
-carries. A page with no `lastmod` is therefore submitted once and then left alone, which is
-the honest consequence of not inventing modification timestamps for pages that have none.
+The digest covers the URL, its `lastmod`, and the visible text of the prerendered page. New words are
+a change; a rebuild that only renames assets is not.
 
 ### Persisting state in CI
 
-The state file is gitignored, so a fresh runner has none and would resubmit everything.
-Either cache it:
-
-```yaml
-- uses: actions/cache@v4
-  with:
-    path: algo22-terminal/.indexnow-state.json
-    key: indexnow-state-${{ github.sha }}
-    restore-keys: indexnow-state-
-```
-
-…or accept one full resubmission per deploy, which for seven URLs is well inside any limit.
-**Caching it is the right choice only once the blog has real volume**; until then the cache
-is more moving parts than the problem deserves.
+The state file is gitignored, so the workflow keeps it in the Actions cache (`indexnow-state-`). If the
+cache is lost, the next deploy resubmits every page once.
 
 ## 5. Retries
 
@@ -167,6 +142,3 @@ has decided the key must be there.
 1. **No key has been generated.** Until step 2 above is done, this does nothing.
 2. **No submission has ever been made**, so no acceptance has been observed. Nothing in this
    document should be read as evidence that any engine has crawled or indexed anything.
-3. **Not wired into a workflow yet.** Deliberate: wiring a step that cannot work is how a
-   permanently skipped step gets normalised. It goes into `06-frontend-deploy.yml` in the
-   same change that adds the secret.

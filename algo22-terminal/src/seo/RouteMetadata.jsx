@@ -29,16 +29,29 @@
  * it in a quieter form.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import {
+  CANONICAL_ORIGIN,
   OG_LOCALE,
   canonicalUrlFor,
   isPrivatePath,
+  normalisePath,
   pageMetaFor,
   shareImageFor,
 } from './canonical.js';
+import { serialiseJsonLd, structuredDataFor } from './structuredData.js';
+
+/** Marks the one JSON-LD block that belongs to the route. The site-wide ones are in index.html. */
+const ROUTE_JSON_LD = 'data-route-json-ld';
+
+/**
+ * Metadata supplied by a page the static table cannot describe, keyed by path. Blog pages take
+ * theirs from frontmatter, which lives in the lazy blog chunk; importing it here would put every
+ * article in the entry bundle.
+ */
+const provided = new Map();
 
 /** index.html's build-time values, captured once so they can be restored. */
 let defaults = null;
@@ -48,6 +61,8 @@ function captureDefaults() {
   defaults = {
     title: document.title,
     description: readMeta('name', 'description'),
+    imageWidth: readMeta('property', 'og:image:width'),
+    imageHeight: readMeta('property', 'og:image:height'),
   };
   return defaults;
 }
@@ -78,6 +93,27 @@ function removeMeta(attribute, value) {
   if (el !== null) el.remove();
 }
 
+function setOrRemoveMeta(attribute, value, content) {
+  if (content) setMeta(attribute, value, content);
+  else removeMeta(attribute, value);
+}
+
+/** Write the route's JSON-LD, or remove the block when there is nothing to describe. */
+function setJsonLd(data) {
+  let script = document.head.querySelector(`script[${ROUTE_JSON_LD}]`);
+  if (data === null) {
+    if (script !== null) script.remove();
+    return;
+  }
+  if (script === null) {
+    script = document.createElement('script');
+    script.setAttribute('type', 'application/ld+json');
+    script.setAttribute(ROUTE_JSON_LD, '');
+    document.head.appendChild(script);
+  }
+  script.textContent = serialiseJsonLd(data);
+}
+
 /** Point `<link rel="canonical">` at `url`, or remove it when there is no canonical. */
 function setCanonical(url) {
   let link = document.head.querySelector('link[rel="canonical"]');
@@ -101,8 +137,9 @@ function setCanonical(url) {
  */
 export function applyRouteMetadata(pathname) {
   const fallback = captureDefaults();
-  const meta = pageMetaFor(pathname);
-  const canonical = canonicalUrlFor(pathname);
+  const supplied = provided.get(normalisePath(pathname)) ?? null;
+  const meta = supplied ?? pageMetaFor(pathname);
+  const canonical = supplied === null ? canonicalUrlFor(pathname) : supplied.canonical;
 
   // A known public page gets its own title and description; anything else keeps
   // index.html's, which is the only honest default for a page this table does not
@@ -146,7 +183,13 @@ export function applyRouteMetadata(pathname) {
    * Set unconditionally, including on unknown and private paths -- see `shareImageFor`
    * for why that differs from the canonical's deliberate `null`.
    */
-  const share = shareImageFor(pathname);
+  const ownImage = supplied?.image ? supplied.image : null;
+  const share = ownImage === null
+    ? shareImageFor(pathname)
+    : { url: `${CANONICAL_ORIGIN}${ownImage}`, alt: supplied.imageAlt };
+  // The declared size is the brand card's. Beside another image it would be a false statement.
+  setOrRemoveMeta('property', 'og:image:width', ownImage === null ? fallback.imageWidth : '');
+  setOrRemoveMeta('property', 'og:image:height', ownImage === null ? fallback.imageHeight : '');
   setMeta('property', 'og:image', share.url);
   setMeta('property', 'og:image:alt', share.alt);
   setMeta('property', 'twitter:image', share.url);
@@ -160,6 +203,17 @@ export function applyRouteMetadata(pathname) {
    * cannot drift out of the set that is maintained.
    */
   setMeta('property', 'og:locale', OG_LOCALE);
+
+  // Removed as well as written, so an article's dates cannot follow the reader to the next page.
+  const article = supplied?.article ?? null;
+  setMeta('property', 'og:type', article === null ? 'website' : 'article');
+  setOrRemoveMeta('property', 'article:published_time', article?.publishedTime);
+  setOrRemoveMeta('property', 'article:modified_time', article?.modifiedTime);
+  setOrRemoveMeta('property', 'article:section', article?.section);
+
+  // No canonical means no URL to describe: a private route, a 404, a draft.
+  if (canonical === null) setJsonLd(null);
+  else setJsonLd(supplied?.structuredData ?? structuredDataFor(pathname));
 
   /*
    * `noindex` on the private areas, and ONLY on an affirmative match.
@@ -177,6 +231,8 @@ export function applyRouteMetadata(pathname) {
    */
   if (isPrivatePath(pathname)) {
     setMeta('name', 'robots', 'noindex, nofollow');
+  } else if (supplied?.noindex) {
+    setMeta('name', 'robots', 'noindex');
   } else {
     removeMeta('name', 'robots');
   }
@@ -185,6 +241,32 @@ export function applyRouteMetadata(pathname) {
 /** Reset the captured defaults. Tests only; the real page captures once per load. */
 export function resetMetadataDefaultsForTests() {
   defaults = null;
+  provided.clear();
+}
+
+/**
+ * Describe the current page from the page itself. For routes missing from `PUBLIC_PAGES`.
+ *
+ * Registered by path as well as applied, so it holds whichever effect runs first: this one, or
+ * `RouteMetadata`'s below. `metadata` is `null` when the page has nothing to say.
+ *
+ * @param {object | null} metadata See `blogMetadata.js`.
+ */
+export function usePageMetadata(metadata) {
+  const { pathname } = useLocation();
+  // By value: callers build the object during render, so its identity changes every time.
+  const key = JSON.stringify(metadata);
+  const stable = useMemo(() => JSON.parse(key), [key]);
+
+  useEffect(() => {
+    if (stable === null) return undefined;
+    const path = normalisePath(pathname);
+    provided.set(path, stable);
+    applyRouteMetadata(path);
+    return () => {
+      provided.delete(path);
+    };
+  }, [pathname, stable]);
 }
 
 export default function RouteMetadata() {

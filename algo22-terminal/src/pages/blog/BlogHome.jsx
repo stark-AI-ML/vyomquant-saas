@@ -22,6 +22,8 @@ import { Link } from 'react-router-dom';
 import { activeCategories, publishedArticles } from '../../lib/blog/index.js';
 import { categoryBySlug } from '../../lib/blog/categories.js';
 import { ArticleCard, BlogFooter, BlogNav, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import { blogHomeMetadata } from '../../seo/blogMetadata.js';
+import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import ArticleSearch from '../../components/blog/ArticleSearch.jsx';
 import '../../components/blog/blog.css';
 
@@ -58,6 +60,7 @@ export default function BlogHome() {
   const articles = publishedArticles();
   const categories = activeCategories();
   const [featured, ...rest] = articles;
+  usePageMetadata(blogHomeMetadata(articles.length));
 
   return (
     <div className="vq-blog" data-theme="light">

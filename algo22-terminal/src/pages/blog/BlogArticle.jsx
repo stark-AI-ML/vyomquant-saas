@@ -24,6 +24,9 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 
 import { articleBySlug, relatedArticles } from '../../lib/blog/index.js';
 import { categoryBySlug } from '../../lib/blog/categories.js';
+import { authorByName } from '../../lib/blog/authors.js';
+import { blogArticleMetadata } from '../../seo/blogMetadata.js';
+import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import { activeTocId, extractToc, readingProgress } from '../../lib/blog/toc.js';
 import { ArticleCard, BlogFooter, BlogNav, Breadcrumbs, SkipLink } from '../../components/blog/BlogChrome.jsx';
 import { mdxComponents } from '../../components/blog/mdxComponents.jsx';
@@ -54,6 +57,8 @@ function TocList({ entries, activeId, idPrefix }) {
 export default function BlogArticle() {
   const { slug } = useParams();
   const article = articleBySlug(slug, { includeDrafts: import.meta.env.DEV });
+
+  usePageMetadata(article === null ? null : blogArticleMetadata(article));
 
   const bodyRef = useRef(null);
   const [toc, setToc] = useState([]);
@@ -106,6 +111,7 @@ export default function BlogArticle() {
   const category = categoryBySlug(article.category);
   const categoryName = category?.name ?? article.category;
   const Body = article.Component;
+  const author = authorByName(article.author);
 
   return (
     <div className="vq-blog" data-theme="light">
@@ -145,7 +151,11 @@ export default function BlogArticle() {
                 : <p className="vq-blog__count">No sections</p>}
               <dl className="vq-blog__dl">
                 <dt>Author</dt>
-                <dd>{article.author}</dd>
+                <dd>
+                  {author?.type === 'Person' && author.url
+                    ? <a href={author.url} rel="author">{article.author}</a>
+                    : article.author}
+                </dd>
                 <dt>Published</dt>
                 <dd><time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time></dd>
                 {article.updatedAt && (<><dt>Updated</dt>

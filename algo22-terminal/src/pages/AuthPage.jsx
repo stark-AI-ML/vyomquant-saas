@@ -355,6 +355,7 @@ import { getAuthRedirectUrl } from "../config";
 
 // LEGAL-01: the signup consent checkbox below used to be React state that gated
 // this form and was then discarded. These two make it a persisted record.
+import { rememberSignUp, trackSignUpStarted } from "../analytics/funnel";
 import { api } from "../api";
 import { LEGAL_VERSION, SIGNUP_REQUIRED_DOCUMENTS } from "../legal/documents";
 import { COUNTRIES } from "../legal/countries";
@@ -725,6 +726,7 @@ export default function AuthPage({ mode = "signin" }) {
 
     try {
       if (isUp) {
+        trackSignUpStarted("email");
         // Sign Up Flow: Create account with password
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email: targetEmail,
@@ -768,6 +770,9 @@ export default function AuthPage({ mode = "signin" }) {
         // unconditionally so nothing live exists until the OTP step actually succeeds,
         // whether or not this project's config would have granted a session here.
         await supabase.auth.signOut();
+
+        // After the sign-out above, so a session `signUp` granted by itself is not a completion.
+        rememberSignUp("email");
 
         // Account registered. NOTHING IS DISPATCHED HERE - the only email is the confirm-signup
         // one `signUp` above already sent. This line used to claim it dispatched an OTP, which it
@@ -1115,6 +1120,10 @@ export default function AuthPage({ mode = "signin" }) {
         setError(SERVICE_UNAVAILABLE_MESSAGE);
         setLoadingAction("");
         return;
+      }
+      if (isUp) {
+        trackSignUpStarted("google");
+        rememberSignUp("google");
       }
       const { error: oAuthError } = await supabase.auth.signInWithOAuth({
         provider: "google",

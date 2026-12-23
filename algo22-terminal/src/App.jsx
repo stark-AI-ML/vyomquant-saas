@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import VyomQuantLogo from './components/brand/VyomQuantLogo';
 import CookieConsent from './components/legal/CookieConsent';
 import PageViewTracker from './analytics/PageViewTracker';
+import { trackSignUpCompleted } from './analytics/funnel';
 import RouteMetadata from './seo/RouteMetadata';
 import ScrollToTop from './components/ScrollToTop';
 import { AUTH_REDIRECT_PATH } from './config';
@@ -22,9 +23,9 @@ const AdminPayouts = lazy(() => import('./pages/AdminPayouts'));
 const LegalPageRoute = lazyRoute(() => import('./components/legal/LegalPage'));
 
 // Research / Blog (lazy — BLOG-01 / BLOG-03)
-const BlogHome     = lazy(() => import('./pages/blog/BlogHome'));
+const BlogHome     = lazyRoute(() => import('./pages/blog/BlogHome'));
 const BlogCategory = lazy(() => import('./pages/blog/BlogCategory'));
-const BlogArticle  = lazy(() => import('./pages/blog/BlogArticle'));
+const BlogArticle  = lazyRoute(() => import('./pages/blog/BlogArticle'));
 
 // Auth / onboarding pages (lazy)
 const AuthPage  = lazy(() => import('./pages/AuthPage'));
@@ -65,7 +66,11 @@ const PRERENDERED_ROUTES = {
   '/legal/terms': LegalPageRoute,
   '/legal/risk': LegalPageRoute,
   '/legal/refund': LegalPageRoute,
+  '/blog': BlogHome,
 };
+
+/** An article has one segment under `/blog/`, the same rule the edge function applies. */
+const ARTICLE_PATH = /^\/blog\/[^/]+$/;
 
 /**
  * Loads the code of a page that arrived as finished HTML, so that `main.jsx` can replace that
@@ -75,7 +80,8 @@ const PRERENDERED_ROUTES = {
  */
 export function preloadPrerenderedRoute(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return (PRERENDERED_ROUTES[path] ?? NotFound).preload().catch(() => {});
+  const known = PRERENDERED_ROUTES[path] ?? (ARTICLE_PATH.test(path) ? BlogArticle : NotFound);
+  return known.preload().catch(() => {});
 }
 
 /**
@@ -416,6 +422,7 @@ export function PasswordRecoveryHandler() {
           const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
             if (session?.access_token && carriesLiveSession(event)) {
               sessionStorage.setItem("token", session.access_token);
+              trackSignUpCompleted(session.user);
             } else if (event === "SIGNED_OUT") {
               sessionStorage.removeItem("token");
             }
@@ -450,7 +457,6 @@ export default function AppWrapper() {
     <ErrorBoundary>
       <PasswordRecoveryHandler />
       <CookieConsent />
-      <PageViewTracker />
       <RouteMetadata />
       <ScrollToTop />
       <Routes>
@@ -516,6 +522,8 @@ export default function AppWrapper() {
 
         <Route path="*" element={<Suspense fallback={PUBLIC_FALLBACK}><NotFound /></Suspense>} />
       </Routes>
+      {/* After the routes: effects run in this order, and a page view reports the title they set. */}
+      <PageViewTracker />
     </ErrorBoundary>
   );
 }

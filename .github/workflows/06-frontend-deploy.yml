@@ -172,6 +172,8 @@ jobs:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_URL }}
           VITE_WS_URL: ${{ secrets.VITE_WS_URL }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          # Real-user page speed. Unset means off. docs/seo/MEASUREMENT.md before setting it.
+          VITE_SENTRY_TRACES_SAMPLE_RATE: ${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE }}
           # ON THE BUILD STEP, which is the only place it can work. Vite inlines
           # `import.meta.env.VITE_*` at BUILD time, so a variable present only on the
           # deploy/upload steps would never reach the bundle -- the exact failure this
@@ -250,6 +252,9 @@ jobs:
           EXPECTED="home/index.html download/index.html marketplace/index.html \
             legal/terms/index.html legal/privacy/index.html legal/risk/index.html \
             legal/refund/index.html features/backtesting/index.html 404.html"
+          # Nothing until an article is published, then /blog and one document per article.
+          BLOG=$(node scripts/list-blog-documents.mjs)
+          EXPECTED="$EXPECTED $BLOG"
           MISSING=""
           for f in $EXPECTED; do
             [ -f "dist/$f" ] || MISSING="$MISSING $f"
@@ -275,6 +280,7 @@ jobs:
           # would be a public copy of an authenticated page.
           UNEXPECTED=$(find dist -name 'index.html' -not -path 'dist/index.html' \
             | grep -vE 'dist/(home|download|marketplace|features/backtesting|legal/(terms|privacy|risk|refund))/index.html' \
+            | grep -vxF "$(printf 'dist/%s\n' ${BLOG:-none})" \
             || true)
           if [ -n "$UNEXPECTED" ]; then
             echo "::error title=Unexpected prerendered document::$UNEXPECTED"
@@ -282,6 +288,15 @@ jobs:
           fi
           echo "No unexpected prerendered documents."
       # ───────────────────────────────────────────────────────────────────────────────
+
+      # The file IndexNow fetches to prove the domain is ours. In dist/ before the sync, so it is
+      # published with everything else. Without the INDEXNOW_KEY secret this prints the setup steps
+      # and writes nothing. docs/seo/INDEXNOW.md.
+      - name: Write the IndexNow ownership file
+        working-directory: ./algo22-terminal
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/submit-indexnow.mjs --write-key-file
 
       - name: Stamp the build with the commit it was built from
         working-directory: ./algo22-terminal
@@ -652,6 +667,24 @@ jobs:
       - name: Verify the published desktop downloads are reachable and intact
         working-directory: ./algo22-terminal
         run: node scripts/verify-published-downloads.mjs
+
+      # Tells Bing and the other IndexNow engines which pages changed. After the invalidation, so
+      # they fetch the new version. The cache remembers what was last sent; without it every deploy
+      # would resubmit every page, which is what the protocol's rate limits punish.
+      # NON-BLOCKING: the site is already live and correct by this point.
+      - name: Restore the IndexNow submission record
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: algo22-terminal/.indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-state-
+
+      - name: Submit changed pages to IndexNow
+        continue-on-error: true
+        working-directory: ./algo22-terminal
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/submit-indexnow.mjs --submit
       # ════════════════════════════════════════════════════════════════════
       #  CI-03: FE/BE VERSION-MATCH IS REPORTED, NOT JUST MADE POSSIBLE
       # ════════════════════════════════════════════════════════════════════
