@@ -2062,7 +2062,9 @@ export default function Backtester({ strategy: strategyProp, onBack: onBackProp 
         </Alert>
       ) : null}
 
-      <div className="grid min-w-0 grid-cols-3 gap-4">
+      {/* Phase 4 (backtester, B-2): one column below `lg`. At 768 the three-column grid left
+          the configuration a 200px strip (dates read "11/23") and the results ~460px. */}
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3">
 
         {/* ═══ THE CONFIGURATION FLOW — Requirement 6.1's four panels, in order ═══ */}
         {configurationFailed ? (
@@ -2367,10 +2369,10 @@ export default function Backtester({ strategy: strategyProp, onBack: onBackProp 
             Every other state is ONE `ds/Panel` over the whole region: `loading` while the
             run is in flight (§7.4), `ErrorState` on failure, and `EmptyState` both for "no
             run yet" and for a run that answered with nothing renderable. */}
-        <div className="col-span-2 flex min-w-0 flex-col gap-3" data-region="backtest-results">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-2" data-region="backtest-results">
           {resultState === PANEL_STATES.READY && tierOne !== null ? (
             <>
-              {/* ── TIER 1 — six figures, one row (Requirement 6.2) ───────────────
+              {/* ── TIER 1 — six figures, wrapping by width (Requirement 6.2; Phase 4 B-1) ──
                   Walked from `pageHierarchy`'s tier-1 list, so a seventh figure cannot
                   appear without being declared and the order is the declaration's.
                   `Metric tier={1}` exists nowhere else on this page. */}
@@ -2393,27 +2395,29 @@ export default function Backtester({ strategy: strategyProp, onBack: onBackProp 
                     {coverage.body}
                   </Alert>
                 )}
-                {/* Six equal-weight slots in ONE row: `flex-1` from a zero basis, not
-                    `grid-cols-6` — the built stylesheet carries bare `grid-cols-1…4` plus
-                    `lg:grid-cols-6`, so a bare `grid-cols-6` compiles to nothing and renders
-                    as though the attribute were absent (`dead-tailwind`, design.md §1.2). */}
-                <div
-                  {...{ [TIER_PAGE_ATTRIBUTE]: PAGES.BACKTESTER, [TIER_ATTRIBUTE]: 1 }}
-                  className="flex min-w-0 items-start gap-4"
-                >
-                  {TIER_ONE.map(({ key, label }) => (
-                    <Metric
-                      key={key}
-                      tier={1}
-                      label={label}
-                      value={tierOne[key]}
-                      format={TIER_ONE_FIGURE[key]?.format}
-                      precision={TIER_ONE_FIGURE[key]?.precision}
-                      hint={TIER_ONE_FIGURE[key]?.hint}
-                      className="flex-1"
-                      data-region={key}
-                    />
-                  ))}
+                {/* Phase 4 (backtester, B-1): six figures in one row only when the row is wide
+                    enough for them (a container query on this wrapper, not the viewport);
+                    otherwise 3 × 2, or 2 × 3. Six equal slots at 1440 made "1,250.00" run into
+                    "-8.25%". */}
+                <div className="@container min-w-0">
+                  <div
+                    {...{ [TIER_PAGE_ATTRIBUTE]: PAGES.BACKTESTER, [TIER_ATTRIBUTE]: 1 }}
+                    className="grid min-w-0 grid-cols-2 items-start gap-4 @xl:grid-cols-3 @5xl:grid-cols-6"
+                  >
+                    {TIER_ONE.map(({ key, label }) => (
+                      <Metric
+                        key={key}
+                        tier={1}
+                        label={label}
+                        value={tierOne[key]}
+                        format={TIER_ONE_FIGURE[key]?.format}
+                        precision={TIER_ONE_FIGURE[key]?.precision}
+                        hint={TIER_ONE_FIGURE[key]?.hint}
+                        className="min-w-0"
+                        data-region={key}
+                      />
+                    ))}
+                  </div>
                 </div>
               </Panel>
 
@@ -2565,6 +2569,12 @@ export default function Backtester({ strategy: strategyProp, onBack: onBackProp 
             />
           )}
 
+        </div>
+
+        {/* Phase 4 (backtester, B-3): the saved runs span the full width under both columns.
+            Inside the results column their nine columns overflowed at 1440 and the Delete
+            control sat off-screen behind a sideways scroll. */}
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-3" data-region="saved-history">
           {/* ── The saved runs the backend holds (task 17.2, Requirement 10.1) ─────
               Not one of the three tiers and not a declared field: these are other runs,
               not this run's result, so they carry no `data-page-tier` and no
