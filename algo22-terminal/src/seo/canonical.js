@@ -157,6 +157,9 @@ export const CANONICAL_REDIRECTS = Object.freeze({
  * block — a `Disallow` would also hide the canonical from the crawler that needs to read
  * it.
  *
+ * `breadcrumb` is the page's name in `BreadcrumbList` (`structuredData.js`). The homepage has none:
+ * a trail of one is not a trail.
+ *
  * `changefreq` and `priority` are carried over unchanged from the sitemap this replaces.
  */
 export const PUBLIC_PAGES = Object.freeze([
@@ -173,6 +176,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/download',
+    breadcrumb: 'Download',
     title: 'Download VyomQuant Terminal — Windows, macOS & Linux Beta',
     description:
       'The VyomQuant desktop terminal for Windows, macOS and Linux. An early beta: not yet '
@@ -181,6 +185,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/marketplace',
+    breadcrumb: 'Strategy marketplace',
     title: 'Strategy Marketplace — VyomQuant',
     description:
       'Browse systematic crypto trading strategies published by VyomQuant traders, '
@@ -189,6 +194,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/legal/terms',
+    breadcrumb: 'Terms of Service',
     title: 'Terms of Service — VyomQuant',
     description:
       'The terms governing use of VyomQuant, operated by Aerora Dynamics Private Limited.',
@@ -196,6 +202,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/legal/privacy',
+    breadcrumb: 'Privacy Policy',
     title: 'Privacy Policy — VyomQuant',
     description:
       'What VyomQuant collects, the legal basis for it, how analytics consent works, and '
@@ -204,6 +211,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/legal/risk',
+    breadcrumb: 'Risk Disclosure',
     title: 'Risk Disclosure — VyomQuant',
     description:
       'The risks of algorithmic and leveraged crypto trading, and what VyomQuant does and '
@@ -212,6 +220,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/legal/refund',
+    breadcrumb: 'Refund and Cancellation Policy',
     title: 'Refund and Cancellation Policy — VyomQuant',
     description:
       'How VyomQuant subscription cancellations and refunds are handled, including what is '
@@ -220,6 +229,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/features/backtesting',
+    breadcrumb: 'Backtesting',
     title: 'Crypto Strategy Backtesting on vectorbt — VyomQuant',
     description:
       'Backtest crypto strategies on historical candles with commission and slippage per '
@@ -244,6 +254,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/signin',
+    breadcrumb: 'Sign in',
     title: 'Sign in — VyomQuant',
     description:
       'Sign in to your VyomQuant account to reach your strategies, backtests and paper '
@@ -252,6 +263,7 @@ export const PUBLIC_PAGES = Object.freeze([
   },
   {
     path: '/signup',
+    breadcrumb: 'Create an account',
     title: 'Create a VyomQuant account',
     description:
       'Create a free VyomQuant account. Paper trading is the default and no card is '
@@ -335,13 +347,13 @@ export function canonicalUrlFor(pathname) {
  * Title and description for a location, or `null` if it is not a known public page.
  *
  * @param {unknown} pathname
- * @returns {{path: string, title: string, description: string} | null}
+ * @returns {{path: string, title: string, description: string, breadcrumb?: string} | null}
  */
 export function pageMetaFor(pathname) {
   const path = canonicalPathFor(pathname);
   if (path === null) return null;
   const page = PAGES_BY_PATH.get(path);
-  return { path, title: page.title, description: page.description };
+  return { path, title: page.title, description: page.description, breadcrumb: page.breadcrumb };
 }
 
 /**

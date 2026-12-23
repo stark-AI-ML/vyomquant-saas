@@ -150,9 +150,8 @@ over a shared case list rather than assuming it.
 
 **Publishing v2 with blog document routing enabled would break a route that currently works.**
 
-`scripts/prerender.mjs` iterates `SITEMAP_PAGES`, and `/blog` is deliberately absent from it:
-there are no published articles, and advertising an empty publication is the thin-content
-pattern this work exists to avoid. So `dist/blog/index.html` is never built and never reaches
+`scripts/prerender.mjs` writes `/blog` only when an article is published, and
+none is: advertising an empty publication is the thin-content pattern this work exists to avoid. So `dist/blog/index.html` is never built and never reaches
 S3.
 
 With document routing on, `/blog` would be rewritten to that missing key. Under Origin Access
@@ -172,12 +171,14 @@ change that satisfies the prerequisite.
 
 **Flip it only in the change that:**
 
-1. adds the blog paths to `SITEMAP_PAGES` (which requires at least one published article),
+1. publishes at least one article. `prerender.mjs`, the sitemap and the deploy check then pick up
+   `/blog` and the article by themselves,
 2. runs `npm run prerender` and confirms `dist/blog/index.html` and each
    `dist/blog/<slug>/index.html` exist and are non-empty,
 3. verifies those objects are present in `s3://vyomquant-frontend/` after the sync.
 4. gives `/blog/category/<slug>` a route too. `blogDocumentFor` handles articles only, so category
-   pages would be 404s; `spaRewriteFunction.test.js` fails as soon as an article is published.
+   pages would be 404s. Until then `spaRewriteFunction.test.js` and `prerenderedHtml.test.js` fail as
+   soon as an article is published, and the second one stops the deploy.
 
 The prefix rule itself stays fully tested while the flag is off: the suite forces
 `BLOG_PRERENDERED` to true in an isolated evaluation and drives `blogDocumentFor` /

@@ -31,6 +31,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validateArticle } from '../../src/lib/blog/schema.js';
+import { AUTHOR_NAMES } from '../../src/lib/blog/authors.js';
 import { CATEGORIES } from '../../src/lib/blog/categories.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -141,6 +142,7 @@ export function publishedArticles() {
 
     const issues = validateArticle(frontmatter, {
       filename: name,
+      knownAuthors: AUTHOR_NAMES,
       knownCategories: categories.length > 0 ? categories : undefined,
     });
     if (issues.length > 0) {

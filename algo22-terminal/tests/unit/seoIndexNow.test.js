@@ -34,6 +34,7 @@ import {
   ENDPOINT,
 } from '../../scripts/submit-indexnow.mjs';
 import { CANONICAL_ORIGIN } from '../../src/seo/canonical.js';
+import { visibleText } from '../../src/seo/prerenderedChecks.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, '../..');
@@ -265,7 +266,37 @@ describe('the unconfigured state', () => {
       path.resolve(REPO, '../docs/seo/INDEXNOW.md'), 'utf-8',
     );
     expect(doc).toContain('INDEXNOW_KEY');
-    expect(doc).toContain('implemented and switched off');
+    expect(doc).toContain('off until a key exists');
     expect(doc).toMatch(/not an indexing guarantee/i);
+  });
+});
+
+describe('the page fingerprint', () => {
+  it('sees new words as a change and renamed assets as none', () => {
+    const page = (asset, words) => `<title>T</title><script src="/assets/${asset}.js"></script><p>${words}</p>`;
+    expect(visibleText(page('a', 'one'))).toBe(visibleText(page('b', 'one')));
+    expect(visibleText(page('a', 'one'))).not.toBe(visibleText(page('a', 'two')));
+  });
+});
+
+describe('the deploy workflow', () => {
+  const workflow = fs.readFileSync(
+    path.resolve(REPO, '../.github/workflows/06-frontend-deploy.yml'), 'utf-8',
+  );
+
+  it('writes the ownership file before the sync and submits after the invalidation', () => {
+    const order = [
+      '--write-key-file',
+      'aws s3 sync dist/',
+      'cloudfront wait invalidation-completed \\',
+      'submit-indexnow.mjs --submit',
+    ].map((text) => workflow.indexOf(text));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('cannot fail a deploy that has already finished', () => {
+    const step = workflow.split('- name: ').find((text) => text.startsWith('Submit changed pages'));
+    expect(step).toContain('continue-on-error: true');
   });
 });

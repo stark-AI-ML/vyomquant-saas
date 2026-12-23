@@ -47,8 +47,9 @@ import process from 'node:process';
 
 import { chromium } from '@playwright/test';
 
-import { CANONICAL_ORIGIN, SITEMAP_PAGES, canonicalUrlFor } from '../src/seo/canonical.js';
+import { CANONICAL_ORIGIN } from '../src/seo/canonical.js';
 import { findErrorStates } from '../src/seo/prerenderedChecks.js';
+import { documentPathFor, prerenderRoutes } from './lib/prerenderRoutes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -138,8 +139,7 @@ function listen(server) {
  * when CloudFront applies DefaultRootObject relative to the function.
  */
 function outputPathFor(routePath) {
-  if (routePath === '/') return path.join(DIST, 'home', 'index.html');
-  return path.join(DIST, routePath.replace(/^\//, ''), 'index.html');
+  return path.join(DIST, documentPathFor(routePath));
 }
 
 /**
@@ -263,9 +263,8 @@ async function main() {
 
   const written = [];
   try {
-    for (const entry of SITEMAP_PAGES) {
-      const expected = canonicalUrlFor(entry.path);
-      const html = await capture(page, origin, entry.path, expected, shellHtml);
+    for (const entry of prerenderRoutes()) {
+      const html = await capture(page, origin, entry.path, entry.url, shellHtml);
       const target = outputPathFor(entry.path);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, html, 'utf-8');

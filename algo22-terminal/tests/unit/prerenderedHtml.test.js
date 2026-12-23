@@ -35,7 +35,8 @@ import {
   canonicalUrlFor,
   pageMetaFor,
 } from '../../src/seo/canonical.js';
-import { checkLinks, findErrorStates } from '../../src/seo/prerenderedChecks.js';
+import { prerenderRoutes } from '../../scripts/lib/prerenderRoutes.mjs';
+import { checkLinks, checkStructuredData, findErrorStates } from '../../src/seo/prerenderedChecks.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -153,6 +154,8 @@ describe('prerendered document checks', () => {
     expect(broken.join()).toContain('/nope');
     expect(broken.join()).toContain('#gone');
     expect(orphans).toEqual(['/marketplace']);
+    // A bare fragment belongs to the page it is on, not to the homepage.
+    expect(checkLinks(new Map([['/download', '<a href="#files">x</a><h2 id="files">y</h2>']])).broken).toEqual([]);
   });
 });
 
@@ -289,6 +292,17 @@ whenPrerendered('prerendered documents', () => {
     }
   });
 
+  it('describe the page itself: WebPage, breadcrumb trail, no dangling reference, no rating', () => {
+    // Every written page, so a published article is held to this before it can be deployed.
+    for (const { path: route, url } of prerenderRoutes()) {
+      const html = read(documentFor(route));
+      expect(checkStructuredData(html, url), route).toEqual([]);
+      expect(attr(html, /<link rel="canonical" href="([^"]*)"/), route).toBe(url);
+      expect(count(html, /name="robots"/g), route).toBe(0);
+    }
+    expect(read(path.join(DIST, '404.html'))).not.toContain('data-route-json-ld');
+  });
+
   it('still boot the client bundle, so React navigation keeps working', () => {
     // The capture must retain the module script tags. Without them the document is a dead
     // snapshot: no router, no navigation, no consent banner.
@@ -347,7 +361,7 @@ whenPrerendered('prerendered documents', () => {
 
   it('link only to pages that exist, and leave none unlinked', () => {
     const { broken, orphans } = checkLinks(
-      new Map(SITEMAP_PAGES.map((page) => [page.path, read(documentFor(page.path))])),
+      new Map(prerenderRoutes().map(({ path: route }) => [route, read(documentFor(route))])),
     );
     expect(broken).toEqual([]);
     expect(orphans).toEqual([]);

@@ -14,12 +14,15 @@ import { Link, useParams } from 'react-router-dom';
 import { articlesInCategory } from '../../lib/blog/index.js';
 import { categoryBySlug } from '../../lib/blog/categories.js';
 import { ArticleCard, BlogFooter, BlogNav, Breadcrumbs, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import { blogCategoryMetadata } from '../../seo/blogMetadata.js';
+import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import '../../components/blog/blog.css';
 
 export default function BlogCategory() {
   const { category: slug } = useParams();
   const category = categoryBySlug(slug);
   const articles = category === null ? [] : articlesInCategory(slug);
+  usePageMetadata(blogCategoryMetadata(category));
 
   if (category === null || articles.length === 0) {
     return (

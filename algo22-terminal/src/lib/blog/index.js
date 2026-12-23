@@ -26,6 +26,7 @@
  */
 
 import { CATEGORY_SLUGS, categoryBySlug } from './categories.js';
+import { AUTHOR_NAMES } from './authors.js';
 import { readingTimeFor, validateArticle } from './schema.js';
 
 const MODULES = import.meta.glob('../../content/blog/*.mdx', { eager: true });
@@ -218,7 +219,7 @@ export function validateArchive() {
   for (const article of ARTICLES) {
     problems.push(...validateArticle(
       article.malformed ? null : stripDerived(article),
-      { filename: article.filename, knownCategories: CATEGORY_SLUGS },
+      { filename: article.filename, knownCategories: CATEGORY_SLUGS, knownAuthors: AUTHOR_NAMES },
     ));
     if (seen.has(article.slug)) {
       problems.push(`duplicate slug '${article.slug}' in ${article.filename} and ${seen.get(article.slug)}`);
