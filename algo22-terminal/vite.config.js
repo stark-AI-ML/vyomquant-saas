@@ -1,4 +1,7 @@
-import { defineConfig } from "vite";
+import fs from "node:fs";
+import path from "node:path";
+
+import { defineConfig, transformWithEsbuild } from "vite";
 import react from "@vitejs/plugin-react";
 import { visualizer } from "rollup-plugin-visualizer";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
@@ -77,6 +80,34 @@ const stripHtmlCommentsPlugin = () => ({
   },
 });
 
+/**
+ * Minify `theme-boot.js` in the built output.
+ *
+ * It lives in `public/`, which Vite copies byte for byte, and it blocks the first paint because
+ * it sets the theme before anything is drawn. Most of the file is the comment explaining why.
+ */
+const minifyThemeBootPlugin = () => {
+  let file;
+  return {
+    name: 'minify-theme-boot',
+    apply: 'build',
+    configResolved(config) {
+      file = path.resolve(config.root, config.build.outDir, 'theme-boot.js');
+    },
+    async closeBundle() {
+      if (!fs.existsSync(file)) return;
+      const source = fs.readFileSync(file, 'utf-8');
+      const { code } = await transformWithEsbuild(source, file, {
+        minify: true,
+        // Runs before the bundle, in browsers older than the bundle supports.
+        target: 'es2015',
+        sourcemap: false,
+      });
+      fs.writeFileSync(file, code);
+    },
+  };
+};
+
 const deleteSourcemapsPlugin = () => ({
   name: 'delete-sourcemaps',
   closeBundle() {
@@ -110,6 +141,7 @@ export default defineConfig(async () => ({
       disable: !sentryAuthToken,
     }),
     stripHtmlCommentsPlugin(),
+    minifyThemeBootPlugin(),
     deleteSourcemapsPlugin()
   ],
 

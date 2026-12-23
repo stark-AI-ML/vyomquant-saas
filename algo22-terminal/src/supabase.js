@@ -5,6 +5,10 @@
 
 import { createClient } from '@supabase/supabase-js';
 
+import { announceAuthClient } from './auth/authClientReady.js';
+
+export { supabaseSessionStorageKey } from './auth/sessionPresence.js';
+
 /**
  * AUTH-TIMEOUT-01. supabase-js sets no timeout on its requests, so when the network stalls
  * (a captive portal, a proxy that never answers, a laptop waking from sleep) a sign-in sat on
@@ -15,19 +19,6 @@ import { createClient } from '@supabase/supabase-js';
  * library's behaviour, because a large upload can legitimately take longer than this. A
  * request that already carries its own `signal` keeps it.
  */
-/**
- * The localStorage key supabase-js keeps the session under: `sb-<first hostname label>-auth-token`
- * (its `defaultStorageKey`). Sign-out removes it by hand as a fallback, so it must be derived the
- * same way -- not from the whole URL, which names a key that never exists. Null when unparseable.
- */
-export function supabaseSessionStorageKey(url = import.meta.env.VITE_SUPABASE_URL) {
-  try {
-    return `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
-  } catch {
-    return null;
-  }
-}
-
 export const AUTH_REQUEST_TIMEOUT_MS = 30_000;
 
 export function fetchWithAuthTimeout(input, init = {}) {
@@ -168,9 +159,9 @@ const createUnconfiguredQuery = () => {
  * Every method below exists because some module in `src/` calls it. Two of them are
  * load-bearing beyond their own feature:
  *
- *   - `auth.onAuthStateChange` is invoked at MODULE SCOPE by `src/apiClient.js`, so its
- *     absence made `import './apiClient.js'` throw a TypeError and took the whole app -
- *     and every test file that transitively imports apiClient - down at load time. It
+ *   - `auth.onAuthStateChange` is called while this module loads, by the listener that
+ *     `src/apiClient.js` registers through `auth/authClientReady.js`, so without it the
+ *     import itself throws a TypeError. It
  *     returns the real client's `{ data: { subscription } }` because `App.jsx`
  *     destructures it and calls `subscription.unsubscribe()` on cleanup. It does NOT
  *     invoke the callback: the real client's first emission is a session event, and
@@ -314,6 +305,8 @@ try {
   console.warn('App will run without Supabase functionality');
   supabase = createUnconfiguredClient();
 }
+
+announceAuthClient(supabase);
 
 export { supabase, createUnconfiguredClient };
 export default supabase;

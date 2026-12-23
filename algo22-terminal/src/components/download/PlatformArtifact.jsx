@@ -12,7 +12,7 @@
  *   1. `design/desktopReleases.js` — the PUBLISHED artifact: url, exact byte count, SHA-256,
  *      requirements, and the first-run step the operating system will demand. Present only
  *      for a platform whose installer actually exists at a URL that serves it.
- *   2. `design/pageFields.js` — the WITHDRAWAL: the label and the reason this app renders in
+ *   2. `design/downloadCards.js` — the WITHDRAWAL: the label and the reason this app renders in
  *      place of an absent figure.
  *
  * (1) wins when it exists; (2) is the fallback. That ordering is the whole design: the next
@@ -22,8 +22,8 @@
  *
  * WHY NO REQUEST IS ISSUED IN EITHER STATE
  * ---------------------------------------
- * Unavailable: `usePanelState(null, { unavailable: reason })` short-circuits before the reader
- * is consulted (Requirement 19.3). Published: the card renders an ANCHOR and nothing more. It
+ * Unavailable: the panel is given the `unavailable` state and its reason directly, so there is
+ * no reader to consult (Requirement 19.3). Published: the card renders an ANCHOR and nothing more. It
  * does not probe the URL to confirm it is there, does not HEAD it for a size — the size is
  * derived from the declared byte count — and does not click anything for the user. The
  * download begins when a human chooses it, which is the only thing that should start a
@@ -49,8 +49,8 @@ import {
   formatArtifactSize,
   DESKTOP_RELEASE,
 } from '../../design/desktopReleases'
-import { PAGES, PAGE_FIELD_BY_KEY, pageFieldKey } from '../../design/pageFields'
-import { PANEL_STATES, usePanelState } from '../../hooks/usePanelState'
+import { DOWNLOAD_CARDS } from '../../design/downloadCards'
+import { PANEL_STATES } from '../../hooks/panelStates'
 // The module, not the `ds/` barrel: this renders on the landing page, and pulling the whole
 // barrel into that chunk for one primitive is the bundle regression §13.3 forbids.
 import { Panel } from '../ds/Panel'
@@ -65,7 +65,9 @@ import { Panel } from '../ds/Panel'
  * @returns {object|undefined}
  */
 export const artifactFieldFor = (platform) =>
-  PAGE_FIELD_BY_KEY[pageFieldKey({ page: PAGES.DOWNLOAD, field: platform })]
+  (Object.prototype.hasOwnProperty.call(DOWNLOAD_CARDS, platform)
+    ? DOWNLOAD_CARDS[platform]
+    : undefined)
 
 /**
  * @param {Object} props
@@ -79,13 +81,6 @@ export const artifactFieldFor = (platform) =>
 export function PlatformArtifact({ platform, actions, level = 2, className = '' }) {
   const field = artifactFieldFor(platform)
   const published = artifactForPlatform(platform)
-
-  // Called unconditionally, before any guard below, because it is a hook. A published
-  // platform passes no reason, so the hook stays `idle` and still issues nothing — the
-  // published branch does not read its state.
-  const { state } = usePanelState(null, {
-    unavailable: !published && field ? field.reason : null,
-  })
 
   // A platform with no declaration of either kind renders nothing rather than an unexplained
   // card: the declaration is what carries the reason, and `Panel` may not be `unavailable`
@@ -182,7 +177,7 @@ export function PlatformArtifact({ platform, actions, level = 2, className = '' 
   return (
     <Panel
       title={field.label}
-      state={state}
+      state={PANEL_STATES.UNAVAILABLE}
       unavailable={{ reason: field.reason }}
       actions={actions}
       level={level}

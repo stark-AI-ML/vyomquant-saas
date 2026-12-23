@@ -8,16 +8,18 @@ import PageViewTracker from './analytics/PageViewTracker';
 import RouteMetadata from './seo/RouteMetadata';
 import ScrollToTop from './components/ScrollToTop';
 import { AUTH_REDIRECT_PATH } from './config';
+import { lazyRoute } from './lazyRoute';
+import { needsAuthClient, supabaseSessionStorageKey } from './auth/sessionPresence';
 
 // Public routes (lazy)
-const LandingPage    = lazy(() => import('./components/landing/LandingPage'));
-const DownloadPage   = lazy(() => import('./components/download/DownloadPage'));
-const BacktestingPage = lazy(() => import('./components/features/BacktestingPage'));
-const NotFound       = lazy(() => import('./pages/NotFound'));
+const LandingPage    = lazyRoute(() => import('./components/landing/LandingPage'));
+const DownloadPage   = lazyRoute(() => import('./components/download/DownloadPage'));
+const BacktestingPage = lazyRoute(() => import('./components/features/BacktestingPage'));
+const NotFound       = lazyRoute(() => import('./pages/NotFound'));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 const AdminMarketplaceReview = lazy(() => import('./pages/AdminMarketplaceReview'));
 const AdminPayouts = lazy(() => import('./pages/AdminPayouts'));
-const LegalPageRoute = lazy(() => import('./components/legal/LegalPage'));
+const LegalPageRoute = lazyRoute(() => import('./components/legal/LegalPage'));
 
 // Research / Blog (lazy — BLOG-01 / BLOG-03)
 const BlogHome     = lazy(() => import('./pages/blog/BlogHome'));
@@ -42,7 +44,7 @@ const SignalTrace         = lazy(() => import('./pages/SignalTrace'));
 const StrategyBuilder     = lazy(() => import('./pages/StrategyBuilder'));
 const Backtester          = lazy(() => import('./pages/Backtester'));
 const StrategyMarketplace = lazy(() => import('./pages/StrategyMarketplace'));
-const PublicMarketplace = lazy(() => import('./pages/PublicMarketplace'));
+const PublicMarketplace = lazyRoute(() => import('./pages/PublicMarketplace'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const TradingView = lazy(() => import('./pages/TradingView'));
 const CopyTrading = lazy(() => import('./pages/CopyTrading'));
@@ -52,6 +54,29 @@ const Billing             = lazy(() => import('./pages/Billing'));
 const Profile             = lazy(() => import('./pages/Profile'));
 const TradeHistory        = lazy(() => import('./pages/TradeHistory'));
 const PaperTrading        = lazy(() => import('./pages/PaperTrading'));
+
+/** The pages `scripts/prerender.mjs` writes as finished HTML. */
+const PRERENDERED_ROUTES = {
+  '/': LandingPage,
+  '/download': DownloadPage,
+  '/features/backtesting': BacktestingPage,
+  '/marketplace': PublicMarketplace,
+  '/legal/privacy': LegalPageRoute,
+  '/legal/terms': LegalPageRoute,
+  '/legal/risk': LegalPageRoute,
+  '/legal/refund': LegalPageRoute,
+};
+
+/**
+ * Loads the code of a page that arrived as finished HTML, so that `main.jsx` can replace that
+ * HTML with the same content rather than with a loading screen. Any other address that arrived
+ * with content is the 404 document. Never rejects: a chunk that fails to load is the router's
+ * error to show.
+ */
+export function preloadPrerenderedRoute(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return (PRERENDERED_ROUTES[path] ?? NotFound).preload().catch(() => {});
+}
 
 /**
  * The route `Suspense` fallback for the PUBLIC and AUTH routes — `/`, `/download`, the
@@ -325,9 +350,41 @@ function AdminGuard() {
   return <Outlet />;
 }
 
-function PasswordRecoveryHandler() {
-  const navigate = useNavigate();
+/**
+ * True once this page load has needed the Supabase client, and from then on.
+ *
+ * A visitor reading public pages with no session has nothing for the client to do, so it is not
+ * downloaded for them (`auth/sessionPresence.js` decides). The answer is re-asked on every
+ * navigation, so `/signin` and everything behind it get the client as before, and it never goes
+ * back to false: a listener that has started must live as long as the page.
+ */
+function useAuthClientNeeded() {
+  const { pathname } = useLocation();
+  const [needed, setNeeded] = useState(() => needsAuthClient());
+
   useEffect(() => {
+    if (needed) return undefined;
+    if (needsAuthClient()) {
+      setNeeded(true);
+      return undefined;
+    }
+    // Signing in from another tab. The client used to pick that up through its own channel; with
+    // no client here, the browser's storage event is what says a session now exists.
+    const onStorage = (event) => {
+      if (event.newValue && event.key === supabaseSessionStorageKey()) setNeeded(true);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [needed, pathname]);
+
+  return needed;
+}
+
+export function PasswordRecoveryHandler() {
+  const navigate = useNavigate();
+  const authClientNeeded = useAuthClientNeeded();
+  useEffect(() => {
+    if (!authClientNeeded) return undefined;
     let cancelled = false;
     let unsubscribe = null;
     const hash = window.location.hash;
@@ -373,7 +430,7 @@ function PasswordRecoveryHandler() {
       if (unsubscribe) unsubscribe();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigate]);
+  }, [navigate, authClientNeeded]);
   return null;
 }
 

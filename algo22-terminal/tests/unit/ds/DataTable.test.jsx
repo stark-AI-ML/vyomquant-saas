@@ -834,3 +834,21 @@ describe('DataTable observed dependencies', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('selectedRowId (Phase 4, live trading L-1)', () => {
+  it('marks exactly the matching row with aria-current and data-row-selected', () => {
+    render(
+      <DataTable caption="Selection" columns={COLUMNS} rows={ROWS} pageSize={0}
+        selectedRowId={ROWS[1].id} onRowClick={() => {}} />,
+    );
+    const marked = bodyRows().filter((r) => r.getAttribute('aria-current') === 'true');
+    expect(marked).toHaveLength(1);
+    expect(marked[0].getAttribute('data-row-id')).toBe(String(ROWS[1].id));
+    expect(marked[0].dataset.rowSelected).toBe('true');
+  });
+
+  it('marks nothing when no row is selected (the default)', () => {
+    render(<DataTable caption="Selection" columns={COLUMNS} rows={ROWS} pageSize={0} />);
+    expect(bodyRows().some((r) => r.hasAttribute('aria-current'))).toBe(false);
+  });
+});

@@ -21,7 +21,7 @@
 
 import React, { useState } from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
@@ -1236,5 +1236,24 @@ describe('no hardcoded symbol or timeframe list is reachable from the builder', 
     // And the shape check that used to trigger the fallback no longer chooses a list.
     expect(code).toContain('setAvailableSymbols([])');
     expect(code).toContain('symbolsError');
+  });
+});
+
+describe('AssetSelector: prose in sans, the symbol in mono (Phase 4, backtester B-4)', () => {
+  it('the restated choice is sans, and only the chosen symbol inside it is mono', async () => {
+    route({ assets: [assetPage(['BTC/USDT'])] });
+    renderAssetSelector({ value: 'BTC/USDT' });
+    await settle();
+
+    const line = screen.getByTestId('asset-selected');
+    expect(line.classList.contains('font-mono')).toBe(false);
+    expect(within(line).getByText('BTC/USDT').classList.contains('font-mono')).toBe(true);
+  });
+
+  it('the "typing does not set it" sentence is sans', async () => {
+    route({ assets: [assetPage(['BTC/USDT'])] });
+    renderAssetSelector();
+    await settle();
+    expect(screen.getByTestId('asset-selected').classList.contains('font-mono')).toBe(false);
   });
 });

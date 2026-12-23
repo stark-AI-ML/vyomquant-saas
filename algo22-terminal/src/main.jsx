@@ -1,9 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import App from "./App";
+import App, { preloadPrerenderedRoute } from "./App";
 import { ThemeProvider } from "./design/theme";
 import './App.css';
+// Imported here and not from index.css: Tailwind inlines that file's imports without rebasing url().
+import './styles/fonts.css';
 
 // Initialize Sentry dynamically after first paint so @sentry/react (tracing + replay)
 // stays out of the critical public entry bundle.
@@ -41,12 +43,25 @@ if (!isDummySentry) {
 // not apply the theme at mount either: `public/theme-boot.js` has already done
 // that synchronously before the first paint, and this provider initialises
 // itself FROM the document so the two cannot disagree.
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <ThemeProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ThemeProvider>
-  </React.StrictMode>,
-);
+const container = document.getElementById("root");
+
+const render = () => {
+  ReactDOM.createRoot(container).render(
+    <React.StrictMode>
+      <ThemeProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ThemeProvider>
+    </React.StrictMode>,
+  );
+};
+
+// A prerendered page is readable before any script runs. Rendering straight away replaced it with
+// the loading screen until the page's own code arrived, about a second on a phone. The static copy
+// stays up until React can draw the same thing.
+if (container.childElementCount > 0) {
+  preloadPrerenderedRoute(window.location.pathname).then(render);
+} else {
+  render();
+}

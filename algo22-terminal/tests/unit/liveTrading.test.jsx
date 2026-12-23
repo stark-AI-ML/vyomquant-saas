@@ -1587,3 +1587,54 @@ describe('LiveTrading destructive actions (task 20.3)', () => {
     }
   });
 });
+
+describe('Phase 4 (live trading) — the selected deployment and the figure grids', () => {
+  beforeEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  const twoDeployments = () => bothRead({
+    strategies: strategiesBody({
+      strategies: [
+        { id: 's1', name: 'Momentum Breakout', version: 4, symbol: 'BTC/USDT' },
+        { id: 's2', name: 'Mean Reversion', version: 2, symbol: 'ETH/USDT' },
+      ],
+    }),
+    deployments: (id) => Promise.resolve(deploymentsBody(id, [{
+      deployment_id: `dep-${id}`, status: 'running', environment: 'live',
+      worker: 'worker-a', started_at: '2026-06-01T08:00:00.000Z', health: 'healthy',
+    }])),
+  });
+  const rows = () =>
+    [...document.querySelectorAll('[data-region="deployment"] tbody tr[data-row-id]')];
+
+  it('L-1: marks the selected deployment row, and only that row, with aria-current', async () => {
+    twoDeployments();
+    mount();
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(rows().filter((r) => r.getAttribute('aria-current') === 'true')).toHaveLength(0);
+
+    fireEvent.click(rows()[1]);
+    await waitFor(() =>
+      expect(document.querySelector('[data-live-action="stop-deployment"]')).not.toBeNull());
+
+    const marked = rows().filter((r) => r.getAttribute('aria-current') === 'true');
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toBe(rows()[1]);
+    expect(marked[0].dataset.rowSelected).toBe('true');
+  });
+
+  it('L-2: both figure rows are wrapping grids under a container-query wrapper', async () => {
+    bothRead();
+    mount();
+    await waitFor(() => expect(tierTwoContainer()).not.toBeNull());
+    for (const tier of [tierOneContainer(), tierTwoContainer()]) {
+      expect(tier.classList.contains('grid')).toBe(true);
+      expect(tier.classList.contains('grid-cols-2')).toBe(true);
+      expect(tier.parentElement.classList.contains('@container')).toBe(true);
+    }
+    expect(tierOneContainer().classList.contains('@5xl:grid-cols-6')).toBe(true);
+    expect(tierTwoContainer().classList.contains('@7xl:grid-cols-7')).toBe(true);
+  });
+});

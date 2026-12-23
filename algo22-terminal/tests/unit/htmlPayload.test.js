@@ -51,8 +51,6 @@ const REQUIRED_TAGS = {
   'JSON-LD block': 'application/ld+json',
   // PR 525 replaced the hand-drawn vq-favicon.svg with the official icon set.
   favicon: '/assets/branding/favicon.ico',
-  'fonts preconnect': 'fonts.gstatic.com',
-  'fonts stylesheet': 'fonts.googleapis.com/css2',
   'theme-boot script': '/theme-boot.js',
   'root element': 'id="root"',
 };

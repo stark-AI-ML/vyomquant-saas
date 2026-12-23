@@ -766,6 +766,7 @@ function rowPropsEqual(previous, next) {
     && previous.onActivate === next.onActivate
     && previous.onToggleExpand === next.onToggleExpand
     && previous.linkable === next.linkable
+    && previous.selected === next.selected
     && sameValues(previous.values, next.values)
     && sameObserved(previous.observed, next.observed)
   );
@@ -788,6 +789,7 @@ const DataTableRow = memo(function DataTableRow({
   onActivate,
   onToggleExpand,
   linkable,
+  selected = false,
 }) {
   // A row is keyboard-activated through its first cell's link when it has an href;
   // only the handler-without-href case makes the row itself focusable.
@@ -840,10 +842,14 @@ const DataTableRow = memo(function DataTableRow({
     <>
       <tr
         data-row-id={String(rowId)}
+        // Phase 4 (live trading, L-1): the row a page has selected is marked in the table
+        // itself — a tinted row and `aria-current` — not only in a heading elsewhere.
+        aria-current={selected ? 'true' : undefined}
+        data-row-selected={selected ? 'true' : undefined}
         style={{ height: rowHeight }}
         className={`border-b border-line-subtle${
           interactive ? ' cursor-pointer hover:bg-surface-raised' : ''
-        }`}
+        }${selected ? ' bg-brand/10 shadow-[inset_3px_0_0_var(--color-brand)]' : ''}`}
         tabIndex={rowActivates ? 0 : undefined}
         onClick={rowActivates ? handleClick : undefined}
         onKeyDown={rowActivates ? handleKeyDown : undefined}
@@ -982,6 +988,8 @@ function SortGlyph({ direction }) {
  * @param {boolean} [props.stickyHeader]
  * @param {'compact'|'comfortable'} [props.density]
  * @param {(row: Object, event: Event) => void} [props.onRowClick]
+ * @param {string|number|null} [props.selectedRowId] The id (as `getRowId` returns it) of the
+ *   row the page has selected; that row is tinted and carries `aria-current="true"`.
  * @param {(row: Object) => string} [props.rowHref] Renders the first cell as a link.
  * @param {string} props.caption REQUIRED — the table's accessible name (Requirement 18.4).
  * @param {string} [props.className] Applied to the scroll wrapper.
@@ -1001,6 +1009,7 @@ export function DataTable({
   stickyHeader = false,
   density = 'compact',
   onRowClick,
+  selectedRowId = null,
   rowHref,
   caption,
   className = '',
@@ -1296,6 +1305,7 @@ export function DataTable({
                   onActivate={typeof onRowClick === 'function' ? handleActivate : null}
                   onToggleExpand={handleToggleExpand}
                   linkable={rowsAreLinks && inRouter}
+                  selected={selectedRowId != null && String(entry.id) === String(selectedRowId)}
                 />
               ))}
             </tbody>

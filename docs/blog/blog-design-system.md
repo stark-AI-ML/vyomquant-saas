@@ -256,23 +256,14 @@ their own container; prose is not.
 
 ### Weights
 
-400 body, 400 italic, 600 headings. Three faces, which is what gets requested from Google
-Fonts — not the full family.
+400 body, 400 italic, 600 headings, from the variable font (one upright file, one italic).
 
 ## 5. Font loading
 
-Source Serif 4 is appended to the **existing** `fonts.googleapis.com` link in `index.html`.
-CSP already allows `fonts.googleapis.com` in `style-src` and `fonts.gstatic.com` in
-`font-src`, so **no CSP change is required** — verified by reading `index.html` lines
-100–117 rather than assumed.
-
-```
-family=Source+Serif+4:ital,wght@0,400;0,600;1,400
-```
-
-`display=swap` is already on the existing link. Cost is three faces, measured in Phase G
-against the brief's performance budget. If it exceeds budget, the fallback is self-hosting a
-latin subset — recorded as the contingency, not done pre-emptively.
+Self-hosted since Release D, with the other two families. `src/components/blog/fonts.css`
+declares Source Serif 4 from `@fontsource-variable/source-serif-4`, and `blog.css` imports it, so
+only blog pages carry the declaration. No page asks Google for a font, and the CSP no longer
+allows it. `font-display: swap` is set on every face.
 
 ## 6. Metadata presentation
 

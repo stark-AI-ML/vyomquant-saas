@@ -1,18 +1,14 @@
 /**
- * tests/unit/lighthouseConfig.test.js — the measured set cannot silently drift from the
- * published set.
+ * tests/unit/lighthouseConfig.test.js — `15 Lighthouse` measures the published pages, at their
+ * published addresses, against a budget each.
  *
- * THE FAILURE THIS EXISTS FOR
- * ===========================
- * `15 Lighthouse` audits a hard-coded list of four prerendered documents. `prerender.mjs`
- * derives what it writes from `SITEMAP_PAGES`. Those two facts are independent, so the day
- * a new public page is added to the route table -- which is the day it starts being
- * advertised to crawlers and visitors -- it is prerendered, shipped, and measured by
- * nothing. The gate stays green because the four documents it does measure are fine.
+ * TWO FAILURES THIS EXISTS FOR
+ * ============================
+ * The list in `lighthouserc.cjs` and `SITEMAP_PAGES` are independent, so a new public page could be
+ * prerendered, shipped, and measured by nothing while the job stays green.
  *
- * `/features/backtesting` is the live example. It carries `sitemap: null` today, so
- * nothing prerenders it and there is nothing to audit; the moment that becomes a sitemap
- * entry, this test fails until the document is either measured or explicitly represented.
+ * And until Release D the list held file paths such as `/legal/terms/index.html`. The app has no
+ * route there, so it showed its 404 page, and that is what was measured.
  */
 
 import { createRequire } from 'node:module';
@@ -30,76 +26,21 @@ const config = require('../../lighthouserc.cjs');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/**
- * Documents that are deliberately NOT audited, and what stands in for each.
- *
- * The four legal documents are one component rendering different prose from
- * `src/legal/documents.js`, so auditing all four re-measures one code path four times.
- * `/legal/terms` is measured and represents the other three.
- *
- * A page may only be in here with a reason, and the reason has to be "something else
- * measures the same code". "It is probably fine" is what this file exists to refuse.
- */
-const REPRESENTED_BY = Object.freeze({
-  '/legal/privacy': '/legal/terms',
-  '/legal/risk': '/legal/terms',
-  '/legal/refund': '/legal/terms',
-});
-
-/** The `dist/` path `prerender.mjs` writes a given public route to. */
-function documentFor(routePath) {
-  if (routePath === '/') return 'home/index.html';
-  return `${routePath.replace(/^\//, '')}/index.html`;
-}
-
-/** The document each configured URL points at, without the ephemeral port. */
-function auditedDocuments() {
-  return config.ci.collect.url.map((url) => new URL(url).pathname.replace(/^\//, ''));
-}
+/** The address each configured URL opens. */
+const auditedPages = () => config.ci.collect.url.map((url) => new URL(url).pathname);
 
 describe('lighthouserc.cjs', () => {
-  it('audits the built documents, not the empty SPA shell', () => {
-    // `dist/index.html` is the shell `App.jsx` boots into. No public URL serves it --
-    // CloudFront maps `/` onto `/home/index.html` -- so auditing it would measure a blank
-    // page and report a flattering number for a document nobody receives.
-    expect(auditedDocuments()).not.toContain('index.html');
-    expect(config.ci.collect.staticDistDir).toBe('./dist');
+  it('measures every published page, and nothing else', () => {
+    expect(auditedPages().sort()).toEqual(SITEMAP_PAGES.map((page) => page.path).sort());
   });
 
-  it('measures every prerendered page, or names what represents it', () => {
-    const audited = auditedDocuments();
-    const unmeasured = [];
-
-    for (const page of SITEMAP_PAGES) {
-      const doc = documentFor(page.path);
-      if (audited.includes(doc)) continue;
-      if (REPRESENTED_BY[page.path]) continue;
-      unmeasured.push(page.path);
-    }
-
-    expect(unmeasured).toEqual([]);
-  });
-
-  it('only represents a page by one that is actually measured', () => {
-    // A stand-in that is itself unmeasured represents nothing. This catches the edit that
-    // drops `/legal/terms` from the URL list while leaving the three entries pointing at
-    // it, which would otherwise read as full coverage.
-    const audited = auditedDocuments();
-    for (const [represented, representative] of Object.entries(REPRESENTED_BY)) {
-      expect(
-        audited,
-        `${represented} is represented by ${representative}, which is not audited`,
-      ).toContain(documentFor(representative));
-    }
-  });
-
-  it('leaves the port to the collector', () => {
-    // Lighthouse CI starts its static server on an ephemeral port and rewrites the port of
-    // every configured URL to match. A hard-coded port here would be a guess that breaks
-    // the moment that port is in use on a runner.
-    for (const url of config.ci.collect.url) {
-      expect(url).toMatch(/^http:\/\/localhost\/[^:]+$/);
-    }
+  it('opens them on the server it starts', () => {
+    const { startServerCommand, startServerReadyPattern, staticDistDir, url } = config.ci.collect;
+    // With `staticDistDir` set, Lighthouse CI ignores the command and serves file paths.
+    expect(staticDistDir).toBeUndefined();
+    const [, port] = startServerCommand.match(/^node scripts\/serve-dist\.mjs --port (\d+)$/);
+    for (const address of url) expect(new URL(address).port).toBe(port);
+    expect(startServerReadyPattern).toBe('Serving on');
   });
 
   it('runs enough times for a median to mean something', () => {
@@ -184,5 +125,7 @@ describe('lighthouserc.cjs', () => {
     );
     expect(workflow).toContain('--config=./lighthouserc.cjs');
     expect(workflow).toContain('npm run prerender');
+    // The build calls its API at the audit server; anywhere else is refused by the page's CSP.
+    expect(workflow).toContain(`VITE_API_URL: ${new URL(config.ci.collect.url[0]).origin}\n`);
   });
 });
