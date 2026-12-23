@@ -19,6 +19,8 @@
  * case, so the real API has to be used and the module instance has to be shared.
  */
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, act, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, Link } from 'react-router-dom';
@@ -147,6 +149,14 @@ describe('GA4 consent gating', () => {
 /* ─────────────────────────────────────────────────────────────────────────────
  * 9. Missing Measurement ID
  * ──────────────────────────────────────────────────────────────────────────── */
+
+describe('the page title in a page view', () => {
+  it('is the new page\'s: the tracker is mounted after everything that sets the title', () => {
+    const app = readFileSync(resolve(__dirname, '../../src/App.jsx'), 'utf8');
+    expect(app.indexOf('<RouteMetadata />')).toBeGreaterThan(0);
+    expect(app.indexOf('<PageViewTracker />')).toBeGreaterThan(app.lastIndexOf('</Routes>'));
+  });
+});
 
 describe('GA4 with no Measurement ID configured', () => {
   it('bootstrap injects no tag and the tracker stays silent, without throwing', async () => {

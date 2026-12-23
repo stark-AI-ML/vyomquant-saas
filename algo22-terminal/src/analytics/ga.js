@@ -229,6 +229,26 @@ export function sendPageView(location, context = {}) {
   return true;
 }
 
+/**
+ * Send one named event, under the same conditions as a page view.
+ *
+ * The page fields are always set. Left out, the tag fills in `window.location` itself, which would
+ * send the query parameters `sendPageView` exists to keep back.
+ *
+ * Call this only from `funnel.js`, which fixes what an event may carry.
+ *
+ * @returns {boolean} whether the event was handed to the tag
+ */
+export function sendEvent(name, params = {}) {
+  if (isDesktopApp()) return false;
+  if (!hasAnalyticsConsent()) return false;
+  if (!gaActive) return false;
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return false;
+
+  window.gtag('event', name, { ...params, ...buildPageViewParams(window.location) });
+  return true;
+}
+
 export default {
   ALLOWED_QUERY_PARAMS,
   buildPageViewParams,
@@ -237,5 +257,6 @@ export default {
   resetAnalyticsStateForTests,
   resetPageViewDedupe,
   sanitiseSearch,
+  sendEvent,
   sendPageView,
 };

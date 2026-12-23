@@ -223,6 +223,7 @@ import { FEATURES, RESOURCES, readRefusal } from '../design/entitlements';
 import { apiErrorMessage } from '../design/apiErrors';
 import { translateError } from '../design/errorCopy';
 import { BADGE_SUBSCRIBED, resolveSubscriptionView } from '../design/subscriptionState';
+import { trackPurchase } from '../analytics/funnel';
 import { PANEL_STATES, usePanelState } from '../hooks/usePanelState';
 import { REFRESH } from '../hooks/useAutoRefresh';
 import {
@@ -958,6 +959,7 @@ const StrategyMarketplace = () => {
           // Subscription is active. `library_subscriptions.status` moves to `active` only in
           // `settlement_service.settle` off the gateway's `payment.captured` webhook, so the
           // badge is re-read rather than assumed.
+          trackPurchase({ product: 'marketplace_strategy' });
           notify('info', outcome.message);
           if (selectedListingId) loadSubscription(selectedListingId);
         } else if (outcome.status === CheckoutOutcome.DISMISSED) {

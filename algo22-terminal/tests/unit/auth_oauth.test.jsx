@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { markGaActive } from '../../src/analytics/ga.js';
+import { setAnalyticsConsent } from '../../src/legal/consent.js';
 import AuthPage from '../../src/pages/AuthPage';
 import { supabase } from '../../src/supabase';
 
@@ -70,6 +72,26 @@ describe('Google OAuth Authentication Integration', () => {
         },
       });
     });
+  });
+
+  it('counts a sign-up start from the sign-up page only', async () => {
+    const gtag = vi.fn();
+    localStorage.clear();
+    setAnalyticsConsent(true);
+    window.gtag = gtag;
+    markGaActive();
+    supabase.auth.signInWithOAuth = vi.fn().mockResolvedValue({ data: {}, error: null });
+
+    for (const [mode, sent] of [['signin', []], ['signup', ['sign_up_start']]]) {
+      supabase.auth.signInWithOAuth.mockClear();
+      const { unmount } = render(<MemoryRouter><AuthPage mode={mode} /></MemoryRouter>);
+      fireEvent.click(screen.getByTestId('google-auth-button'));
+      await waitFor(() => expect(supabase.auth.signInWithOAuth).toHaveBeenCalled());
+      expect(gtag.mock.calls.map(([, name]) => name), mode).toEqual(sent);
+      unmount();
+    }
+    expect(JSON.parse(localStorage.getItem('vq_signup_pending')).method).toBe('google');
+    setAnalyticsConsent(false);
   });
 
   it('displays error feedback and resets loading state when signInWithOAuth fails', async () => {
