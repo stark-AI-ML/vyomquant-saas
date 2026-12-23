@@ -18,7 +18,8 @@
 # WHAT IT AUDITS
 # ----------------------------------------------------------------------------
 # The PRERENDERED documents, not the SPA shell -- see the long comment in
-# `algo22-terminal/lighthouserc.cjs` for which four and why. That is why this job runs
+# `algo22-terminal/lighthouserc.cjs` for the list, and
+# `scripts/serve-dist.mjs` for why they are opened at their public addresses. That is why this job runs
 # `npm run prerender` after `npm run build`: `vite build` empties `dist/`, so the order is
 # load-bearing and reversing it leaves the collector with nothing to audit but a 404. That
 # is not hypothetical -- it is exactly how this config failed the first time it was run.
@@ -58,7 +59,7 @@ env:
 
 jobs:
   lighthouse:
-    name: Lighthouse (4 prerendered public documents, 3 runs each)
+    name: Lighthouse (8 public pages, 3 runs each)
     # PINNED to 24.04 for the reason `11-layout.yml` documents at length, and
     # `tests/test_browser_workflows_pin_the_runner.py` enforces across every workflow that
     # installs a browser: `ubuntu-latest` rolled to 26.04, which the pinned Playwright has
@@ -135,6 +136,10 @@ jobs:
       # whatever those two cost. That makes this a REGRESSION detector for our own code,
       # which is what a budget is for, and not a field measurement.
       - name: Build the frontend
+        # The audit server's own address. Without it the build calls `localhost:8000`, which the
+        # page's CSP refuses, and that refusal is scored against the page.
+        env:
+          VITE_API_URL: http://localhost:9223
         run: npm run build
 
       # AFTER the build, never before: `vite build` empties `dist/`, which would delete

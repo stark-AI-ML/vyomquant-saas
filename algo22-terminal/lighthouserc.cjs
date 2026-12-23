@@ -11,8 +11,8 @@
  * JSON would need no extension dance, and that is exactly why it was rejected: every
  * decision below needs a reason recorded next to it, and JSON cannot hold a comment.
  *
- * WHY THESE FOUR DOCUMENTS
- * ========================
+ * WHY THESE DOCUMENTS
+ * ===================
  * `scripts/prerender.mjs` snapshots every page in `SITEMAP_PAGES` into its own HTML
  * document, and `infra/cloudfront/spa-rewrite-v2.js` maps the public URL onto it -- `/` is
  * served from `/home/index.html`, `/download` from `/download/index.html`. Those documents
@@ -20,16 +20,10 @@
  * measured. Auditing `dist/index.html` instead would measure the empty SPA shell, which no
  * public URL serves.
  *
- * Four of the seven, not all seven. `/legal/terms` stands in for the four legal documents:
- * they are one component rendering different prose from `src/legal/documents.js`, so the
- * other three would re-measure the same code path for three more minutes of runner time.
- * `/`, `/download` and `/marketplace` are each their own page and each an acquisition
- * surface, so each is measured on its own.
- *
- * `/features/backtesting` WAS absent while it carried `sitemap: null`, because nothing
- * prerendered it and there was no document to audit. It was advertised on 2026-12-20, which
- * made `prerender.mjs` snapshot it, and `tests/unit/lighthouseConfig.test.js` failed until
- * it was added here -- which is precisely the drift that test exists to catch.
+ * All eight, since Release D. The four legal pages share one component and used to be
+ * represented by `/legal/terms`; they are separate pages in search results, and measuring
+ * them costs about three minutes of runner time. `tests/unit/lighthouseConfig.test.js` fails
+ * when a prerendered page is missing from the list below.
  *
  * WHAT A GREEN RUN DOES NOT MEAN
  * ==============================
@@ -45,24 +39,27 @@
  * second question needs field data from real sessions, which is a separate change.
  */
 
-// Measured, not guessed: `npm run prerender` writes exactly these paths, and the CloudFront
-// function maps the public URL in the comment onto each one.
-const PRERENDERED_DOCUMENTS = [
-  'home/index.html', //                 -> /
-  'download/index.html', //             -> /download
-  'marketplace/index.html', //          -> /marketplace
-  'legal/terms/index.html', //          -> /legal/terms
-  'features/backtesting/index.html', // -> /features/backtesting
+/*
+ * PUBLIC URLS, NOT FILE PATHS. This list used to hold `legal/terms/index.html` and its like,
+ * served by Lighthouse CI's own static server. The app has no route at that address, so it
+ * replaced the page with the 404 page while it was being measured, and every document scored
+ * 66 for SEO because the 404 page is `noindex`. `scripts/serve-dist.mjs` answers at the real
+ * addresses, through the CloudFront function that production uses.
+ */
+const PUBLIC_PAGES = [
+  '/',
+  '/download',
+  '/marketplace',
+  '/features/backtesting',
+  '/legal/terms',
+  '/legal/privacy',
+  '/legal/risk',
+  '/legal/refund',
 ];
 
-/*
- * `http://localhost` with no port, on purpose.
- *
- * Lighthouse CI starts its own static server on an EPHEMERAL port and rewrites the port of
- * every URL here to match. Hard-coding a port would be a guess that breaks the moment that
- * port is taken; omitting the host entirely is not accepted by the collector.
- */
-const urls = PRERENDERED_DOCUMENTS.map((doc) => `http://localhost/${doc}`);
+// Fixed, because Lighthouse CI only picks a free port for the server it starts itself.
+const PORT = 9223;
+const urls = PUBLIC_PAGES.map((page) => `http://localhost:${PORT}${page}`);
 
 /*
  * ═══════════════════════════════════════════════════════════════════════════════════════
@@ -146,7 +143,7 @@ const SHARED_ASSERTIONS = {
    * shift is carried as named debt in docs/seo/PERFORMANCE-BUDGETS.md with the per-run
    * numbers, instead of being hidden behind a passing badge.
    */
-  'cumulative-layout-shift': ['error', { maxNumericValue: 0.25 }],
+  'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
 
   /*
    * TBT measures 0-12ms across the four documents, so 200ms -- Lighthouse's own "good"
@@ -181,7 +178,8 @@ const SHARED_ASSERTIONS = {
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: './dist',
+      startServerCommand: `node scripts/serve-dist.mjs --port ${PORT}`,
+      startServerReadyPattern: 'Serving on',
       url: urls,
       /*
        * THREE RUNS, AND THE ASSERTIONS READ THE MEDIAN.
@@ -210,36 +208,40 @@ module.exports = {
        */
       assertMatrix: [
         {
-          // The homepage: the full marketing surface, and the heaviest document here.
-          matchingUrlPattern: '.*/home/index\\.html$',
+          // The homepage: 294,463 bytes, 164,279 of them script.
+          matchingUrlPattern: '^http://localhost:\\d+/$',
           assertions: {
             ...SHARED_ASSERTIONS,
-            'categories:performance': ['error', { minScore: 0.55 }],
-            'resource-summary:total:size': ['error', { maxNumericValue: 670000 }],
-            'resource-summary:script:size': ['error', { maxNumericValue: 390000 }],
-            'resource-summary:font:size': ['error', { maxNumericValue: 180000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 6500 }],
+            'categories:performance': ['error', { minScore: 0.75 }],
+            'resource-summary:total:size': ['error', { maxNumericValue: 325000 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: 181000 }],
+            'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
           },
         },
         {
-          // Everything else, bounded by the heaviest of the four: `/legal/terms` at
-          // 485,239 bytes total, `/download` at 299,537 bytes of script.
-          // `/features/backtesting` joined this group when it was advertised. Measured at
-          // 415,656 total and 265,040 script -- the lightest document of the five, inside
-          // both ceilings with room. Bytes are quoted from a local collect rather than from
-          // a CI run, which is sound ONLY because transfer size is the reproducible part
-          // (spread was 0 across three CI runs for three of four documents); its TIMINGS
-          // from that same local run are not quoted anywhere, for the reason the header
-          // gives.
-          matchingUrlPattern:
-            '.*/(download|marketplace|legal/terms|features/backtesting)/index\\.html$',
+          // The marketplace: 292,725 bytes. It carries the API client that the others do not.
+          matchingUrlPattern: '/marketplace$',
           assertions: {
             ...SHARED_ASSERTIONS,
-            'categories:performance': ['error', { minScore: 0.7 }],
-            'resource-summary:total:size': ['error', { maxNumericValue: 540000 }],
-            'resource-summary:script:size': ['error', { maxNumericValue: 330000 }],
-            'resource-summary:font:size': ['error', { maxNumericValue: 180000 }],
-            'largest-contentful-paint': ['error', { maxNumericValue: 5500 }],
+            'categories:performance': ['error', { minScore: 0.8 }],
+            'resource-summary:total:size': ['error', { maxNumericValue: 325000 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: 208000 }],
+            'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3500 }],
+          },
+        },
+        {
+          // Everything else, bounded by the heaviest: `/download` at 214,944 bytes, 109,396 of
+          // them script.
+          matchingUrlPattern: '/(download|legal/[a-z]+|features/backtesting)$',
+          assertions: {
+            ...SHARED_ASSERTIONS,
+            'categories:performance': ['error', { minScore: 0.8 }],
+            'resource-summary:total:size': ['error', { maxNumericValue: 237000 }],
+            'resource-summary:script:size': ['error', { maxNumericValue: 121000 }],
+            'resource-summary:font:size': ['error', { maxNumericValue: 81000 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 3500 }],
           },
         },
       ],
