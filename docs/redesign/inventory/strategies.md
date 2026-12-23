@@ -29,7 +29,7 @@ seeded account (plan Q1) exists.
 |---|---|
 | SD-1 | **Phone: the Overview cards are cut off.** The grids are fixed `repeat(3,1fr)` / `repeat(4,1fr)`. At 390 the third card (Status) is clipped off the right edge, and the figure tiles squeeze their labels to a word per line. |
 | SD-2 | **Phone: the identity panel clips its dates.** Created/Updated sit on one non-wrapping row and run out of the card. |
-| SD-3 | **Tabs cut off at every width.** The strip holds 17 tabs on one non-wrapping line. Even at 1440 it ends at "Risk": Configuration, Versions, Marketplace, Subscribers and Revenue cannot be clicked without scrolling the whole page sideways. On a phone only two tabs show. |
+| SD-3 | **Tabs cut off at every width.** The strip holds 16 tabs on one non-wrapping line. Even at 1440 it ends at "Risk": Configuration, Versions, Marketplace, Subscribers and Revenue cannot be clicked without scrolling the whole page sideways. On a phone only two tabs show. |
 | SD-4 | **Contrast:** 18 axe failures in dark (field labels, dates, inactive tabs at 3.2:1, down to 2.77:1) and 14 in light (inactive tabs 4.46:1). All are `content.muted`, which is a non-text token, used as text 31 times. |
 | SD-5 | **Monospace on prose.** 99% of the text is mono, because the page root has `font-mono`. A comment kept it until the Research and Deployment consoles were retokened. |
 
@@ -56,7 +56,7 @@ Looked at and **not** a finding:
 
 | | Before | After |
 |---|---|---|
-| List, axe serious/critical | `list` ×6, plus light contrast ×3 | 0 dark; light contrast ×3 (fixed by #627; 0 with its tokens) |
+| List, axe serious/critical | `list` (all 6 combos), plus light contrast ×3 | 0 dark; light contrast ×3 (fixed by #627; 0 with its tokens) |
 | Detail, axe serious/critical | contrast 5–18 per combo | **0** |
 | Mono share, list / detail | 69% / 99% | 43% / 36% |
 | Brand-filled buttons, list | 4 | 1 ("New strategy") |
