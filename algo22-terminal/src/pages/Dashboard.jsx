@@ -255,6 +255,7 @@ import {
   ShieldAlert, AlertOctagon
 } from "lucide-react";
 import { dashboardApi } from "../api/modules/dashboard";
+import { useScrollOverflow } from "../components/ds/useScrollOverflow";
 import { riskApi } from "../api/modules/risk";
 import wsClient from "../websocketClient";
 import { Accordion } from "../components/ds/Accordion";
@@ -490,7 +491,9 @@ function ChipRadioGroup({ legend, options, value, onChange, name }) {
  * nothing tells a screen-reader user nothing about where it goes.
  */
 const PANEL_LINK_CLASSES =
-  "inline-flex shrink-0 items-center gap-1 text-micro font-semibold uppercase tracking-wide "
+  // Phase 4 (dashboard, D-5): no uppercase. "View all in Live Trading" is five words, and
+  // Requirement 3.3's three-word rule takes the transform off a label that long.
+  "inline-flex shrink-0 items-center gap-1 text-small font-semibold "
   + "text-brand hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 "
   + "focus-visible:outline-brand";
 
@@ -1559,6 +1562,9 @@ export default function Dashboard() {
 
   // Authoritative sync timestamp to prevent stale WebSocket overwrites (2D.4)
   const lastSyncTimestampRef = useRef(Date.now());
+  // Phase 4 (dashboard, D-4): the strategy list scrolls once it outgrows `max-h-72`, and it
+  // takes focus only while it does, so a keyboard user can scroll it.
+  const [strategyListRef, strategyListScrolls] = useScrollOverflow('y');
 
   /*
    * THE SAME FLOOR, AS A VALUE A LEAF CAN BE HANDED (task 19.3).
@@ -2233,7 +2239,13 @@ export default function Dashboard() {
     // Task 3.3's TEMPORARY page-level `font-mono` moved down to the tier-2 grid, which is
     // the part of the page that inherited mono from the old shell wrapper. This component
     // also serves /app/live-trading until task 20.1 gives that route its own page.
-    <div className="flex min-w-0 flex-col gap-4 overflow-y-auto bg-surface-canvas p-5 text-content-primary">
+    //
+    // Phase 4 (dashboard, D-1): `relative`. This div scrolls, but before this it did not
+    // position its descendants, so every `sr-only` span (`position: absolute`) took the
+    // shell's `<main>` as its containing block and escaped this scroll box. Those spans
+    // stretched `<main>` to 1,884px at 390, and wheel-scrolling past the panels ended on a
+    // blank screen.
+    <div className="relative flex min-w-0 flex-col gap-4 overflow-y-auto bg-surface-canvas p-5 text-content-primary">
 
       {/* ═══ PAGE CHROME — the title, the environment switch, the period, the refresh ═══
           §7.1's header row. The environment switch and the period are the two inputs of
@@ -2731,7 +2743,13 @@ export default function Dashboard() {
                 `pr-1` keeps the scrollbar off the card borders. The scroll container is
                 the list rather than the panel so the two count metrics above stay put
                 while the fleet scrolls under them. */}
-            <ul className="flex min-w-0 flex-col gap-2 max-h-72 overflow-y-auto pr-1">
+            <ul
+              ref={strategyListRef}
+              className="flex min-w-0 flex-col gap-2 max-h-72 overflow-y-auto pr-1"
+              {...(strategyListScrolls
+                ? { tabIndex: 0, "aria-label": "Active strategies" }
+                : null)}
+            >
               {strategies.map((strategy) => (
                 <li
                   key={strategy.id}
