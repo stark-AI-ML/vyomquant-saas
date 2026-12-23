@@ -1,4 +1,4 @@
-import React from "react";
+import React, { startTransition } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App, { preloadPrerenderedRoute } from "./App";
@@ -51,8 +51,11 @@ const render = () => {
 // A prerendered page is readable before any script runs. Rendering straight away replaced it with
 // the loading screen until the page's own code arrived, about a second on a phone. The static copy
 // stays up until React can draw the same thing.
+//
+// `startTransition` lets React build the replacement in short slices. As one block it held up taps
+// and scrolling for about 0.4 s on a slow phone, for a page the visitor could already see.
 if (container.childElementCount > 0) {
-  preloadPrerenderedRoute(window.location.pathname).then(render);
+  preloadPrerenderedRoute(window.location.pathname).then(() => startTransition(render));
 } else {
   render();
 }

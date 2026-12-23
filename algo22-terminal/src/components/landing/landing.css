@@ -1,0 +1,18 @@
+/*
+ * The landing page is about twenty phone screens tall. Without this the browser lays out and paints
+ * all of it before the first screen is usable, and again when React takes over the static page.
+ *
+ * Sections below the first two are skipped until they are near the viewport. They stay in the
+ * document: search engines, find-in-page, screen readers and `#pricing` links still reach them.
+ * The size is about the average section, and a stand-in until a section has been drawn once; `auto` then remembers the real one.
+ */
+.landing-bands > :nth-child(n + 3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2200px;
+}
+
+@media (min-width: 1024px) {
+  .landing-bands > :nth-child(n + 3) {
+    contain-intrinsic-size: auto 1300px;
+  }
+}

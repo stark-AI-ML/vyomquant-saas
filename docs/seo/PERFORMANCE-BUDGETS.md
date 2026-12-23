@@ -89,6 +89,17 @@ Each of these undoes something that was measured. Removing one brings the cost b
    proportions for when it is late (`src/styles/fonts.css`). The homepage used to move by 0.190 as
    the font arrived. It also made the browser measure the largest paragraph a second time when the
    app took over, because the same text in Inter is a few pixels larger.
+5. **Landing sections below the second are skipped until they are near the screen**
+   (`content-visibility` in `landing.css`). The page is 28,756 px tall on a phone. With the processor
+   slowed four times, its first layout took 505 ms, and 126 ms with this.
+6. **React replaces a prerendered page in short slices** (`startTransition` in `src/main.jsx`). As
+   one block it took about 440 ms.
+7. **CloudFront keeps HTML for a day** (`s-maxage` in `06-frontend-deploy.yml`). Every page view used
+   to wait while it asked the bucket in Singapore whether the page had changed: 0.5 to 1.1 s from
+   Chicago. Each deploy clears the edge.
+
+Items 5 and 6 cut blocking time on `/` from about 260 ms to 50 ms (three alternating Lighthouse runs).
+On a throttled phone profile the page appears at 0.98 s instead of 1.26 s (median of nine). Merging the small icon chunks was tried and dropped: four fewer requests, 7 KB more script.
 
 **A machine that has Inter installed hides item 4.** Check font changes on one that does not.
 
