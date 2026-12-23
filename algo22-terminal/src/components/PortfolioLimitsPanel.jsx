@@ -164,14 +164,14 @@ export default function PortfolioLimitsPanel() {
                   placeholder="No limit"
                   value={form[key]}
                   onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                  className="rounded-md border border-line-default bg-surface-inset px-2 py-1 font-mono text-body text-content-primary"
+                  className="rounded-md border border-line-default bg-surface-inset px-2 py-1 font-mono text-body text-content-primary placeholder:font-sans"
                 />
-                <span className="text-micro text-content-muted">{hint}</span>
+                <span className="text-micro text-content-secondary">{hint}</span>
               </label>
             ))}
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <CommandButton type="submit" loading={saving} loadingLabel="Saving…">
+            <CommandButton type="submit" intent="secondary" loading={saving} loadingLabel="Saving…">
               Save portfolio limits
             </CommandButton>
             {message ? (

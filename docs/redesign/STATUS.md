@@ -63,11 +63,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Between 768 and 1023px the Strategy and Environment filters render in the page body, so they no longer cover the title.
     - The connection banner's sentence is sans; the status word keeps mono.
     - Audit: `inventory/signal-trace.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Trade History (PR open):
+  - [x] Trade History (#640):
     - Bug fix in `ds/DataTable`: below 1024px a table with an expand column was 2,600px wide, so Trade History showed only its Time column. At 768 it is now 618px with seven columns visible.
     - Sortable column headings are uppercase like the others, in every `ds/DataTable`.
     - Audit: `inventory/trade-history.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Risk, Exchange, Marketplace, then the rest.
+  - [ ] Risk (PR open):
+    - The Portfolio limits field hints pass contrast (they were 3.2:1 in dark).
+    - "Save Changes" is the only brand-filled button; "Save portfolio limits" is secondary.
+    - "Allocation" and the "No limit" placeholder are sans; figures keep mono. The Portfolio limits panel no longer touches the panel below it.
+    - Audit: `inventory/risk.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Exchange, Marketplace, then the rest.
 
 ## Decisions
 
