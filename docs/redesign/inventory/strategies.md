@@ -1,4 +1,4 @@
-# Phase 4 — Strategies and Strategy detail: inventory, audit and mockup
+# Phase 4 — Strategies and Strategy detail: inventory, audit, mockup and build
 
 Routes: `/app/strategies` (`pages/Strategies.jsx`, `components/strategies/StrategyCard.jsx`) and
 `/app/strategies/:id` (`pages/StrategyDetail.jsx`).
@@ -39,7 +39,7 @@ Looked at and **not** a finding:
 - "Exchange:" in Strategy Info shows no value and no "not available" marker when the server sends none. Logged for later; it is a data-rendering change.
 - The remaining mono "prose" on both pages is screen-reader-only "not available" text inside mono value cells.
 
-## Mockup (proposed, not yet committed)
+## Mockup (approved as shown, tabs wrap at every width, 2026-12-23)
 
 | # | Change |
 |---|---|
@@ -63,3 +63,28 @@ Looked at and **not** a finding:
 | Overflow | 0 | 0 |
 
 Comparisons (before on the left): `phase4/strategies/cmp-detail-390.jpg`, `cmp-detail-1440.jpg`, `cmp-list-card-1440.jpg`.
+
+## Build verification
+
+| Check | Result |
+|---|---|
+| `npm run prebuild && npm run build` | pass |
+| `npm run lint` | 116 warnings, 0 errors (same as `main`) |
+| `npx vitest run` (full, before the review fixes) | 254 files, 4,940 passed / 18 skipped |
+| After the review fixes: the guards plus every file touching these pages | 59 files, 1,237 tests pass |
+| New tests | 3 in `tests/unit/pages/strategiesCards.test.jsx` (S-1, S-2, S-3) and 3 in `tests/unit/strategyDetail.test.jsx` (SD-1, SD-3, SD-5). All 6 fail without the change. |
+| Playwright `layout` / `a11y` | 34 passed / 20 passed |
+| Matrix: list and detail at 7 widths × 2 themes × reduced motion on/off (56), empty state at 1440/768/390 × 2 themes (6) | Detail and empty: axe 0. List: axe 0 in dark. In light, the one remaining failure is the amber token #627 fixes (0 with its tokens). Overflow 0, one `<h1>` each. |
+| Console errors | 22 on the detail page and 34 on the list page, the same as `main` with the same mocks. All are refused calls the mocks do not answer, plus the 2 local Supabase-config warnings. |
+
+**Unverified:** a real account, and the detail tabs beyond Overview with data.
+
+## Reviewer (separate agent)
+
+No high findings. No behavioural change, and every `muted` → `secondary` swap is a text colour.
+
+- **Medium, fixed:** the old comment explaining why the page-level mono stayed was still there. Deleted.
+- **Medium, fixed:** figures that lost mono with the root class now carry `font-mono` themselves: the Risk drawdown and exposure, the Subscribers and Revenue figures (`AnalyticsFigure`), and the payout amount, period and reference. The Marketplace tab's evidence table (`CreatorMarketplacePanel`) also gets `font-mono`.
+- **Low, fixed:** the Subscribers and Revenue grids keep their 2×2 on desktop (`minmax(max(240px, calc(50% - 6px)), 1fr)`) and go one across on a phone, rather than four across on wide screens.
+- **Low, recorded:** S-1 also moved the ownership intro from `text-micro` to `text-small`, because it is a sentence. It also dropped mono from the deploy dialog's "Reading your connected exchange accounts…" line, which is prose. Both are in the approved mockup.
+- **Checked, no change needed:** wrapping cards in `<li>` affects no scroll or keyboard behaviour or test helper. The console wrapper `<div>` does not change their layout.

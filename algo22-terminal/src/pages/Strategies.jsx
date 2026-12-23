@@ -52,6 +52,7 @@ import {
   LISTED_LABEL,
   StrategyCard,
   StrategyCardGrid,
+  StrategyCardCell,
   ownershipLabel,
 } from "../components/strategies/StrategyCard";
 import {
@@ -733,7 +734,8 @@ const META_CHIP_CLASS =
   + "px-1.5 py-0.5 font-mono text-micro text-content-secondary";
 
 /** The `<dl>` metadata grid: label column sized to its content, value column taking the rest. */
-const OWNERSHIP_DL_CLASS = "m-0 grid gap-1 font-mono text-micro";
+// Phase 4 (strategies, S-1): labels in sans; the values carry mono themselves.
+const OWNERSHIP_DL_CLASS = "m-0 grid gap-1 text-micro";
 
 /** `auto 1fr`. `tokens.css` has no grid-template token, and Tailwind has no utility for it. */
 const OWNERSHIP_DL_COLUMNS = Object.freeze({ gridTemplateColumns: "auto 1fr" });
@@ -1998,7 +2000,9 @@ export default function Strategies() {
         {deployVisible ? (
           <Button
             key={ROW_ACTION.DEPLOY_LIVE}
-            variant="primary"
+            // Phase 4 (strategies, S-2): secondary, so "New strategy" stays the page's one
+            // brand-filled action (plan Q4) instead of competing with a Deploy per card.
+            variant="secondary"
             size="xs"
             icon={Play}
             title={title ?? "Opens the deploy dialog: paper by default, Live when your plan and exchange allow it"}
@@ -2516,7 +2520,7 @@ export default function Strategies() {
         ) : null}
       >
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="font-mono text-micro text-content-secondary">
+          <p className="text-small text-content-secondary">
             Strategies you own or subscribe to, and what you can do with each
           </p>
 
@@ -2685,19 +2689,19 @@ export default function Strategies() {
                             style={OWNERSHIP_DL_COLUMNS}
                           >
                             <dt className="text-content-secondary">Subscription</dt>
-                            <dd className="m-0 text-content-primary">{entry.subscription.state ?? "not reported"}</dd>
+                            <dd className="m-0 font-mono text-content-primary">{entry.subscription.state ?? "not reported"}</dd>
                             <dt className="text-content-secondary">Expires</dt>
-                            <dd className="m-0 text-content-primary">
+                            <dd className="m-0 font-mono text-content-primary">
                               {formatInstant(entry.subscription.period_expiry) ?? "not reported"}
                             </dd>
                             <dt className="text-content-secondary">Renewal</dt>
-                            <dd className="m-0 text-content-primary">{entry.subscription.renewal_state ?? "not reported"}</dd>
+                            <dd className="m-0 font-mono text-content-primary">{entry.subscription.renewal_state ?? "not reported"}</dd>
                           </dl>
                         )}
 
                         {Object.prototype.hasOwnProperty.call(entry, "running_paper_sessions") && (
-                          <div className="font-mono text-micro text-content-secondary">
-                            Running paper sessions: {entry.running_paper_sessions}
+                          <div className="text-micro text-content-secondary">
+                            Running paper sessions: <span className="font-mono">{entry.running_paper_sessions}</span>
                           </div>
                         )}
 
@@ -2785,7 +2789,7 @@ export default function Strategies() {
                             className="border-t border-line-default pt-2"
                           >
                             {figures.length === 0 ? (
-                              <div className="font-mono text-micro text-content-secondary">
+                              <div className="text-micro text-content-secondary">
                                 This response carries no performance figures for this listing.
                               </div>
                             ) : (
@@ -2793,7 +2797,7 @@ export default function Strategies() {
                                 {figures.map(([label, value]) => (
                                   <React.Fragment key={`${entry.entry_id}-fig-${label}`}>
                                     <dt className="text-content-secondary">{label}</dt>
-                                    <dd className="m-0 text-content-primary">{String(value)}</dd>
+                                    <dd className="m-0 font-mono text-content-primary">{String(value)}</dd>
                                   </React.Fragment>
                                 ))}
                               </dl>
@@ -2811,15 +2815,15 @@ export default function Strategies() {
                           >
                             <dl className={OWNERSHIP_DL_CLASS} style={OWNERSHIP_DL_COLUMNS}>
                               <dt className="text-content-secondary">State</dt>
-                              <dd className="m-0 text-content-primary">{entry.subscription.state ?? "not reported"}</dd>
+                              <dd className="m-0 font-mono text-content-primary">{entry.subscription.state ?? "not reported"}</dd>
                               <dt className="text-content-secondary">Period expiry</dt>
-                              <dd className="m-0 text-content-primary">{formatInstant(entry.subscription.period_expiry) ?? "not reported"}</dd>
+                              <dd className="m-0 font-mono text-content-primary">{formatInstant(entry.subscription.period_expiry) ?? "not reported"}</dd>
                               <dt className="text-content-secondary">Renewal</dt>
-                              <dd className="m-0 text-content-primary">{entry.subscription.renewal_state ?? "not reported"}</dd>
+                              <dd className="m-0 font-mono text-content-primary">{entry.subscription.renewal_state ?? "not reported"}</dd>
                               {listing?.price_display !== undefined && (
                                 <>
                                   <dt className="text-content-secondary">Price</dt>
-                                  <dd className="m-0 text-content-primary">
+                                  <dd className="m-0 font-mono text-content-primary">
                                     {listing.price_display} {listing.currency ?? ""}
                                   </dd>
                                 </>
@@ -2827,7 +2831,7 @@ export default function Strategies() {
                               {listing?.price_display === undefined && listing?.price_minor !== undefined && listing?.price_minor !== null && (
                                 <>
                                   <dt className="text-content-secondary">Price</dt>
-                                  <dd className="m-0 text-content-primary">
+                                  <dd className="m-0 font-mono text-content-primary">
                                     {listing.price_minor} {listing.currency ?? ""} minor units
                                   </dd>
                                 </>
@@ -2845,7 +2849,7 @@ export default function Strategies() {
                           <div
                             role={actionState.error ? "alert" : "status"}
                             data-testid={`ownership-action-result-${entry.entry_id}`}
-                            className={`font-mono text-micro leading-relaxed ${
+                            className={`text-micro leading-relaxed ${
                               actionState.error ? "text-status-error" : "text-content-secondary"
                             }`}
                           >
@@ -2966,8 +2970,8 @@ export default function Strategies() {
              * Pagination is kept and applied here rather than inside the table. */
             <StrategyCardGrid label="Your strategies, as cards">
               {pagedStrategies.map((row) => (
+                <StrategyCardCell key={row.id}>
                 <StrategyCard
-                  key={row.id}
                   row={row}
                   focused={String(row.id) === String(focusedStrategyId)}
                   nameLabel={labelFor("name")}
@@ -2975,6 +2979,7 @@ export default function Strategies() {
                   badges={cardBadges(row)}
                   actions={<ActionsCell row={row} />}
                 />
+                </StrategyCardCell>
               ))}
             </StrategyCardGrid>
           )}
@@ -3086,7 +3091,7 @@ export default function Strategies() {
               />
 
               {deployConfig.environment === "paper" ? null : exchangesLoading ? (
-                <p role="status" className="m-0 self-center font-mono text-micro text-content-secondary">
+                <p role="status" className="m-0 self-center text-micro text-content-secondary">
                   Reading your connected exchange accounts…
                 </p>
               ) : connectedExchanges.length === 0 ? (

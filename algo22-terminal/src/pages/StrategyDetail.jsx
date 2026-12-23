@@ -505,17 +505,10 @@ export default function StrategyDetail() {
   const backtests = strategy.backtests || [];
 
   return (
-    // The page-level mono STAYS, and task 3.3's note asking task 27.1 to remove it is
-    // deliberately not acted on. 3.3 scoped its removal to "this page (and the two
-    // consoles)"; 27.1 as written retokens `pages/StrategyDetail.jsx` only, and
-    // `components/DeploymentConsole.jsx` and `components/ResearchConsole.jsx` still hold 38
-    // and 60 shim references between them — they are task 27.2's. Their health grids render
-    // a mono caption above a figure that inherits mono from HERE, so dropping this class
-    // would change family mid-readout inside two files this task does not touch. The class
-    // itself is a token utility, not a legacy reference, so it costs this page's budget
-    // nothing to keep. Whichever task retokens the consoles removes it and puts mono on the
-    // figures, which is the shape 3.3 asked for.
-    <div className="font-mono" style={{ padding: 20, overflowY: "auto", flex: 1 }}>
+    // Phase 4 (strategies, SD-5): the page-level mono is gone. Prose and labels read in sans;
+    // the figures, codes and timestamps carry `font-mono` themselves. The two consoles still
+    // mono throughout, so they are wrapped in it below rather than retokened here.
+    <div style={{ padding: 20, overflowY: "auto", flex: 1 }}>
       {/* ═══ PAGE CHROME ══════════════════════════════════════════════════════════════════
           Task 27.1. design.md §5.1, §5.2. Requirements 1.2, 2.2, 2.3, 18.4.
 
@@ -641,7 +634,7 @@ export default function StrategyDetail() {
         }}>
           {strat.description || "No description"}
         </p>
-        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <StatusDot status={strat.status} />
             <span style={{
@@ -660,7 +653,7 @@ export default function StrategyDetail() {
             <Tag2 c="gray">v{strat.current_version || "1.0"}</Tag2>
           </div>
           {/* fontSize: 10 → DECLARATION REMOVED; see {@link MetaRow}. */}
-          <div style={{ marginLeft: "auto", display: "flex", gap: 20, color: token.content.muted }}>
+          <div style={{ marginLeft: "auto", display: "flex", flexWrap: "wrap", gap: "4px 20px", color: token.content.secondary }}>
             <MetaRow label="Created:">{strat.created_at ? new Date(strat.created_at).toLocaleDateString() : "N/A"}</MetaRow>
             <MetaRow label="Updated:">{strat.updated_at ? new Date(strat.updated_at).toLocaleDateString() : "N/A"}</MetaRow>
           </div>
@@ -668,7 +661,9 @@ export default function StrategyDetail() {
       </Card>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: 2, marginBottom: 20, borderBottom: `1px solid ${token.line.default}`, paddingBottom: 12 }}>
+      {/* Phase 4 (strategies, SD-3): the strip wraps. It held 12+ tabs on one line, so the
+          last ones (Risk, Marketplace, …) were cut off even at 1440 and unreachable on a phone. */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 2, marginBottom: 20, borderBottom: `1px solid ${token.line.default}`, paddingBottom: 12 }}>
         {tabs.map(tab => (
           <button
             key={tab.id}
@@ -679,7 +674,7 @@ export default function StrategyDetail() {
               gap: 6,
               padding: "8px 12px",
               background: activeTab === tab.id ? alpha(token.brand.base, 8) : "transparent",
-              color: activeTab === tab.id ? token.brand.base : token.content.muted,
+              color: activeTab === tab.id ? token.brand.base : token.content.secondary,
               border: activeTab === tab.id ? `1px solid ${alpha(token.brand.base, 19)}` : "1px solid transparent",
               borderRadius: 6,
               // fontSize: 11 → --text-title (control). Slice 1 recorded this strip and the
@@ -702,8 +697,8 @@ export default function StrategyDetail() {
       {/* Tab Content */}
       <div>
         {activeTab === "overview" && <OverviewTab strategy={strategy} />}
-        {activeTab === "research" && <ResearchConsole strategyId={strategyId} versionId={version.id} />}
-        {activeTab === "deployments" && <DeploymentConsole strategyId={strategyId} versionId={version.id} executionGraph={strat.blueprint} />}
+        {activeTab === "research" && <div className="font-mono"><ResearchConsole strategyId={strategyId} versionId={version.id} /></div>}
+        {activeTab === "deployments" && <div className="font-mono"><DeploymentConsole strategyId={strategyId} versionId={version.id} executionGraph={strat.blueprint} /></div>}
         {activeTab === "backtests" && <BacktestsTab backtests={backtests} strategyId={strategyId} />}
         {activeTab === "versions" && <VersionsTab strategyId={strategyId} />}
         {activeTab === "metrics" && <MetricsTab strategyId={strategyId} />}
@@ -844,7 +839,7 @@ function OverviewTab({ strategy }) {
   const perf = strategy.performance || {};
   
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
       <Card className="p-4">
         {/* fontSize: 12 → --text-title (heading). Q8 at panel depth — an `<h3>` naming the Card
             it opens. The eight per-tab `<h3>`s below were already rendering at 14px and the
@@ -878,7 +873,7 @@ function OverviewTab({ strategy }) {
           ].map(m => (
             <div key={m.l} style={{ background: token.surface.inset, borderRadius: 6, padding: 8 }}>
               <div style={{
-                color: token.content.muted,
+                color: token.content.secondary,
                 // fontSize: 9 → --text-micro (label). Q4: `m.l` names the figure on the line
                 // below it, so it resolves before Q7 is ever asked. Requirement 3.2 — the
                 // monospace belongs to the number, not to the number's name; dropped here.
@@ -889,7 +884,7 @@ function OverviewTab({ strategy }) {
                   as a tie-break of last resort, ties up. 14px IS `--text-title` exactly, and
                   the tile is a panel inside a panel, so it cannot be the tier-1 hero the
                   Metrics and Risk tabs' figures are. Same rendered size, now reader-relative. */}
-              <div style={{ color: m.c, fontSize: token.text.title, fontWeight: 900 }}>
+              <div className="font-mono" style={{ color: m.c, fontSize: token.text.title, fontWeight: 900 }}>
                 {m.v == null ? <NotAvailableMarker label={m.l} reason="The server did not report this figure." /> : m.v}
               </div>
             </div>
@@ -943,7 +938,7 @@ function DeploymentsTab({ deployments }) {
           is gone and the heading now scales with the reader's browser preference (Req 2.1). */}
       <h3 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, marginBottom: 12 }}>Active Deployments</h3>
       {deployments.length === 0 ? (
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
           No active deployments
         </Card>
       ) : (
@@ -962,7 +957,7 @@ function DeploymentsTab({ deployments }) {
                       these are facts of their own, and removing the version above does not make
                       them meaningless, which is the clause a label has to satisfy. Requirement
                       3.1 — the monospace STAYS: a region id and a timestamp are identifiers. */}
-                  <div style={{ color: token.content.muted, fontSize: token.text.body, fontFamily: "monospace" }}>
+                  <div style={{ color: token.content.secondary, fontSize: token.text.body, fontFamily: "monospace" }}>
                     {dep.environment} • {dep.worker_region} • {dep.created_at ? new Date(dep.created_at).toLocaleString() : "N/A"}
                   </div>
                 </div>
@@ -990,7 +985,7 @@ function BacktestsTab({ backtests, strategyId }) {
         </Button>
       </div>
       {backtests.length === 0 ? (
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
           No backtests recorded yet.
           <div style={{ marginTop: 12 }}>
             <Button variant="primary" size="sm" icon={BarChart2} onClick={() => navigate(`/app/backtest?strategy_id=${strategyId}`)}>
@@ -1008,7 +1003,7 @@ function BacktestsTab({ backtests, strategyId }) {
                   <div style={{ color: token.content.primary, fontWeight: 600, fontSize: token.text.title }}>Version {bt.version}</div>
                   {/* fontSize: 10 → --text-body (value, secondary); monospace KEPT — a dataset
                       name, two ISO dates and a timestamp are identifiers. */}
-                  <div style={{ color: token.content.muted, fontSize: token.text.body, fontFamily: "monospace" }}>
+                  <div style={{ color: token.content.secondary, fontSize: token.text.body, fontFamily: "monospace" }}>
                     {bt.dataset} • {bt.start_date} to {bt.end_date} • {bt.created_at ? new Date(bt.created_at).toLocaleString() : "N/A"}
                   </div>
                 </div>
@@ -1220,7 +1215,7 @@ function VersionsTab({ strategyId }) {
             <h4 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, margin: 0 }}>
               Comparison: {comparison.a} vs {comparison.b}
             </h4>
-            <button onClick={() => setComparison(null)} style={{ background: "none", border: "none", color: token.content.muted, cursor: "pointer" }}>✕</button>
+            <button onClick={() => setComparison(null)} style={{ background: "none", border: "none", color: token.content.secondary, cursor: "pointer" }}>✕</button>
           </div>
           {/* fontSize: 10 → --text-small (table cell). Q6 on its own terms: a pretty-printed
               diff is lines in a column where vertical alignment across them IS the meaning, and
@@ -1234,7 +1229,7 @@ function VersionsTab({ strategyId }) {
       )}
 
       {versions.length === 0 ? (
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
           No versions yet
         </Card>
       ) : (
@@ -1250,7 +1245,7 @@ function VersionsTab({ strategyId }) {
                     {ver.is_draft && <Tag2 c="gray">Draft</Tag2>}
                   </div>
                   {/* fontSize: 10 → --text-body (value, secondary); monospace KEPT — a timestamp. */}
-                  <div style={{ color: token.content.muted, fontSize: token.text.body, fontFamily: "monospace" }}>
+                  <div style={{ color: token.content.secondary, fontSize: token.text.body, fontFamily: "monospace" }}>
                     {ver.created_at ? new Date(ver.created_at).toLocaleString() : "N/A"}
                   </div>
                 </div>
@@ -1392,7 +1387,7 @@ function MetricsTab({ strategyId }) {
     }
   };
 
-  if (!metrics) return <div style={{ color: token.content.muted }}>Loading metrics...</div>;
+  if (!metrics) return <div style={{ color: token.content.secondary }}>Loading metrics...</div>;
 
   return (
     <div>
@@ -1404,7 +1399,7 @@ function MetricsTab({ strategyId }) {
             style={{
               padding: "6px 12px",
               background: timeRange === range ? alpha(token.brand.base, 8) : "transparent",
-              color: timeRange === range ? token.brand.base : token.content.muted,
+              color: timeRange === range ? token.brand.base : token.content.secondary,
               border: timeRange === range ? `1px solid ${alpha(token.brand.base, 19)}` : `1px solid ${token.line.default}`,
               borderRadius: 6,
               // fontSize: 10 → --text-title (control). Resolved with the tab strip above and for
@@ -1421,7 +1416,7 @@ function MetricsTab({ strategyId }) {
         ))}
       </div>
       
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, marginBottom: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 12 }}>
         {[
           // Same `pnlToken` correction as the Overview grid above, for the same reason.
           // FE-06: `?? null`, not `|| 0` -- see the Overview grid's comment above for why.
@@ -1439,7 +1434,7 @@ function MetricsTab({ strategyId }) {
         ].map(m => (
           <Card key={m.l} cls="p-4">
             <div style={{
-              color: token.content.muted,
+              color: token.content.secondary,
               // fontSize: 9 → --text-micro (label). Same construct as the Overview grid above,
               // same Q4 answer, same Requirement 3.2 drop of the monospace.
               fontSize: token.text.micro,
@@ -1453,7 +1448,7 @@ function MetricsTab({ strategyId }) {
                 meet these would be a shrink chosen to avoid a layout change (§2.5 forbids that).
                 Each tab is its own view and its figure grid is that view's tier-1 region, so the
                 `figure` step is not being spent twice on one screen. */}
-            <div style={{ color: m.c, fontSize: token.text.figure, fontWeight: 900 }}>
+            <div className="font-mono" style={{ color: m.c, fontSize: token.text.figure, fontWeight: 900 }}>
               {m.v == null ? <NotAvailableMarker label={m.l} reason="The server did not report this figure." /> : m.v}
             </div>
           </Card>
@@ -1484,10 +1479,10 @@ function RiskTab({ strategyId }) {
     }
   };
 
-  if (!risk) return <div style={{ color: token.content.muted }}>Loading risk metrics...</div>;
+  if (!risk) return <div style={{ color: token.content.secondary }}>Loading risk metrics...</div>;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
       <Card className="p-4">
         {/* fontSize: 12 → --text-title (heading). Q8, panel depth. */}
         <h3 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, marginBottom: 12 }}>Drawdown</h3>
@@ -1498,7 +1493,7 @@ function RiskTab({ strategyId }) {
             14px — and up. A genuine `0` still renders `0`; the `|| 0` is untouched. */}
         {/* FE-06: `?? null` -- a trader reading an unreported drawdown as "0%" believes the
             account is flat when the server simply did not answer. */}
-        <div style={{ color: token.status.loss.fg, fontSize: token.text.figure, fontWeight: 900 }}>
+        <div className="font-mono" style={{ color: token.status.loss.fg, fontSize: token.text.figure, fontWeight: 900 }}>
           {risk.max_drawdown == null ? <NotAvailableMarker label="Drawdown" reason="The server did not report this figure." /> : `${risk.max_drawdown}%`}
         </div>
       </Card>
@@ -1506,7 +1501,7 @@ function RiskTab({ strategyId }) {
         {/* fontSize: 12 → --text-title (heading). Q8, panel depth. */}
         <h3 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, marginBottom: 12 }}>Exposure</h3>
         {/* fontSize: 24 → --text-figure (value). As Drawdown above. FE-06: same `?? null` fix. */}
-        <div style={{ color: token.content.primary, fontSize: token.text.figure, fontWeight: 900 }}>
+        <div className="font-mono" style={{ color: token.content.primary, fontSize: token.text.figure, fontWeight: 900 }}>
           {risk.current_exposure == null ? <NotAvailableMarker label="Exposure" reason="The server did not report this figure." /> : `${risk.current_exposure}%`}
         </div>
         {/* fontSize: 10 → DECLARATION REMOVED; see {@link MetaRow}. The limit is the twelfth
@@ -1514,7 +1509,7 @@ function RiskTab({ strategyId }) {
             qualifies, at one step for both halves. FE-06: `exposure_limit || 100` used to tell a
             trader they had full room to trade whenever the server reported nothing -- the
             opposite of what an unknown limit should imply. */}
-        <div style={{ color: token.content.muted }}>
+        <div style={{ color: token.content.secondary }}>
           <MetaRow label="Limit:">
             {risk.exposure_limit == null ? <NotAvailableMarker label="Limit" reason="The server did not report this limit." /> : `${risk.exposure_limit}%`}
           </MetaRow>
@@ -1591,7 +1586,7 @@ function ExecutionsTab({ strategyId }) {
 
   if (loading) {
     return (
-      <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+      <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
         {/* fontSize: 11 → --text-body (sentence); monospace DROPPED. Q1 — a loading line is
             prose, and it is the one text on screen while the ledger is unread. */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: token.text.body }}>
@@ -1615,12 +1610,12 @@ function ExecutionsTab({ strategyId }) {
   if (executions.length === 0) {
     // fontSize: 11 → --text-body (sentence); monospace DROPPED. Q1.
     return (
-      <Card className="p-8" style={{ textAlign: "center", color: token.content.muted, fontSize: token.text.body }}>
+      <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary, fontSize: token.text.body }}>
         No execution records found for this strategy yet.
         {/* fontSize: 10 → DECLARATION REMOVED. Q1 sends this sentence to `--text-body` too, and
             its parent now declares exactly that, so a second declaration would only be a second
             place for the step to drift from. It inherits. Not a word of either line changed. */}
-        <div style={{ color: token.content.muted, marginTop: 4 }}>
+        <div style={{ color: token.content.secondary, marginTop: 4 }}>
           Executions will populate here when the strategy triggers live or paper orders.
         </div>
       </Card>
@@ -1634,7 +1629,7 @@ function ExecutionsTab({ strategyId }) {
             page used for one depth — 12, 13 and 14 for the same job. One step now. */}
         <h3 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, margin: 0 }}>Execution Ledger</h3>
         <span style={{
-          color: token.content.muted,
+          color: token.content.secondary,
           // fontSize: 10 → --text-micro (label). Q4's table caption: it names what the table
           // below it holds. Requirement 3.2 — a caption is prose ABOUT the rows, not a value
           // in one, so the monospace is dropped here and kept on the cells.
@@ -1655,7 +1650,7 @@ function ExecutionsTab({ strategyId }) {
           <tr style={{ borderBottom: `1px solid ${token.line.default}`, background: token.surface.inset }}>
             {["Order ID", "Timestamp", "Symbol", "Side", "Price", "Filled / Size", "Status"].map(h => (
               <th key={h} style={{
-                color: token.content.muted,
+                color: token.content.secondary,
                 fontWeight: 900,
                 padding: "8px 14px",
                 textAlign: "left",
@@ -1681,7 +1676,7 @@ function ExecutionsTab({ strategyId }) {
               <td style={{ padding: "8px 14px", color: token.brand.base, fontWeight: 700 }}>
                 {ex.id ? (String(ex.id).length > 12 ? `${String(ex.id).slice(0, 8)}...` : ex.id) : "—"}
               </td>
-              <td style={{ padding: "8px 14px", color: token.content.muted }}>
+              <td style={{ padding: "8px 14px", color: token.content.secondary }}>
                 {ex.created_at ? new Date(ex.created_at).toLocaleTimeString() : (ex.timestamp || "—")}
               </td>
               <td style={{ padding: "8px 14px", color: token.content.primary, fontWeight: 700 }}>{ex.symbol || "BTC/USDT"}</td>
@@ -1754,11 +1749,11 @@ function SignalsTab({ strategyId }) {
       </div>
 
       {loading ? (
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
           Loading signals...
         </Card>
       ) : signals.length === 0 ? (
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
           No signals generated yet. Deployed strategies generate signals upon processing market data.
           <div style={{ marginTop: 12 }}>
             <Button
@@ -1789,14 +1784,14 @@ function SignalsTab({ strategyId }) {
                     <span style={{ color: token.content.primary, fontWeight: 600, fontSize: token.text.title }}>{sig.symbol}</span>
                     {/* fontSize: 10 → --text-body (value, secondary); monospace KEPT — a timeframe
                         and an exchange id are server-supplied codes. */}
-                    <span style={{ color: token.content.muted, fontSize: token.text.body, fontFamily: "monospace", marginLeft: 8 }}>
+                    <span style={{ color: token.content.secondary, fontSize: token.text.body, fontFamily: "monospace", marginLeft: 8 }}>
                       {sig.timeframe} • {sig.exchange_id}
                     </span>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                   {/* fontSize: 10 → --text-body (value, secondary); monospace KEPT — a timestamp. */}
-                  <span style={{ color: token.content.muted, fontSize: token.text.body, fontFamily: "monospace" }}>
+                  <span style={{ color: token.content.secondary, fontSize: token.text.body, fontFamily: "monospace" }}>
                     {sig.created_at ? new Date(sig.created_at).toLocaleTimeString() : "-"}
                   </span>
                   <Tag2 c={sig.status === "executed" ? "green" : sig.status === "rejected" ? "red" : "orange"}>
@@ -1814,7 +1809,7 @@ function SignalsTab({ strategyId }) {
 
 function OrdersTab({ strategyId }) {
   return (
-    <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+    <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
       Order execution history is tracked under the Deployments and Signal Trace consoles.
     </Card>
   );
@@ -1822,7 +1817,7 @@ function OrdersTab({ strategyId }) {
 
 function PositionsTab({ strategyId }) {
   return (
-    <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+    <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
       Position tracking is synchronized through the Portfolio and Risk engine.
     </Card>
   );
@@ -1830,7 +1825,7 @@ function PositionsTab({ strategyId }) {
 
 function LogsTab({ strategyId }) {
   return (
-    <Card className="p-8" style={{ textAlign: "center", color: token.content.muted }}>
+    <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary }}>
       Real-time execution logs are available in the Deployment Console tab.
     </Card>
   );
@@ -1948,14 +1943,14 @@ function PayoutRow({ payout }) {
       }}>
         {payout.status}
       </span>
-      <span style={{ fontWeight: 700, color: token.content.primary, minWidth: 120 }}>
+      <span className="font-mono" style={{ fontWeight: 700, color: token.content.primary, minWidth: 120 }}>
         {amount === null ? <NotAvailableMarker label="Amount" reason="The ledger did not report a readable amount for this currency." /> : amount}
       </span>
-      <span style={{ color: token.content.secondary, fontSize: token.text.body }}>
+      <span className="font-mono" style={{ color: token.content.secondary, fontSize: token.text.body }}>
         {payout.period_start} → {payout.period_end}
       </span>
       {payout.status === "completed" && (
-        <span style={{ color: token.content.secondary, fontSize: token.text.body }}>
+        <span className="font-mono" style={{ color: token.content.secondary, fontSize: token.text.body }}>
           {payout.reference ? `Ref ${payout.reference}` : 'Settled, no reference recorded'}
           {payout.settled_at ? ` · ${payout.settled_at}` : ''}
         </span>
@@ -1979,7 +1974,7 @@ export function PayoutsSection() {
 
   if (state === "loading") {
     return (
-      <Card className="p-8" style={{ textAlign: "center", color: token.content.muted, fontSize: token.text.body }}>
+      <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary, fontSize: token.text.body }}>
         Reading your payout history…
       </Card>
     );
@@ -1994,7 +1989,7 @@ export function PayoutsSection() {
   }
   if (payouts.length === 0) {
     return (
-      <Card className="p-8" style={{ textAlign: "center", color: token.content.muted, fontSize: token.text.body }}>
+      <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary, fontSize: token.text.body }}>
         No payouts have been created for you yet. Payouts are created weekly by the platform
         from your settled earnings — there is nothing for you to request here.
       </Card>
@@ -2054,7 +2049,7 @@ function AnalyticsFigure({ label, value, reason, tone = null }) {
       {value === null ? (
         <NotAvailableMarker label={label} reason={reason} />
       ) : (
-        <div style={{
+        <div className="font-mono" style={{
           color: tone ?? token.content.primary,
           // fontSize: 24 → --text-figure (value). Q7: the sole figure of its Card, under a
           // `--text-micro` eyebrow that names it. This is the construct the Metrics grid was
@@ -2106,7 +2101,8 @@ function SubscribersTab() {
     <div>
       {/* fontSize: 14 → --text-title (heading). Q8, per-tab depth. */}
       <h3 style={{ color: token.content.primary, fontSize: token.text.title, fontWeight: 700, marginBottom: 12 }}>Subscriber Analytics</h3>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+      {/* Phase 4 (strategies, SD-1): two across at most, as before; one across on a phone. */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(240px, calc(50% - 6px)), 1fr))", gap: 12 }}>
         <AnalyticsFigure
           // The server's own name for the column. It counts Subscriptions ever taken on
           // your listings, which is not the same as the number running today.
@@ -2153,7 +2149,7 @@ function RevenueTab() {
       {earnings.length === 0 ? (
         /* fontSize: 11 → --text-body (sentence); monospace DROPPED. Q1 — a finite verb and a
            terminal full stop. An empty ledger is a state, not a zero, and it stays one. */
-        <Card className="p-8" style={{ textAlign: "center", color: token.content.muted, fontSize: token.text.body }}>
+        <Card className="p-8" style={{ textAlign: "center", color: token.content.secondary, fontSize: token.text.body }}>
           Your settlement ledger holds no records yet, so there is nothing to total.
         </Card>
       ) : (
@@ -2179,7 +2175,7 @@ function RevenueTab() {
                 }}>
                   {code ?? 'Currency not reported'}
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(240px, calc(50% - 6px)), 1fr))", gap: 12 }}>
                   <AnalyticsFigure
                     label="Your earnings"
                     value={amount(entry?.owner_earnings_minor)}

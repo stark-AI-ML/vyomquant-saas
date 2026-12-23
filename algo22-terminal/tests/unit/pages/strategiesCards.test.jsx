@@ -819,3 +819,30 @@ describe('the card\'s actions survive the rebuild', () => {
     expect(cards[1].textContent).toMatch(/focused target/i);
   });
 });
+
+describe('Phase 4 (strategies) — the card grid and its Deploy button', () => {
+  it('S-3: every card sits in its own <li> of the grid <ul>', async () => {
+    const { grid } = await mountWith([strategyRow(), strategyRow({ id: 's-2', name: 'ETH mean reversion' })]);
+    const cards = bodyRows(grid);
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.parentElement.tagName).toBe('LI');
+      expect(card.parentElement.parentElement).toBe(grid);
+    }
+  });
+
+  it('S-2: a card\'s Deploy is a secondary button, not brand-filled', async () => {
+    const { grid } = await mountWith([strategyRow({ status: 'stopped', is_active: false })]);
+    const deploy = within(grid).getByRole('button', { name: /^deploy momentum v2$/i });
+    expect(deploy.className).not.toMatch(/\bbg-brand\b/);
+  });
+
+  it('S-1: card field names are sans; their values keep mono', async () => {
+    const { grid } = await mountWith([strategyRow()]);
+    const card = bodyRows(grid)[0];
+    const value = cell(card, 'timeframe');
+    expect(value.classList.contains('font-mono')).toBe(true);
+    expect(value.previousElementSibling.tagName).toBe('DT');
+    expect(value.closest('dl').classList.contains('font-mono')).toBe(false);
+  });
+});

@@ -40,13 +40,21 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
   - [x] Phone header, title first (PT-4, #620): `inventory/phone-header.md`.
   - [x] Sign-in pages (#623): contrast, plain button wording, one label style, wizard `<h1>`, reset page on `ds/Field`, and the reset button now submits on click. Audit: `inventory/auth.md`. 2FA, the email-code step and wizard steps 2–4 are unverified until the seeded account exists.
   - [x] Legal pages (#624): the decorative glow no longer widens the page at phone widths (was 105px at 390). The dev-only review box is on tokens and passes contrast. Tabs and links are in sans. Audit: `inventory/legal.md`.
-  - [ ] Dashboard (PR open): the phone scroll no longer ends on blank space. Alert actions stack under the text on phones (`ds/Alert`). Wide or tall tables and the strategy list can be scrolled from the keyboard (`ds/DataTable`, new `ds/useScrollOverflow`). Light-theme status tokens are darker (warning #92400E, live/profit #115E59), so badges and alerts pass on their washes. Panel links are in sentence case. Audit: `inventory/dashboard.md`. The populated state was checked with the repo's mock fixtures; real data is unverified.
-  - Next, the brief's order: Strategies and detail, Backtester, Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
+  - [x] Dashboard (#627): the phone scroll no longer ends on blank space. Alert actions stack under the text on phones (`ds/Alert`). Wide or tall tables and the strategy list can be scrolled from the keyboard (`ds/DataTable`, new `ds/useScrollOverflow`). Light-theme status tokens are darker (warning #92400E, live/profit #115E59), so badges and alerts pass on their washes. Panel links are in sentence case. Audit: `inventory/dashboard.md`. The populated state was checked with the repo's mock fixtures; real data is unverified.
+  - [ ] Strategies and detail (PR open):
+    - The list's card labels are in sans, with values in mono.
+    - "New strategy" is the only brand-filled button; each card's Deploy is now secondary.
+    - The card grid uses proper list markup.
+    - On the detail page, cards stack on a phone, all 16 tabs are reachable, and 31 low-contrast text colours are fixed.
+    - The detail page no longer sets mono page-wide; figures keep it.
+    - Audit: `inventory/strategies.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Backtester, Live Trading, Signal Trace, Trade History, Risk, Exchange, Marketplace, then the rest.
 
 ## Decisions
 
 - 2026-12-17: Phase 3 plan approved as proposed. Q1: Leaderboard and Copy Trading go under Practise & Discover after Marketplace; TradingView alerts go under Build & Test after Backtester. Q2: keep the 768px gate for now; lifting it for read-only pages is revisited in Phase 4. Q3: add keyboard "add block". Q4: keep the on-canvas zoom controls and remove the toolbar's duplicate zoom in, zoom out and fit. Q5: Paper Trading's chip becomes "PRICE STREAM DISCONNECTED". Q6: scroll fix first, then 3a, 3c, 3b, 3d, then the rest of 3e.
 - 2026-12-22: Phase 3e (rest) approved and built: twelve sidebar entries (Q1), a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill reads "PRICE STREAM DISCONNECTED" / "PRICE STREAM CONNECTED" (Q5). The nav-contract tables and `.kiro` design §6.3 / Requirement 2.1 now list the twelve ("Approve all four"). `/app/tradingview` is now gated below the 768px floor like other unlisted pages; it used to inherit read-only phone access through Strategies. Merged (PR #610).
+- 2026-12-23: Strategies mockup approved as shown (S-1 to S-3, SD-1 to SD-5). The tab strip wraps at every width.
 - 2026-12-23: Dashboard mockup approved as shown (D-1 to D-5). The light-theme status token change (D-3) was approved separately ("Include token change").
 - 2026-12-22: Legal pages mockup approved as shown (L-1 glow clip, L-2 review box on tokens, L-3 sans tabs).
 - 2026-12-22: Sign-in pages mockup approved as shown (AU-1 to AU-6). The test edits were allowed: only the button-name lookups change. Also included: the reset page's button was `type="button"`, so a click did nothing; it now submits ("Include in auth PR").

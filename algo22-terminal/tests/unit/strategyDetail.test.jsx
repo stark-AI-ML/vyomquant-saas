@@ -578,3 +578,34 @@ describe('StrategyDetail version confirmations', () => {
     );
   });
 });
+
+describe('Phase 4 (strategies) — detail layout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    installFetch();
+    installClient();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('SD-3: the tab strip wraps, so the last tab is reachable', async () => {
+    await renderPage();
+    const last = screen.getByRole('button', { name: /^revenue$/i });
+    expect(last.parentElement.style.flexWrap).toBe('wrap');
+  });
+
+  it('SD-1: the Overview grid collapses instead of holding three fixed columns', async () => {
+    await renderPage();
+    const performance = screen.getByRole('heading', { name: 'Performance' });
+    let grid = performance.parentElement;
+    while (grid && !grid.style.gridTemplateColumns) grid = grid.parentElement;
+    expect(grid.style.gridTemplateColumns).toMatch(/auto-fit/);
+  });
+
+  it('SD-5: the page root is not monospace; the figures are', async () => {
+    const { container } = await renderPage();
+    expect(container.querySelector('div[style*="overflow-y"]').classList.contains('font-mono')).toBe(false);
+  });
+});
