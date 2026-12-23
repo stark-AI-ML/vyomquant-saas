@@ -76,11 +76,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Connection cards lay out the same whatever the exchange's name: below 36rem of card width the name and status take the first row and the actions sit below.
     - The Connected date is mono.
     - Audit: `inventory/exchange.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Marketplace (PR open):
+  - [x] Marketplace (#648):
     - Listing-card figures line up along each row when a label wraps.
     - The selected category chip is outlined and tinted (as in `ds/FilterBar`) instead of brand-filled.
     - Audit: `inventory/marketplace.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Leaderboard, Copy Trading and TradingView, then the rest.
+  - [ ] Leaderboard (PR open):
+    - The trading pair after each name is readable (was 3.2:1 in dark, an axe serious violation).
+    - The page has the 24px inset the other pages have.
+    - The table headers use `ds/DataTable`'s header style.
+    - Audit: `inventory/leaderboard.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: Copy Trading and TradingView (both have the same missing inset), then the rest.
 
 ## Decisions
 
