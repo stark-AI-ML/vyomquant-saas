@@ -108,10 +108,11 @@
  */
 
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
+import ScrollToTop from '../../../src/components/ScrollToTop';
 import LandingPage from '../../../src/components/landing/LandingPage';
 import Navbar from '../../../src/components/landing/Navbar';
 import Hero from '../../../src/components/landing/Hero';
@@ -148,7 +149,7 @@ const mountBare = (ui) => render(ui);
 
 describe('Landing_Surface — each rendered section carries its own content', () => {
   describe('1 — Navbar', () => {
-    it('renders the navigation landmark, the branded home link, its seven scroll targets and Download', () => {
+    it('renders the navigation landmark, the branded home link, its seven section links, Backtesting and Download', () => {
       mountRouted(<Navbar />);
 
       expect(screen.getByRole('navigation', { name: 'Main Navigation' })).toBeTruthy();
@@ -204,16 +205,19 @@ describe('Landing_Surface — each rendered section carries its own content', ()
       // `Marketplace` is the one that matters most here: the public strategy library was
       // reachable and unadvertised, and this is the header entry that fixed it.
       // Phase 1a: the targets follow the new bands, and Download is a route (IDENTITY.md D8).
+      // Links to `/#<id>`, not buttons: this header is on every public page, and a button that
+      // looked for `#pricing` on `/download` did nothing.
       [
-        'Market data',
-        'Logic',
-        'Checks',
-        'Paper then live',
-        'Marketplace',
-        'Pricing',
-        'FAQ',
-      ].forEach((label) => {
-        expect(screen.getByRole('button', { name: label })).toBeTruthy();
+        ['Market data', '/#market-data'],
+        ['Logic', '/#logic'],
+        ['Checks', '/#checks'],
+        ['Paper then live', '/#paper-live'],
+        ['Marketplace', '/#marketplace'],
+        ['Pricing', '/#pricing'],
+        ['FAQ', '/#faq'],
+        ['Backtesting', '/features/backtesting'],
+      ].forEach(([label, href]) => {
+        expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
       });
       expect(screen.getByRole('link', { name: 'Download' }).getAttribute('href')).toBe('/download');
 
@@ -991,5 +995,100 @@ describe('Landing_Surface — the withdrawn claims stay withdrawn', () => {
       expect(container.querySelector(target), `${target} has no section`).not.toBeNull();
     }
     expect(container.querySelector('#features')).toBeNull();
+
+    // And from the links themselves, so a new one cannot be missed off the list above.
+    const linked = [...container.querySelectorAll('a[href^="/#"]')].map((a) =>
+      a.getAttribute('href').slice(1),
+    );
+    expect(linked.length).toBeGreaterThan(targets.length);
+    for (const target of linked) {
+      expect(container.querySelector(target), `${target} has no section`).not.toBeNull();
+    }
+  });
+
+  it('links the backtesting page from the header, a section and the footer', () => {
+    // It was in the sitemap with nothing on the site linking to it.
+    const { container } = mountPage();
+    for (const region of ['nav[aria-label="Main Navigation"]', '#checks', 'footer']) {
+      expect(
+        container.querySelector(`${region} a[href="/features/backtesting"]`),
+        `${region} does not link the backtesting page`,
+      ).not.toBeNull();
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Section links scroll, from any page
+// ---------------------------------------------------------------------------
+
+describe('Landing_Surface — section links reach their section', () => {
+  const mountAt = (entry) => {
+    const scrolled = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView() {
+      scrolled.push(this.id);
+    };
+    const restore = () => {
+      if (original === undefined) delete Element.prototype.scrollIntoView;
+      else Element.prototype.scrollIntoView = original;
+    };
+    render(
+      <MemoryRouter initialEntries={[entry]}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/download" element={<Navbar />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    return { scrolled, restore };
+  };
+
+  it('scrolls when the page is opened at a section', () => {
+    const { scrolled, restore } = mountAt('/#pricing');
+    restore();
+    expect(scrolled).toEqual(['pricing']);
+  });
+
+  it('scrolls on every click, the same link twice included', () => {
+    const { scrolled, restore } = mountAt('/');
+    const link = within(screen.getByRole('navigation', { name: 'Main Navigation' })).getByRole(
+      'link',
+      { name: 'FAQ' },
+    );
+    fireEvent.click(link);
+    fireEvent.click(link);
+    restore();
+    expect(scrolled).toEqual(['faq', 'faq']);
+  });
+
+  it('reaches the section from another public page', () => {
+    const { scrolled, restore } = mountAt('/download');
+    fireEvent.click(screen.getByRole('link', { name: 'Pricing' }));
+    restore();
+    expect(scrolled).toEqual(['pricing']);
+  });
+
+  it('opens a new page at the top, and leaves a section link alone', () => {
+    const toTop = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <ScrollToTop />
+        <Navbar />
+      </MemoryRouter>,
+    );
+    expect(toTop).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('link', { name: 'Download' }));
+    expect(toTop).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('link', { name: 'Pricing' }));
+    expect(toTop).toHaveBeenCalledTimes(1);
+    toTop.mockRestore();
+  });
+
+  it('ignores a fragment that is not a section', () => {
+    // A sign-in callback, which is not even a valid selector.
+    const { scrolled, restore } = mountAt('/#access_token=a.b.c&type=recovery');
+    restore();
+    expect(scrolled).toEqual([]);
   });
 });

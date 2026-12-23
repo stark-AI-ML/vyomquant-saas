@@ -60,6 +60,7 @@ import { SUMMARY_DISCLAIMER } from '../../legal/documents'
 import SocialMediaLinks from '../brand/SocialMediaLinks'
 import VyomQuantLogo from '../brand/VyomQuantLogo'
 import { CookieSettingsLink } from '../legal/CookieConsent'
+import { sectionPath } from './sectionLinks'
 
 /*
  * BRAND-01 - the hand-rolled `TwitterIcon` and the local `SOCIALS` array are gone.
@@ -75,7 +76,7 @@ import { CookieSettingsLink } from '../legal/CookieConsent'
  * exactly why the shared table admits five profiles and not seven.
  */
 
-/** `href` scrolls to a section on this page; `to` is a route. Never both. */
+/** `href` is a section of the landing page, linked as `/#<id>`; `to` is a route. Never both. */
 const COLUMNS = [
   {
     heading: 'Platform',
@@ -85,6 +86,7 @@ const COLUMNS = [
       { label: 'Checks', href: '#checks' },
       { label: 'Paper then live', href: '#paper-live' },
       { label: 'Security', href: '#security' },
+      { label: 'Backtesting', to: '/features/backtesting' },
     ],
   },
   {
@@ -108,11 +110,6 @@ const COLUMNS = [
 ]
 
 export default function Footer() {
-  const scrollTo = (href) => {
-    const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
     <footer
       className="border-t border-line-default bg-surface-panel/50"
@@ -164,22 +161,12 @@ export default function Footer() {
                 <ul className="space-y-3">
                   {links.map((link) => (
                     <li key={link.label}>
-                      {link.to ? (
-                        <Link
-                          to={link.to}
-                          className="text-body text-content-secondary transition-colors duration-150 hover:text-content-primary"
-                        >
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => scrollTo(link.href)}
-                          className="text-left text-body text-content-secondary transition-colors duration-150 hover:text-content-primary"
-                        >
-                          {link.label}
-                        </button>
-                      )}
+                      <Link
+                        to={link.to ?? sectionPath(link.href)}
+                        className="text-body text-content-secondary transition-colors duration-150 hover:text-content-primary"
+                      >
+                        {link.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>

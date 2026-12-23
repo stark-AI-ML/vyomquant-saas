@@ -6,6 +6,7 @@ import VyomQuantLogo from './components/brand/VyomQuantLogo';
 import CookieConsent from './components/legal/CookieConsent';
 import PageViewTracker from './analytics/PageViewTracker';
 import RouteMetadata from './seo/RouteMetadata';
+import ScrollToTop from './components/ScrollToTop';
 import { AUTH_REDIRECT_PATH } from './config';
 
 // Public routes (lazy)
@@ -41,6 +42,7 @@ const SignalTrace         = lazy(() => import('./pages/SignalTrace'));
 const StrategyBuilder     = lazy(() => import('./pages/StrategyBuilder'));
 const Backtester          = lazy(() => import('./pages/Backtester'));
 const StrategyMarketplace = lazy(() => import('./pages/StrategyMarketplace'));
+const PublicMarketplace = lazy(() => import('./pages/PublicMarketplace'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const TradingView = lazy(() => import('./pages/TradingView'));
 const CopyTrading = lazy(() => import('./pages/CopyTrading'));
@@ -393,6 +395,7 @@ export default function AppWrapper() {
       <CookieConsent />
       <PageViewTracker />
       <RouteMetadata />
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<RootRoute />} />
         <Route path="/download" element={<Suspense fallback={PUBLIC_FALLBACK}><DownloadPage /></Suspense>} />
@@ -403,7 +406,7 @@ export default function AppWrapper() {
         <Route path="/legal/risk" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="risk" /></Suspense>} />
         <Route path="/legal/refund" element={<Suspense fallback={PUBLIC_FALLBACK}><LegalPageRoute type="refund" /></Suspense>} />
 
-        <Route path="/marketplace" element={<Suspense fallback={PUBLIC_FALLBACK}><StrategyMarketplace /></Suspense>} />
+        <Route path="/marketplace" element={<Suspense fallback={PUBLIC_FALLBACK}><PublicMarketplace /></Suspense>} />
 
         <Route path="/blog" element={<Suspense fallback={PUBLIC_FALLBACK}><BlogHome /></Suspense>} />
         <Route path="/blog/category/:category" element={<Suspense fallback={PUBLIC_FALLBACK}><BlogCategory /></Suspense>} />

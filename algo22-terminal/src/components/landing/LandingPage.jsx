@@ -24,6 +24,7 @@
 import React, { useEffect } from 'react'
 
 import { useTheme } from '../../design/theme'
+import { useHashScroll } from './sectionLinks'
 
 import Navbar from './Navbar'
 import Hero from './Hero'
@@ -54,6 +55,7 @@ export default function LandingPage() {
     syncToRoute()
     return () => syncToRoute()
   }, [syncToRoute])
+  useHashScroll()
 
   return (
     <div className="min-h-screen bg-surface-canvas">

@@ -408,6 +408,17 @@ const TRENDING_BASIS = 'Ordered by how many traders cloned each strategy, then b
 /** What the catalogue is: everything published, in the order the sort control asks for. */
 const CATALOGUE_BASIS = 'Every published strategy, in the order you choose.';
 
+/** The catalogue's skeleton, shared by the first load and by every later question. */
+const CATALOGUE_LOADING = Object.freeze({
+  kind: 'skeleton-cards',
+  rows: 2,
+  columns: 4,
+  label: 'Loading the marketplace catalogue',
+});
+
+/** How long the catalogue waits for the curated sections above it. */
+const CURATED_WAIT_MS = 2500;
+
 /**
  * The code the backend raises when the catalogue projection itself could not be read.
  *
@@ -535,6 +546,10 @@ const StrategyMarketplace = () => {
   const [featuredStrategies, setFeaturedStrategies] = useState([]);
   const [trendingStrategies, setTrendingStrategies] = useState([]);
   const [categories, setCategories] = useState([]);
+  // Whether the three curated reads have all answered, one way or the other. Until then the
+  // page shows one skeleton: the curated sections sit ABOVE the catalogue, so painting the
+  // catalogue first meant pushing it down the screen a moment later (layout shift 0.5).
+  const [curatedSettled, setCuratedSettled] = useState(false);
   // Which listing the trader opened, which is the QUESTION the detail read asks. The
   // payload is not state any more: it is `listing.data`, held by the hook beside the state
   // that says whether it is safe to render (Requirement 14.5 — a payload that failed to
@@ -743,6 +758,9 @@ const StrategyMarketplace = () => {
   const reportedPages = toFiniteNumber(catalogue.data?.pages);
   const totalPages = reportedPages !== null && reportedPages >= 1 ? Math.trunc(reportedPages) : 1;
   const filtered = Boolean(searchQuery) || selectedCategory !== null;
+  // Nothing to show yet: hold one skeleton. A failed or empty catalogue does not wait.
+  const holding = !curatedSettled
+    && (catalogueState === PANEL_STATES.LOADING || hasRead(catalogueState));
 
   /*
    * The three curated reads. They keep their own state and their own catch blocks, and
@@ -755,11 +773,18 @@ const StrategyMarketplace = () => {
    * requests.
    */
   useEffect(() => {
-    if (view === 'browse') {
-      fetchFeatured();
-      fetchTrending();
-      fetchCategories();
-    }
+    if (view !== 'browse') return undefined;
+    let live = true;
+    const settle = () => {
+      if (live) setCuratedSettled(true);
+    };
+    // The cap keeps a curated read that never answers from holding back the catalogue.
+    const cap = setTimeout(settle, CURATED_WAIT_MS);
+    Promise.all([fetchFeatured(), fetchTrending(), fetchCategories()]).then(settle);
+    return () => {
+      live = false;
+      clearTimeout(cap);
+    };
   }, [view, fetchFeatured, fetchTrending, fetchCategories]);
 
   /**
@@ -1834,15 +1859,21 @@ const StrategyMarketplace = () => {
           title="Strategy Marketplace"
           meta={(
             <div className="flex flex-wrap items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <Trophy size={14} /> {featuredStrategies.length} featured
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Flame size={14} /> {trendingStrategies.length} trending
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Users size={14} /> {strategies.length} on this page
-              </span>
+              {/* A count is shown once it has been read. "0 featured" before the answer
+                  arrives is a claim, and the static copy of this page published it. */}
+              {holding ? null : (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    <Trophy size={14} /> {featuredStrategies.length} featured
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Flame size={14} /> {trendingStrategies.length} trending
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Users size={14} /> {strategies.length} on this page
+                  </span>
+                </>
+              )}
               {hasAuthToken() ? (
                 <Link to="/app/leaderboard" className="flex items-center gap-1.5 underline-offset-2 hover:underline">
                   <Trophy size={14} /> Leaderboard
@@ -1914,7 +1945,7 @@ const StrategyMarketplace = () => {
             >
               All
             </button>
-            {categories.slice(0, 6).map((cat) => {
+            {(holding ? [] : categories.slice(0, 6)).map((cat) => {
               const count = toFiniteNumber(cat?.count);
               return (
                 <button
@@ -1980,7 +2011,11 @@ const StrategyMarketplace = () => {
           </div>
         )}
 
-        {view === 'browse' && (
+        {view === 'browse' && holding && (
+          <Panel state={PANEL_STATES.LOADING} loading={CATALOGUE_LOADING} />
+        )}
+
+        {view === 'browse' && !holding && (
           <>
             {/* THE FEATURED SECTION, WITH ITS BASIS ON THE HEADING (Decision D6).
                 What was here: a sparkle glyph in the warning hue and the words "Featured
@@ -2056,12 +2091,7 @@ const StrategyMarketplace = () => {
               ) : (
                 <Panel
                   state={catalogueState}
-                  loading={{
-                    kind: 'skeleton-cards',
-                    rows: 2,
-                    columns: 4,
-                    label: 'Loading the marketplace catalogue',
-                  }}
+                  loading={CATALOGUE_LOADING}
                   // `empty` and `unavailable` are two different facts and this is where they
                   // stop being one sentence (Requirement 19.4). A filtered empty says the
                   // filter is in the way and offers the way out; an unfiltered empty says

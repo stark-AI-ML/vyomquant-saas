@@ -54,6 +54,7 @@ import {
   assertNoPublicPageIsBlocked,
   parseRobotsGroups,
 } from '../src/seo/crawlers.js';
+import { checkLinks, findErrorStates } from '../src/seo/prerenderedChecks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -87,22 +88,17 @@ const APEX_URL = /https:\/\/vyomquant\.in(?=["'/\s<),]|$)/g;
 /* ── canonical, Open Graph, title, description, JSON-LD ───────────────────── */
 
 function checkIndexHtml(html, label) {
-  const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i);
-  if (canonical === null) {
-    critical(`${label}: canonical tag`, 'no <link rel="canonical"> present');
-  } else if (canonical[1] !== `${CANONICAL_ORIGIN}/`) {
-    critical(`${label}: canonical host`, `expected "${CANONICAL_ORIGIN}/", found "${canonical[1]}"`);
-  } else {
-    pass(`${label}: canonical host`, canonical[1]);
-  }
-
-  for (const [prop, name] of [['og:url', 'Open Graph URL'], ['twitter:url', 'Twitter URL']]) {
-    const m = html.match(new RegExp(`<meta\\s+property="${prop}"\\s+content="([^"]*)"`, 'i'));
-    if (m === null) warning(`${label}: ${name}`, `<meta property="${prop}"> is absent`);
-    else if (m[1] !== `${CANONICAL_ORIGIN}/`) {
-      critical(`${label}: ${name}`, `expected "${CANONICAL_ORIGIN}/", found "${m[1]}"`);
-    } else pass(`${label}: ${name}`, m[1]);
-  }
+  // The shell answers for every address without a prerendered document (/signin, /blog, the
+  // application), so any URL it names is wrong for all of them but one.
+  const claims = [
+    ...html.matchAll(/<link\s+rel="canonical"[^>]*>/gi),
+    ...html.matchAll(/<meta\s+property="(?:og|twitter):url"[^>]*>/gi),
+  ].map((m) => m[0]);
+  if (claims.length > 0) {
+    critical(`${label}: shell names a page`,
+      `${claims.join(' ')} would be served for /signin, /blog and every other address without a `
+      + 'prerendered document. RouteMetadata.jsx sets these per route.');
+  } else pass(`${label}: shell names no page`, 'no canonical, og:url or twitter:url');
 
   const title = html.match(/<title>([^<]*)<\/title>/i);
   if (title === null || title[1].trim() === '') {
@@ -477,6 +473,9 @@ function checkRouteTable() {
       critical('route table: missing description', `${page.path} has no meta description`);
     } else if (page.description.length < 50) {
       warning('route table: short description', `${page.path} is ${page.description.length} characters`);
+    } else if (page.description.length > 160) {
+      warning('route table: long description',
+        `${page.path} is ${page.description.length} characters; Google truncates near 160`);
     }
   }
 
@@ -544,6 +543,45 @@ function checkHeadings() {
         `${page.path} renders no <h1> and no <PageHeader> (checked ${sources.join(', ')})`);
     } else pass('headings: h1 present', page.path);
   }
+}
+
+/* ── the prerendered documents ─────────────────────────────────────────────── */
+
+function checkPrerendered() {
+  const documents = new Map();
+  const missing = [];
+  for (const { path: route } of SITEMAP_PAGES) {
+    const file = route === '/' ? 'home/index.html' : `${route.slice(1)}/index.html`;
+    const html = readOrNull(path.join(DIST, file));
+    if (html === null) missing.push(route);
+    else documents.set(route, html);
+  }
+
+  if (documents.size === 0) {
+    // `npm run build` alone produces none, and that is a normal state to validate.
+    warning('prerendered documents', 'none in dist/; run `npm run prerender` to check them too');
+    return;
+  }
+  if (missing.length > 0) critical('prerendered documents: missing', missing.join(', '));
+
+  for (const [route, html] of documents) {
+    const expected = route === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${route}`;
+    const canonicals = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"/gi)];
+    if (canonicals.length !== 1 || canonicals[0][1] !== expected) {
+      critical(`prerendered ${route}: canonical`,
+        `expected exactly "${expected}", found [${canonicals.map((m) => m[1]).join(', ')}]`);
+    }
+    for (const error of findErrorStates(html)) {
+      critical(`prerendered ${route}: error state`, `${error} would be indexed as page content`);
+    }
+  }
+
+  const { broken, orphans } = checkLinks(documents);
+  for (const link of broken) critical('prerendered links: broken', link);
+  for (const orphan of orphans) {
+    critical('prerendered links: orphan', `${orphan} is in the sitemap and no public page links to it`);
+  }
+  pass('prerendered documents checked', `${documents.size} pages: canonical, error states, links`);
 }
 
 /* ── report ───────────────────────────────────────────────────────────────── */
@@ -622,6 +660,8 @@ function main() {
     const distRobots = readOrNull(path.join(DIST, 'robots.txt'));
     if (distRobots === null) critical('dist/robots.txt', 'not copied into the build output');
     else checkRobots(distRobots, 'dist/robots.txt');
+
+    checkPrerendered();
   }
 
   process.exit(report());

@@ -385,6 +385,39 @@ describe('/download offers every platform its real installer', () => {
   });
 });
 
+describe('/download opens on the visitor\'s platform, or on all of them', () => {
+  const renderAs = (userAgent) => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    return renderPage().container;
+  };
+  const shown = (container) =>
+    [...container.querySelectorAll('[data-download-platform]')].map((card) =>
+      card.getAttribute('data-download-platform'),
+    );
+
+  it.each([
+    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'windows'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'macos'],
+    ['Mozilla/5.0 (X11; Linux x86_64)', 'linuxAppImage'],
+  ])('%s opens %s', (userAgent, platform) => {
+    const container = renderAs(userAgent);
+    expect(shown(container)).toEqual([platform]);
+    expect(container.textContent).toContain('Detected your Operating System');
+  });
+
+  it('shows every platform and its requirements when none is named, as the static page does', () => {
+    const container = renderAs('VyomQuantPrerender/1.0');
+    expect(shown(container)).toEqual(PLATFORMS.map((p) => p.field));
+    expect(container.textContent).not.toContain('Detected your Operating System');
+    for (const os of ['Windows 10', 'macOS 12', 'Ubuntu 22.04']) {
+      expect(container.textContent).toContain(os);
+    }
+    // And a tab still narrows it to one.
+    selectPlatform(container, 'macOS');
+    expect(shown(container)).toEqual(['macos']);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // 4. The landing section
 // ---------------------------------------------------------------------------

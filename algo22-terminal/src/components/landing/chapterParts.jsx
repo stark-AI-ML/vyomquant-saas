@@ -127,8 +127,8 @@ export function Panel({ title, children }) {
   )
 }
 
-/** The explanation beside a panel, with its link into signup. */
-export function Aside({ title, body, cta }) {
+/** The explanation beside a panel, with its link into signup and, where one exists, the page that says more. */
+export function Aside({ title, body, cta, more }) {
   return (
     <div>
       <h3 className="text-2xl font-bold tracking-tight text-content-primary">{title}</h3>
@@ -140,6 +140,16 @@ export function Aside({ title, body, cta }) {
         {cta}
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
+      {more ? (
+        <p className="mt-3 text-sm">
+          <Link
+            to={more.to}
+            className="font-semibold text-content-secondary underline underline-offset-4 hover:text-content-primary"
+          >
+            {more.label}
+          </Link>
+        </p>
+      ) : null}
     </div>
   )
 }

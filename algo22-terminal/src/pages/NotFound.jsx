@@ -13,17 +13,40 @@
  *                where they were; it links back to the Dashboard.
  *
  * The SPA is served as `index.html` for every path, so the HTTP status is 200 either way; this
- * is the screen, not the status code.
+ * is the screen, not the status code. That is why the public variant also marks itself `noindex`:
+ * `seo/RouteMetadata.jsx` cannot tell an unknown address from a real page missing from its table
+ * (the blog is one), but by the time this component renders the router has decided.
  */
+import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Compass, Home } from 'lucide-react';
 
 // BRAND-01 — rendered on the PUBLIC variant only. See its call site.
 import VyomQuantLogo from '../components/brand/VyomQuantLogo';
 
+const NOT_FOUND_TITLE = 'Page not found — VyomQuant';
+
+/** Title and `noindex` for the public 404. `RouteMetadata` restores both on the next route. */
+function useNotFoundMetadata(active, pathname) {
+  useEffect(() => {
+    if (!active) return undefined;
+    document.title = NOT_FOUND_TITLE;
+    for (const selector of ['meta[name="title"]', 'meta[property="og:title"]', 'meta[property="twitter:title"]']) {
+      document.head.querySelector(selector)?.setAttribute('content', NOT_FOUND_TITLE);
+    }
+    const robots = document.createElement('meta');
+    robots.setAttribute('name', 'robots');
+    robots.setAttribute('content', 'noindex');
+    document.head.appendChild(robots);
+    return () => robots.remove();
+    // `pathname`: RouteMetadata rewrites the title on every navigation, one 404 to another included.
+  }, [active, pathname]);
+}
+
 export default function NotFound({ variant = 'public' }) {
   const { pathname } = useLocation();
   const inApp = variant === 'app';
+  useNotFoundMetadata(!inApp, pathname);
 
   const body = (
     <div

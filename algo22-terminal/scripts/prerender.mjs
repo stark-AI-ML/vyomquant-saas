@@ -36,6 +36,9 @@
  * metadata — the exact defect prerendering is meant to fix, made permanent in static files.
  */
 
+// Two functions here run inside the page, not in Node.
+/* global window, document */
+
 import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +48,7 @@ import process from 'node:process';
 import { chromium } from '@playwright/test';
 
 import { CANONICAL_ORIGIN, SITEMAP_PAGES, canonicalUrlFor } from '../src/seo/canonical.js';
+import { findErrorStates } from '../src/seo/prerenderedChecks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -138,16 +142,36 @@ function outputPathFor(routePath) {
   return path.join(DIST, routePath.replace(/^\//, ''), 'index.html');
 }
 
+/**
+ * Leave marketplace reads unanswered, so the page is captured while it waits rather than after
+ * it fails. Runs in the page, before any of its scripts.
+ *
+ * There is no API behind this server. Listings are live data that a static file must not freeze,
+ * and letting the request fail published "Could not load the marketplace" to every crawler. Held
+ * open, the page shows its loading state beside its static introduction, which is also what a
+ * visitor sees first.
+ *
+ * In the page and not through `page.route`: the document's own CSP can refuse the request before
+ * it reaches the network layer, and a request that never ends would block `networkidle`.
+ */
+function holdMarketplaceReads() {
+  const realFetch = window.fetch;
+  window.fetch = function fetch(input, init) {
+    const url = typeof input === 'string' ? input : String(input?.url ?? input);
+    if (/\/api\/library(?:[/?]|$)/.test(url)) return new Promise(() => {});
+    return realFetch.call(this, input, init);
+  };
+}
+
 async function capture(page, origin, routePath, expectedCanonical) {
   await page.goto(`${origin}${routePath}`, { waitUntil: 'networkidle' });
 
   if (expectedCanonical !== null) {
     /*
      * THE ASSERTION THAT MAKES THIS WORTH DOING. RouteMetadata.jsx rewrites the canonical
-     * in an effect, so immediately after load the document still carries index.html's
-     * build-time default, which is the HOMEPAGE's canonical. Capturing then would write
-     * seven files all claiming to be `/`. Waiting on the route's own canonical is the
-     * signal that the app has finished describing itself.
+     * in an effect, and index.html carries none, so immediately after load the document has
+     * no canonical at all. Waiting on the route's own canonical is the signal that the app
+     * has finished describing itself.
      */
     await page.waitForFunction(
       (expected) => {
@@ -162,10 +186,17 @@ async function capture(page, origin, routePath, expectedCanonical) {
   // One <h1> means the route's own content has rendered, not just its head.
   await page.waitForSelector('h1', { timeout: 30_000 });
 
-  return `<!doctype html>\n${await page.evaluate(() => {
+  const html = `<!doctype html>\n${await page.evaluate(() => {
     document.head.querySelectorAll('link[data-async-font]').forEach((el) => el.remove());
     return document.documentElement.outerHTML;
   })}`;
+
+  // Stop here rather than write the file: a published error is indexed as the page's content.
+  const errors = findErrorStates(html);
+  if (errors.length > 0) {
+    throw new Error(`${routePath} rendered an error state: ${errors.join('; ')}`);
+  }
+  return html;
 }
 
 async function main() {
@@ -203,12 +234,16 @@ async function main() {
     // signed-in markup into a file served to everyone.
     storageState: undefined,
     viewport: { width: 1440, height: 900 },
+    // Names no operating system, so /download offers all of them instead of the one this
+    // script happens to run on.
+    userAgent: 'VyomQuantPrerender/1.0',
   });
 
   // Analytics consent is never granted here, so GA does not load and the prerender does
   // not register as a visit. The consent banner is part of the captured markup, which is
   // correct: a first-time visitor sees it.
   const page = await context.newPage();
+  await page.addInitScript(holdMarketplaceReads);
 
   const written = [];
   try {
