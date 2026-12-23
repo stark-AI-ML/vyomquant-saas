@@ -146,7 +146,7 @@ export function socialProfiles() {
  *
  * Both the platform AND the handle, because a row of five links named only "Instagram",
  * "X", "YouTube"… tells a screen-reader user which network but not whose account — and on a
- * page that also links to the Razorpay checkout and to Google Fonts, "whose" is the part that
+ * page that also links to the Razorpay checkout, "whose" is the part that
  * matters. Used as `aria-label` and as `title`, so the pointer tooltip and the announced name
  * are the same string.
  *

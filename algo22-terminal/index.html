@@ -77,8 +77,8 @@
        script-src carries no 'unsafe-inline': the three scripts that used to be inline here
        (local-dev detection, Sentry, GA/Clarity) now ship as /src/bootstrap.js, a same-origin
        module already covered by 'self' -- see that file's header comment. The origins below
-       are every one this build actually loads from, confirmed by grepping src/: Google Fonts'
-       stylesheet (style-src/font-src), the Sentry/GA/Clarity loaders bootstrap.js injects
+       are every one this build actually loads from, confirmed by grepping src/: the
+       Sentry/GA/Clarity loaders bootstrap.js injects
        (script-src), and Razorpay Standard Checkout, the ONLY payment path on this
        platform (src/utils/razorpayCheckout.js) -- Stripe is NOT included because Stripe has
        been REMOVED FROM THE PRODUCT IN FULL: no webhook route, no checkout branch, no SDK in
@@ -133,8 +133,8 @@
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     script-src 'self' https://js.sentry-cdn.com https://www.googletagmanager.com https://www.clarity.ms https://checkout.razorpay.com;
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-    font-src 'self' data: https://fonts.gstatic.com;
+    style-src 'self' 'unsafe-inline';
+    font-src 'self' data:;
     img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms;
     connect-src 'self' https://*.vyomquant.com wss://*.vyomquant.com https://vyomquant.in https://*.vyomquant.in wss://vyomquant.in wss://*.vyomquant.in https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://api.razorpay.com https://lumberjack.razorpay.com;
     frame-src https://checkout.razorpay.com https://api.razorpay.com;
@@ -143,18 +143,7 @@
     form-action 'self';
   " />
 
-  <!-- Web fonts: Inter (--font-sans) + JetBrains Mono (--font-mono), the two
-       families named in src/styles/tokens.css. Loaded here rather than through an
-       @import inside a rendered <style>, which blocks and re-evaluates on every
-       shell render (design.md §6.6). One request covers both families. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-  </noscript>
+  <!-- Web fonts are served from this site: see src/styles/fonts.css. -->
 
   <!-- Primary SEO Meta Tags
 
