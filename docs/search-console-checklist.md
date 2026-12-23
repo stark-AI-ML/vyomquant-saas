@@ -23,7 +23,7 @@ and verifiable question.
 | Structured data names the canonical | **ready** | JSON-LD `"url": "https://www.vyomquant.in/"` |
 | No apex URL in any SEO artifact | **ready** | guarded by `seoCanonical.test.jsx` and `validate-seo.mjs` |
 | Per-route titles/descriptions/canonicals | **partial** | correct in the rendered DOM; see *Known limitation* |
-| Unknown paths return 404 | **NOT ready** | soft 404 — returns 200 with the SPA shell |
+| Unknown paths return 404 | **partial** | real 404 at the top level since 2026-12-21; under `/features`, `/blog`, `/signin` and `/legal` once `spa-rewrite` v2.2 is published |
 | Apex serves HTTPS | **NOT ready** | TLS handshake fails; DNS points at GoDaddy forwarding |
 
 ## Submission steps
@@ -52,8 +52,9 @@ and verifiable question.
   *desired* outcome: it means the self-referencing `www` canonicals are consolidating the
   duplicate host. If instead Google picks `app` as canonical, escalate to the host-redirect
   option in `docs/cloudfront-spa-rewrite-proposal.md`.
-- **"Soft 404" reports.** Expected until the 404 work lands. Every unknown path currently
-  returns 200 with the shell.
+- **"Soft 404" reports.** Expected for invented paths under `/features`, `/blog`, `/signin` and
+  `/legal` until `spa-rewrite` v2.2 is published. Unknown paths under `/app` and `/admin` always
+  return 200 with the shell, by design; robots.txt disallows them.
 - **"Crawled — currently not indexed" on the legal pages.** Low-value thin pages often sit
   here; not a defect.
 - **Old apex URLs in the index.** The previous sitemap advertised nine

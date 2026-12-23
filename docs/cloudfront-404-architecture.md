@@ -244,7 +244,7 @@ The harness is the gate, and it now checks the mark header rather than `request.
 build that rewrites correctly but sets no mark would otherwise pass every case and still leave
 the 404 soft.
 
-`function-config-v2.json` carries the comment `... + notfound mark (v2.1)`. That string is how
+`function-config-v2.json` carries a comment ending in the version, now `(v2.2)`. That string is how
 `describe-function` answers "is the marking version live?" — the previous comment ended `(v2)`.
 Checking the comment is cheaper and less ambiguous than diffing the body.
 
@@ -348,3 +348,73 @@ Measured on production:
 
 The branded body is unchanged in every case — only the status line moves. The soft 404 that
 this document opened by describing is gone.
+
+## v2.2: real 404s below known sections
+
+**Status: prepared, not published.** Publishing needs the owner's explicit approval.
+
+v2.1 sent anything under a known section to the shell, so invented addresses there answered 200.
+v2.2 changes only `spa-rewrite`. `spa-404-status`, the distribution config, DNS and the API
+behaviours are untouched.
+
+| Path | v2.1 (measured 2026-12-23) | v2.2 |
+|---|---|---|
+| `/features/<not written>`, `/integrations/<any>` | 200, shell | **404** |
+| `/blog/<slug>`, `/blog/category/<slug>` while nothing is published | 200, shell | **404** |
+| `/signin/x`, `/signup/x`, `/reset-password/x`, `/2fa/x`, `/wizard/x` | 200, shell | **404** |
+| `/legal/<unknown>` | 200, shell | **404** |
+| `/signin`, `/signup`, `/reset-password`, `/2fa`, `/wizard`, `/legal`, `/blog` | 200, shell | unchanged |
+| `/app/*`, `/admin/*`, real or not | 200, shell | unchanged, by design |
+| Prerendered pages, assets, `/404.html`, redirects | | unchanged |
+
+### Publish
+
+Run from a clean checkout of the merged commit. The harness needs AWS credentials.
+
+```bash
+# 1. The live code must still be the version the rollback file holds. Stop if this prints anything.
+aws cloudfront get-function --name spa-rewrite --stage LIVE /tmp/spa-rewrite-live.js
+diff /tmp/spa-rewrite-live.js infra/cloudfront/rollback/spa-rewrite-v2.1-LIVE-snapshot.js
+
+# 2. Stage it. DEVELOPMENT serves no traffic.
+aws cloudfront describe-function --name spa-rewrite --stage DEVELOPMENT --query ETag --output text
+aws cloudfront update-function --name spa-rewrite --if-match <ETag> \
+  --function-config file://infra/cloudfront/function-config-v2.json \
+  --function-code fileb://infra/cloudfront/spa-rewrite-v2.js
+
+# 3. The gate: every case, in CloudFront's own runtime. Do not publish on any failure.
+python scripts/test_cloudfront_function.py DEVELOPMENT
+
+# 4. Publish, using the ETag update-function returned.
+aws cloudfront publish-function --name spa-rewrite --if-match <new-ETag>
+```
+
+No invalidation is needed. The function runs on every request, before the cache lookup, and the
+objects it points at have not changed.
+
+### Verify
+
+```bash
+for p in / /marketplace /download /features/backtesting /legal/terms /legal /signin /signup /blog \
+         /reset-password /2fa /wizard /app/dashboard /admin/waitlist /404.html /robots.txt /api/health; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://www.vyomquant.in$p"; done      # all 200
+for p in /features/nope /integrations/nope /blog/nope /blog/category/nope /signin/x /legal/nope /nope; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://www.vyomquant.in$p"; done      # all 404
+```
+
+Then open `/signin` and `/app/dashboard` in a browser.
+
+### Roll back
+
+If any path in the first list is not 200, restore v2.1:
+
+```bash
+aws cloudfront describe-function --name spa-rewrite --stage DEVELOPMENT --query ETag --output text
+aws cloudfront update-function --name spa-rewrite --if-match <ETag> \
+  --function-config file://infra/cloudfront/rollback/function-config-v2.1.json \
+  --function-code fileb://infra/cloudfront/rollback/spa-rewrite-v2.1-LIVE-snapshot.js
+aws cloudfront publish-function --name spa-rewrite --if-match <new-ETag>
+```
+
+Do not use `rollback/spa-rewrite-LIVE-snapshot.js` for this. That is v1, and it would also undo
+prerendering.

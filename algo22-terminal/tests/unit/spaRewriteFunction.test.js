@@ -29,10 +29,12 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { activeCategories, publishedArticles } from '../../src/lib/blog/index.js';
 import { PUBLIC_PAGES, SITEMAP_PAGES } from '../../src/seo/canonical.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -56,9 +58,9 @@ beforeAll(() => {
    */
   // eslint-disable-next-line no-new-func
   tables = new Function(
-    `${source}\nreturn { handler, PRERENDERED, CANONICAL_URL_FOR_DOCUMENT, SHELL_PREFIXES,`
+    `${source}\nreturn { handler, PRERENDERED, CANONICAL_URL_FOR_DOCUMENT, SHELL_PREFIXES, SHELL_ROUTES,`
     + ` SHELL_DOCUMENT, REDIRECT_APEX, BLOG_ROOT, BLOG_PREFIX, SLUG_PATTERN,`
-    + ` BLOG_PRERENDERED, isBlogRoute, blogDocumentFor, blogCanonicalFor };`,
+    + ` BLOG_PRERENDERED, blogDocumentFor, blogCanonicalFor };`,
   )();
   handler = tables.handler;
 });
@@ -230,16 +232,30 @@ describe('blog documents are not routed until they exist', () => {
     expect(resolvedUri('/blog')).toBe(tables.SHELL_DOCUMENT);
   });
 
-  it('every blog path renders from the shell while the guard is off', () => {
-    for (const uri of ['/blog', '/blog/', '/blog/grid-trading', '/blog/category/backtesting']) {
-      expect(resolvedUri(uri), `${uri} must reach the shell`).toBe(tables.SHELL_DOCUMENT);
+  it('/blog/ resolves with /blog', () => {
+    expect(resolvedUri('/blog/')).toBe(tables.SHELL_DOCUMENT);
+  });
+
+  it('everything under /blog is a real 404 while nothing is published', () => {
+    // The app renders its not-found view for all of these. Serving the shell instead told
+    // crawlers that every invented article and category was a page.
+    for (const uri of ['/blog/grid-trading', '/blog/Grid-Trading', '/blog/a/b',
+      '/blog/category/backtesting', '/blog/category']) {
+      const out = route(uri);
+      expect(out.uri, `${uri} must be a 404`).toBe('/404.html');
+      expect(out.headers['x-vq-notfound'].value).toBe('1');
     }
   });
 
-  it('an invalid slug also reaches the shell, which renders the app not-found view', () => {
-    // Same answer v1 gives today. The app owns the not-found experience, so there is one of
-    // them rather than an edge 404 for some blog URLs and a React view for others.
-    expect(resolvedUri('/blog/Grid-Trading')).toBe(tables.SHELL_DOCUMENT);
+  it('never 404s an article or category that is published', () => {
+    // Nothing is published today, so this loops over nothing. It fails the first change that
+    // publishes an article without giving its address, and its category's, a document.
+    for (const uri of [
+      ...publishedArticles().map((a) => `/blog/${a.slug}`),
+      ...activeCategories().map((c) => `/blog/category/${c.slug}`),
+    ]) {
+      expect(resolvedUri(uri), `${uri} is published but the edge 404s it`).not.toBe('/404.html');
+    }
   });
 
   it('no blog document key redirects while the guard is off', () => {
@@ -257,7 +273,6 @@ describe('blog documents are not routed until they exist', () => {
     // and crucially NOT the shell, which is where a real blog route would go.
     expect(resolvedUri('/bloggy')).toBe('/404.html');
     expect(resolvedUri('/bloggy')).not.toBe(tables.SHELL_DOCUMENT);
-    expect(tables.isBlogRoute('/bloggy')).toBe(false);
   });
 });
 
@@ -360,26 +375,10 @@ describe('blog routing rejects everything it should', () => {
     }
   });
 
-  it('sends an unknown blog path to the shell while the guard is off', () => {
-    /*
-     * CHANGED WITH THE PUBLICATION GUARD, and the new answer is the better one.
-     *
-     * This asserted the URI passed through unchanged so the origin would miss and
-     * `CustomErrorResponses` would answer 404. That was right when the blog branch was
-     * always on. With `BLOG_PRERENDERED` off, `isBlogRoute()` matches everything under
-     * `/blog/`, so a nested or malformed slug reaches the shell and the React app renders
-     * its own not-found view — which is exactly what v1 serves today, and means the site has
-     * ONE not-found experience rather than an edge 404 for some blog URLs and an in-app view
-     * for others.
-     *
-     * When the guard is lifted this reverts: `blogDocumentFor` returns null for an invalid
-     * slug, nothing else claims it, and branch 9 passes it through for a real 404. That
-     * version is asserted in "blog routing rejects everything it should" against
-     * `blogDocumentFor` directly, so both behaviours stay covered.
-     */
-    expect(resolvedUri('/blog/2026/grid-trading')).toBe(tables.SHELL_DOCUMENT);
-    // The rule still refuses to manufacture a document for it, guard or no guard.
-    expect(tables.blogDocumentFor('/blog/2026/grid-trading')).toBeNull();
+  it('sends a malformed blog path to the 404 document, marked', () => {
+    const out = route('/blog/Grid-Trading');
+    expect(out.uri).toBe('/404.html');
+    expect(out.headers['x-vq-notfound'].value).toBe('1');
   });
 });
 
@@ -560,8 +559,41 @@ describe('application routes still render from the shell', () => {
     // Deindexed is not the same as broken. These must keep working for signed-in users.
     for (const prefix of ['/app', '/admin', '/reset-password', '/2fa', '/wizard']) {
       expect(resolvedUri(prefix)).toBe('/index.html');
-      expect(resolvedUri(`${prefix}/anything/deeper`)).toBe('/index.html');
+      expect(resolvedUri(`${prefix}/`)).toBe('/index.html');
     }
+  });
+
+  it('answers the same for every path under a private area, real or not', () => {
+    // A 404 for some and a 200 for others would list the private routes to anyone who asks.
+    for (const uri of ['/app/dashboard', '/app/nope', '/app/a/b', '/admin/payouts', '/admin/nope']) {
+      const out = route(uri);
+      expect(out.uri, uri).toBe('/index.html');
+      expect(out.headers['x-vq-notfound'], uri).toBeUndefined();
+    }
+  });
+
+  it('marks a path below an exact shell route as not found', () => {
+    for (const uri of ['/signin/x', '/signup/x', '/reset-password/x', '/2fa/x', '/wizard/x',
+      '/legal/nope', '/legal/terms/x']) {
+      const out = route(uri);
+      expect(out.uri, uri).toBe('/404.html');
+      expect(out.headers['x-vq-notfound'].value).toBe('1');
+    }
+  });
+
+  it('serves every route App.jsx declares', () => {
+    // THE GUARD FOR EXACT MATCHING. A route added to the router but not here would work in
+    // development and be a hard 404 in production.
+    const app = fs.readFileSync(path.resolve(__dirname, '../../src/App.jsx'), 'utf-8');
+    const declared = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]);
+    expect(declared.length).toBeGreaterThan(40);
+
+    const missing = declared
+      // Published articles and categories have their own check above.
+      .filter((p) => p !== '*' && !p.startsWith('/blog/'))
+      .map((p) => p.replace(/:[A-Za-z]+/g, 'sample').replace(/\/\*$/, '/sample'))
+      .filter((p) => resolvedUri(p) === '/404.html');
+    expect(missing).toEqual([]);
   });
 
   it('application routes get the untouched shell, which is what keeps v1 safe', () => {
@@ -817,6 +849,15 @@ describe('the deployable artifact', () => {
     expect(v1).toMatch(/if \(uri\.indexOf\('\.'\) !== -1\) \{/);
   });
 
+  it('keeps the version it replaces on disk for rollback, byte for byte', () => {
+    // The hash of the live function, read from CloudFront on 2026-12-23.
+    const previous = fs.readFileSync(path.resolve(
+      __dirname, '../../../infra/cloudfront/rollback/spa-rewrite-v2.1-LIVE-snapshot.js',
+    ));
+    expect(createHash('sha256').update(previous).digest('hex'))
+      .toBe('60cde269144361fcc035eb3033b06bcde9856be9ea86be5c672212f9b80de030');
+  });
+
   it('is small enough for the CloudFront Functions size limit', () => {
     // CloudFront Functions cap at 10 KB of code. Comments count.
     expect(Buffer.byteLength(source, 'utf-8')).toBeLessThan(10 * 1024);
@@ -825,23 +866,12 @@ describe('the deployable artifact', () => {
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * SEO-04. Product pages reach a document if one exists, the shell otherwise.
+ * SEO-04. A product page is served its document once it is written, and is a 404 until then.
  *
- * WHY BOTH, AND WHY THE SPLIT MOVED. The first version of this shelled EVERY product path,
- * because enumerating all eleven proposed pages costs 641 bytes against 595 free and a
- * computed resolver plus a BLOG_PRERENDERED-style guard measured 965. That arithmetic was
- * about ELEVEN pages. One WRITTEN page costs 126 bytes across the two maps, which fits --
- * so a page is enumerated when it is written, and the pattern catches the rest.
- *
- * This matters beyond tidiness. `prerender.mjs` iterates SITEMAP_PAGES, so the moment a
- * product page is advertised in the sitemap it also GETS a prerendered document; shelling
- * it anyway would build that document, ship it to S3, and never serve it, while leaving the
- * advertised URL dependent on the crawler executing JavaScript. Several of the AI crawlers
- * this programme courts do not.
- *
- * The alternative for an UNWRITTEN slug is leaving it as unknown navigation, which serves
- * the branded 404 to a path the router does answer for. That is the defect the shell cases
- * below exist to prevent.
+ * A written page is enumerated in the static map (126 bytes). An unwritten one used to get the
+ * shell, for the sake of a router entry that might exist without a document. None does: the
+ * router declares only written pages, and 'serves every route App.jsx declares' above fails if
+ * that changes. So the shell only made every invented /features/ address answer 200.
  * ──────────────────────────────────────────────────────────────────────────── */
 
 describe('product pages', () => {
@@ -859,7 +889,7 @@ describe('product pages', () => {
     expect(out.headers.location.value).toBe('https://www.vyomquant.in/features/backtesting');
   });
 
-  it('serves the shell for a well-formed slug that has no document yet', () => {
+  it('answers 404 for a well-formed slug that has not been written', () => {
     for (const uri of [
       '/features/strategy-builder',
       '/features/paper-trading',
@@ -867,7 +897,8 @@ describe('product pages', () => {
       '/integrations/tradingview',
     ]) {
       const out = route(uri);
-      expect(out.uri, `${uri} did not reach the shell`).toBe('/index.html');
+      expect(out.uri, `${uri} must be a 404`).toBe('/404.html');
+      expect(out.headers['x-vq-notfound'].value).toBe('1');
     }
   });
 

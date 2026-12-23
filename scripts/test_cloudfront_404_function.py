@@ -61,7 +61,8 @@ def aws(*args: str, attempts: int = 5) -> str:
     """
     last = ""
     for attempt in range(attempts):
-        p = subprocess.run(["aws", *args], capture_output=True, text=True, shell=True)
+        p = subprocess.run(["aws", *args], capture_output=True, text=True,
+                           shell=os.name == "nt")  # Windows needs a shell to find aws.cmd
         if p.returncode == 0:
             return p.stdout.strip()
         last = p.stderr[:600]
