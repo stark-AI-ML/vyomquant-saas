@@ -61,7 +61,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
-      <main id="main-content" className="landing-bands">
+      <main id="main-content" tabIndex={-1} className="landing-bands">
         <Hero />
         <ChapterMarketData />
         <ChapterLogic />

@@ -83,7 +83,7 @@ export default function BacktestingPage() {
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* ── Problem and promise ─────────────────────────────────────────── */}
         <section
           className="border-b border-line-default py-20 lg:py-28"

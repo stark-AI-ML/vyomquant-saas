@@ -110,6 +110,7 @@ export default function DownloadPage() {
   return (
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
+      <main id="main-content" tabIndex={-1}>
       <section className="pt-32 pb-16 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-brand/5 to-transparent" />
         <div className="section-container relative z-10">
@@ -172,7 +173,7 @@ export default function DownloadPage() {
                                       (detectedOS === 'macos' && tab.id === 'macos') ||
                                       (detectedOS === 'linux' && tab.id.startsWith('linux'))
                 return (
-                  <button key={tab.id} onClick={() => setActivePlatform(tab.id)}
+                  <button key={tab.id} type="button" aria-pressed={isActive} onClick={() => setActivePlatform(tab.id)}
                     className={`relative flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-brand-wash text-brand border border-brand/30' : 'text-content-secondary hover:text-content-primary hover:bg-surface-raised border border-transparent'}`}>
                     {tab.label}
                     {isRecommended && <span className="ml-1 text-micro bg-brand text-content-inverse px-1.5 py-0.5 rounded-full font-bold">Recommended</span>}
@@ -237,6 +238,7 @@ export default function DownloadPage() {
           </div>
         </div>
       </section>
+      </main>
       <Footer />
     </div>
   )

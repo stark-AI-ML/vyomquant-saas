@@ -46,7 +46,7 @@ export default function PublicMarketplace() {
   return (
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
-      <main id="main-content" className="pt-16">
+      <main id="main-content" tabIndex={-1} className="pt-16">
         {/* A full screen is reserved, so listings arriving do not push the section below
             through the visitor's view. */}
         <div className="flex min-h-screen flex-col">

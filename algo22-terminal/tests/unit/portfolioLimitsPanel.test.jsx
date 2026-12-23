@@ -58,6 +58,15 @@ describe('limitsFromForm', () => {
   });
 });
 
+/**
+ * The form is on screen just before the stored limits are copied into it. Anything typed in that
+ * gap is overwritten, so wait for the stored figure before typing.
+ */
+const renderLoaded = async () => {
+  render(<PortfolioLimitsPanel />);
+  await waitFor(() => expect(screen.getByLabelText(/Daily loss/).value).toBe('250'));
+};
+
 describe('PortfolioLimitsPanel', () => {
   it('shows the stored limits and both books', async () => {
     render(<PortfolioLimitsPanel />);
@@ -71,9 +80,8 @@ describe('PortfolioLimitsPanel', () => {
   });
 
   it('saves the whole set', async () => {
-    render(<PortfolioLimitsPanel />);
-    const exposure = await screen.findByLabelText(/Total exposure/);
-    fireEvent.change(exposure, { target: { value: '5000' } });
+    await renderLoaded();
+    fireEvent.change(screen.getByLabelText(/Total exposure/), { target: { value: '5000' } });
     fireEvent.change(screen.getByLabelText(/One asset/), { target: { value: '40' } });
     fireEvent.click(screen.getByRole('button', { name: /Save portfolio limits/ }));
     await waitFor(() => expect(risk.updatePortfolioLimits).toHaveBeenCalledTimes(1));
@@ -84,8 +92,8 @@ describe('PortfolioLimitsPanel', () => {
   });
 
   it('does not send an invalid set', async () => {
-    render(<PortfolioLimitsPanel />);
-    fireEvent.change(await screen.findByLabelText(/One asset/), { target: { value: '40' } });
+    await renderLoaded();
+    fireEvent.change(screen.getByLabelText(/One asset/), { target: { value: '40' } });
     fireEvent.click(screen.getByRole('button', { name: /Save portfolio limits/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/total exposure/);
     expect(risk.updatePortfolioLimits).not.toHaveBeenCalled();
@@ -93,8 +101,8 @@ describe('PortfolioLimitsPanel', () => {
 
   it("shows the server's refusal", async () => {
     risk.updatePortfolioLimits.mockRejectedValue({ getUserMessage: () => 'Portfolio limits are not available yet.' });
-    render(<PortfolioLimitsPanel />);
-    fireEvent.change(await screen.findByLabelText(/Total exposure/), { target: { value: '100' } });
+    await renderLoaded();
+    fireEvent.change(screen.getByLabelText(/Total exposure/), { target: { value: '100' } });
     fireEvent.click(screen.getByRole('button', { name: /Save portfolio limits/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch('Portfolio limits are not available yet.');
   });

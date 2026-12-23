@@ -29,7 +29,7 @@
  * a page scrolling behind it is a trap rather than an affordance.
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
 
@@ -38,6 +38,7 @@ import { ArrowRight, Menu, X } from 'lucide-react'
 import SocialMediaLinks from '../brand/SocialMediaLinks'
 import VyomQuantLogo from '../brand/VyomQuantLogo'
 import { sectionPath } from './sectionLinks'
+import SkipLink from './SkipLink'
 
 /**
  * The page's bands, in order (direction B, docs/redesign/phase1-plan.md). Every `href` must
@@ -66,6 +67,7 @@ const BACKTESTING = { label: 'Backtesting', to: '/features/backtesting' }
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -77,12 +79,18 @@ export default function Navbar() {
   useEffect(() => {
     if (!menuOpen) return undefined
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButton.current?.focus()
     }
+    // The sheet covers the page, so the page must not take focus behind it.
+    const covered = [...document.querySelectorAll('#main-content, footer')]
+    covered.forEach((element) => element.setAttribute('inert', ''))
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
     return () => {
+      covered.forEach((element) => element.removeAttribute('inert'))
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKeyDown)
     }
@@ -99,6 +107,7 @@ export default function Navbar() {
         role="navigation"
         aria-label="Main Navigation"
       >
+        <SkipLink />
         <div className="section-container">
           <div className="section-inner flex h-16 items-center justify-between gap-6">
             {/* BRAND-01 — the real mark replaces the `VQ`-in-a-rounded-square placeholder.
@@ -182,6 +191,7 @@ export default function Navbar() {
             </div>
 
             <button
+              ref={menuButton}
               type="button"
               className="rounded-lg p-2 text-content-primary lg:hidden"
               onClick={() => setMenuOpen((open) => !open)}
