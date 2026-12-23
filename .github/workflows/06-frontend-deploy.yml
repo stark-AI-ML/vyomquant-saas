@@ -534,10 +534,11 @@ jobs:
           # and the four SVGs — and an immutable year on a stable name means a correction
           # cannot reach a returning visitor for up to a year.
           #
-          # --delete coverage is preserved by splitting it the same way: the assets/ pass
-          # prunes stale hashed bundles, the unhashed pass prunes everything else, and the
-          # HTML pass prunes stale HTML. Source maps stay excluded from every pass, so they
-          # are still never published.
+          # --delete coverage is preserved by splitting it the same way: the unhashed pass
+          # prunes everything that is not a bundle, and the HTML pass prunes stale HTML. Stale
+          # hashed bundles are pruned by their own step AFTER the invalidation: until then an
+          # edge can still hand out the previous HTML, which asks for the previous bundles.
+          # Source maps stay excluded from every pass, so they are still never published.
           #
           # NOTE: this header change applies to newly uploaded objects only. It does NOT
           # reach objects already in CloudFront edge caches — those were served with
@@ -547,7 +548,6 @@ jobs:
           # unhashed object keeps it until its year expires.
           echo "=== Syncing content-hashed assets with immutable cache ==="
           aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/ \
-            --delete \
             --cache-control "public, max-age=31536000, immutable" \
             --exclude "*" \
             --include "assets/*" \
@@ -588,10 +588,13 @@ jobs:
             --exclude "*.map" \
             --exclude "downloads/*"
           
-          echo "=== Syncing HTML files with shorter cache ==="
+          echo "=== Syncing HTML files: browsers revalidate, the edge keeps a day ==="
+          # `s-maxage` is for CloudFront only. With `max-age=0` alone every page view waited for
+          # CloudFront to ask the bucket in Singapore whether the page had changed. The /*
+          # invalidation below is what makes a new deploy visible at once.
           aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/ \
             --delete \
-            --cache-control "public, max-age=0, must-revalidate" \
+            --cache-control "public, max-age=0, s-maxage=86400, must-revalidate" \
             --exclude "*" \
             --include "*.html"
           
@@ -627,6 +630,18 @@ jobs:
           
           echo "=== CloudFront invalidation completed ==="
         id: cloudfront-invalidation
+
+      # Only reached when the invalidation completed, so nothing the edge serves needs these now.
+      - name: Remove the previous build's bundles
+        working-directory: ./algo22-terminal
+        run: |
+          aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/ \
+            --delete \
+            --size-only \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "*" \
+            --include "assets/*" \
+            --exclude "*.map"
 
       - name: Verify deployment
         run: |

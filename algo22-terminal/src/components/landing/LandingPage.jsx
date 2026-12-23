@@ -40,6 +40,7 @@ import Pricing from './Pricing'
 import FAQ from './FAQ'
 import FinalCTA from './FinalCTA'
 import Footer from './Footer'
+import './landing.css'
 
 /**
  * Eleven bands (docs/redesign/inventory/landing.md, "Target structure"). The hero's graph is the
@@ -60,7 +61,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-surface-canvas">
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" className="landing-bands">
         <Hero />
         <ChapterMarketData />
         <ChapterLogic />
