@@ -92,7 +92,7 @@ export default function BacktestingPage() {
           <div className="section-container">
             <div className="section-inner">
               <div className="mx-auto max-w-3xl">
-                <p className="text-sm font-semibold uppercase tracking-widest text-content-muted">
+                <p className="text-sm font-semibold uppercase tracking-widest text-content-secondary">
                   Backtesting
                 </p>
                 <h1 className="mt-4 text-4xl font-black tracking-tight text-content-primary sm:text-5xl">
@@ -119,7 +119,7 @@ export default function BacktestingPage() {
                     Browse published strategies
                   </Link>
                 </div>
-                <p className="mt-5 text-sm text-content-muted">
+                <p className="mt-5 text-sm text-content-secondary">
                   Paper trading is the default. No card is required for the free tier.
                 </p>
               </div>
