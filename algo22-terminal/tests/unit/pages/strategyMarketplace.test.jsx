@@ -578,3 +578,46 @@ describe('Marketplace: featured and trending state their basis', () => {
     expect(pageText()).not.toContain('ACTIVE');
   });
 });
+
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Phase 4 (marketplace) — card figures line up, and a filter state is not a brand fill
+// ────────────────────────────────────────────────────────────────────────────────────────
+
+describe('Phase 4 (marketplace) — card figures and the selected category', () => {
+  it('MK-1: pushes each card figure to the bottom of its cell, so a wrapped label cannot offset it', async () => {
+    mount();
+    const card = await waitFor(() => {
+      const el = document.querySelector('[data-listing-card="featured"]');
+      expect(el).not.toBeNull();
+      return el;
+    });
+    // Every metric in the card: its label is the first child of the Metric root.
+    for (const label of ['Subs', 'Return · BACKTEST', 'Sharpe · BACKTEST', 'Rating', 'Price']) {
+      const labelEl = Array.from(card.querySelectorAll('*')).find(
+        (el) => el.children.length === 0 && el.textContent === label,
+      );
+      expect(labelEl, label).toBeTruthy();
+      const metric = labelEl.closest('[data-metric-tier]');
+      expect(metric, label).not.toBeNull();
+      expect(metric.className.split(/\s+/), label).toContain('justify-between');
+    }
+  });
+
+  it('MK-2: shows the selected category as an outline and tint, not a solid brand fill', async () => {
+    const user = userEvent.setup();
+    mount();
+    const all = await screen.findByRole('button', { name: /^All$/ });
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    const allClasses = all.className.split(/\s+/);
+    expect(allClasses).toEqual(expect.arrayContaining(['border-brand', 'bg-brand-wash', 'text-brand']));
+    expect(allClasses).not.toContain('bg-brand');
+
+    const trend = await screen.findByRole('button', { name: /^trend/i });
+    await user.click(trend);
+    await waitFor(() => expect(trend.getAttribute('aria-pressed')).toBe('true'));
+    const trendClasses = trend.className.split(/\s+/);
+    expect(trendClasses).toEqual(expect.arrayContaining(['border-brand', 'bg-brand-wash', 'text-brand']));
+    expect(trendClasses).not.toContain('bg-brand');
+    expect(all.className.split(/\s+/)).not.toContain('bg-brand-wash');
+  });
+});
