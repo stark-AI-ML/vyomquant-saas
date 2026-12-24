@@ -523,6 +523,7 @@ const H1_SOURCES = Object.freeze({
   '/features/backtesting': ['src/components/features/BacktestingPage.jsx'],
   '/features/strategy-builder': ['src/components/features/parts.jsx'],
   '/features/paper-trading': ['src/components/features/parts.jsx'],
+  '/features/automated-trading': ['src/components/features/parts.jsx'],
   '/features/risk-management': ['src/components/features/parts.jsx'],
   '/integrations/exchanges': ['src/components/features/parts.jsx'],
   '/integrations/tradingview': ['src/components/features/parts.jsx'],

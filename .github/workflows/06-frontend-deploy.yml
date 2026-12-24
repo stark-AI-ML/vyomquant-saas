@@ -253,7 +253,7 @@ jobs:
             legal/terms/index.html legal/privacy/index.html legal/risk/index.html \
             legal/refund/index.html features/backtesting/index.html \
             features/strategy-builder/index.html features/paper-trading/index.html \
-            features/risk-management/index.html integrations/tradingview/index.html \
+            features/automated-trading/index.html features/risk-management/index.html integrations/tradingview/index.html \
             integrations/exchanges/index.html security/index.html about/index.html 404.html"
           # Nothing until an article is published, then /blog and one document per article.
           BLOG=$(node scripts/list-blog-documents.mjs)
@@ -282,7 +282,7 @@ jobs:
           # Nothing outside the known set. A stray prerendered document for a private route
           # would be a public copy of an authenticated page.
           UNEXPECTED=$(find dist -name 'index.html' -not -path 'dist/index.html' \
-            | grep -vE 'dist/(home|download|marketplace|security|about|integrations/(exchanges|tradingview)|features/(backtesting|strategy-builder|paper-trading|risk-management)|legal/(terms|privacy|risk|refund))/index.html' \
+            | grep -vE 'dist/(home|download|marketplace|security|about|integrations/(exchanges|tradingview)|features/(automated-trading|backtesting|strategy-builder|paper-trading|risk-management)|legal/(terms|privacy|risk|refund))/index.html' \
             | grep -vxF "$(printf 'dist/%s\n' ${BLOG:-none})" \
             || true)
           if [ -n "$UNEXPECTED" ]; then

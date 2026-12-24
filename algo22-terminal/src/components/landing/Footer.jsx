@@ -88,6 +88,7 @@ const COLUMNS = [
       { label: 'Strategy builder', to: '/features/strategy-builder' },
       { label: 'Backtesting', to: '/features/backtesting' },
       { label: 'Paper trading', to: '/features/paper-trading' },
+      { label: 'Automated trading', to: '/features/automated-trading' },
       { label: 'Risk management', to: '/features/risk-management' },
       { label: 'Exchanges', to: '/integrations/exchanges' },
       { label: 'TradingView alerts', to: '/integrations/tradingview' },
