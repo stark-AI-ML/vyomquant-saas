@@ -157,8 +157,8 @@ describe('RouteMetadata with a page that describes itself', () => {
 });
 
 describe('blog documents', () => {
-  it('are none today, and one per article plus the index once published', () => {
-    expect(blogRoutes()).toEqual([]);
+  it('are none for an empty archive, and one per article plus the index once published', () => {
+    expect(blogRoutes([])).toEqual([]);
     expect(blogRoutes([article]).map(({ path: route }) => documentPathFor(route)))
       .toEqual(['blog/index.html', 'blog/an-example/index.html']);
     expect(documentPathFor('/')).toBe('home/index.html');

@@ -32,6 +32,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
+import { HAS_PUBLISHED_ARTICLES } from 'virtual:blog-status'
 
 // BRAND-01 — the navbar lockup and the sheet's community row. Static imports rather than
 // lazy: both are above the fold on every public route and neither carries runtime state.
@@ -63,6 +64,9 @@ const DOWNLOAD = { label: 'Download', to: '/download' }
 
 /** A route, like Download. In the bar from 1280px, where the row has room for a ninth entry. */
 const BACKTESTING = { label: 'Backtesting', to: '/features/backtesting' }
+
+/** Shown once an article is published: until then the page behind it is empty. */
+const BLOG = { label: 'Blog', to: '/blog' }
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -166,6 +170,14 @@ export default function Navbar() {
               >
                 {BACKTESTING.label}
               </Link>
+              {HAS_PUBLISHED_ARTICLES && (
+                <Link
+                  to={BLOG.to}
+                  className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
+                >
+                  {BLOG.label}
+                </Link>
+              )}
               <Link
                 to={DOWNLOAD.to}
                 className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
@@ -224,6 +236,15 @@ export default function Navbar() {
             >
               {BACKTESTING.label}
             </Link>
+            {HAS_PUBLISHED_ARTICLES && (
+              <Link
+                to={BLOG.to}
+                onClick={() => setMenuOpen(false)}
+                className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
+              >
+                {BLOG.label}
+              </Link>
+            )}
             <Link
               to={DOWNLOAD.to}
               onClick={() => setMenuOpen(false)}

@@ -15,7 +15,7 @@
  * running a Vite build so a text file can read nine frontmatter blocks would make the
  * sitemap depend on a bundler.
  *
- * So this reads the same `.mdx` files and imports the REAL validator from
+ * So this reads the same article files and imports the REAL validator from
  * `src/lib/blog/schema.js`, which is plain JavaScript. A malformed article is excluded here
  * for exactly the reason the application excludes it, rather than for a second opinion about
  * what "valid" means.
@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { validateArticle } from '../../src/lib/blog/schema.js';
+import { ARTICLE_FILE, validateArticle } from '../../src/lib/blog/schema.js';
 import { AUTHOR_NAMES } from '../../src/lib/blog/authors.js';
 import { CATEGORIES } from '../../src/lib/blog/categories.js';
 
@@ -46,7 +46,7 @@ export function knownCategories() {
 }
 
 /**
- * Parse one `.mdx` file's YAML frontmatter.
+ * Parse one article file's YAML frontmatter.
  *
  * Deliberately small: the frontmatter here is flat scalars plus two string lists (`tags`,
  * `related`), and adding a YAML dependency to read that would be a supply-chain decision
@@ -123,7 +123,7 @@ export function publishedArticles() {
   let draftCount = 0;
 
   for (const name of fs.readdirSync(CONTENT_DIR).sort()) {
-    if (!name.endsWith('.mdx')) continue;
+    if (!ARTICLE_FILE.test(name)) continue;
 
     const source = fs.readFileSync(path.join(CONTENT_DIR, name), 'utf-8');
     const frontmatter = parseFrontmatter(source, name);

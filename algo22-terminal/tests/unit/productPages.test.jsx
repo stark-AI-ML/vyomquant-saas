@@ -12,6 +12,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { publishedArticles } from '../../scripts/lib/publishedArticles.mjs';
 import AboutPage from '../../src/components/features/AboutPage';
 import AutomatedTradingPage from '../../src/components/features/AutomatedTradingPage';
 import ExchangesPage from '../../src/components/features/ExchangesPage';
@@ -209,6 +210,9 @@ describe('llms.txt', () => {
     execFileSync('node', ['scripts/generate-llms.mjs', '--check'], { cwd: ROOT });
     const text = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf-8');
     for (const { url } of SITEMAP_PAGES.slice(1)) expect(text).toContain(`(${url})`);
-    expect(text).not.toMatch(/\/(app|admin|api|auth|signin|blog)\b/);
+    expect(text).not.toMatch(/\/(app|admin|api|auth|signin)\b/);
+    // An article is listed, the blog index and drafts are not.
+    const listed = [...text.matchAll(/\/blog\/([a-z0-9-]+)/g)].map((m) => m[1]);
+    expect(listed.sort()).toEqual(publishedArticles().articles.map((a) => a.slug).sort());
   });
 });
