@@ -202,8 +202,8 @@ and both documents now describe that.
 **Automated trading, written.** What shaped the copy:
 
 - Only market-type signals place orders (`EXECUTABLE_ORDER_TYPES`). Stop, take-profit and limit blocks
-  are refused when they fire, although `assert_live_strategy_can_exit` accepts a stop as an exit. The
-  page tells the reader to write exits as conditions. On 2026-12-24 no deployment in production,
+  are refused when they fire. `assert_live_strategy_can_exit` used to accept a stop as an exit; since
+  LIVE-STOP-01 it refuses to put a strategy that uses one of these blocks live. The page tells the reader to write exits as conditions. On 2026-12-24 no deployment in production,
   running or finished, used one of those blocks.
 - A strategy that stops after repeated errors is marked failed and nobody is notified. The error count
   is never reset while it runs.

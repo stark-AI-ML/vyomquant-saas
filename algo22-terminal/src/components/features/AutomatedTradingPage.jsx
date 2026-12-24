@@ -6,8 +6,9 @@
  * from `backend/deployment_runtime.py`; the price limit from `core/execution_engine.py`; pause, stop
  * and restart from `backend/fleet_manager.py`; reconnection from `backend/master_executor.py`.
  *
- * Stop, take-profit and limit blocks pass the live exit check but are refused when they fire
- * (`EXECUTABLE_ORDER_TYPES`). Keep that statement until they can place an order.
+ * Stop, take-profit and limit blocks are refused at live deployment (LIVE-STOP-01) and, on
+ * paper, when they fire (`EXECUTABLE_ORDER_TYPES`). Keep that statement until they can place
+ * an order.
  */
 
 import React from 'react'
@@ -93,8 +94,9 @@ const LIMITS = [
   {
     claim: 'Stop, take-profit and limit blocks do not place orders yet.',
     detail:
-      'You can add them in the builder, but a running strategy refuses their orders. Write your exit '
-      + 'as a condition that leads to a market sell or a close position block.',
+      'You can add them in the builder, but a strategy that uses one cannot go live, and one '
+      + 'deployed to paper refuses their orders. Write your exit as a condition that leads to a '
+      + 'market sell or a close position block.',
   },
   {
     claim: 'One strategy per market at a time.',
