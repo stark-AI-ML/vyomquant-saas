@@ -111,12 +111,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The empty state's Create New Ticket is outlined, leaving New Support Request as the one brand-filled action.
     - Audit: `inventory/support.md`. Checked with mock data shaped like the unit tests; real data is unverified.
     - Follow-up: hovering a ticket row shows nothing (an existing bug).
-  - [ ] Notifications (PR open):
+  - [x] Notifications (#667):
     - Category filters are in sans; times, the category chip and the Strategy / Venue details use the mono token.
     - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
     - Each row's text block is its open button, with Mark as read and Dismiss beside it rather than nested inside (axe nested-interactive). Clicking the severity icon or the row's padding no longer opens a notification (approved).
     - Audit: `inventory/notifications.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: download and blog.
+  - [ ] Download and blog (PR open):
+    - `/download`: Launch Web App is outlined, leaving the download as the one brand-filled action; the home band's same-account sentence and release-notes link are added word for word.
+    - Blog: timestamps, counts and meta text are readable (were 4.46:1); a literal `\n` in `blog.css` that disabled the product band's padding rule is fixed.
+    - Audit: `inventory/download-blog.md`. Static pages; the only article is the draft fixture, which only the dev server serves.
+  - Phase 4's page list is done once this merges. Open follow-ups are listed under each page above.
 
 ## Decisions
 
