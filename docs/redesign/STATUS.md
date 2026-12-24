@@ -104,13 +104,13 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Field labels, the @handle, access times and the payout panel's helper text are readable (were 2.77–3.2:1 in dark; access times 4.26:1 in light).
     - Payout dates, amounts and bank references are mono, with amounts right-aligned; access times are mono.
     - Audit: `inventory/profile.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-    - Follow-ups: Admin Payouts has the same muted text and sans figures (it does not use the panel); Security Logs sets its times in sans.
+    - Follow-ups, done in the follow-up batch A: Admin Payouts' muted text and sans figures (now secondary, with dates, ids, amounts and bank references in mono). The Security Logs item was stale: that page was removed (SECLOG-REMOVED-01), and Profile's Recent access panel, its only successor, already sets times in mono (P-3).
   - [x] Support (#665):
     - Prose (subjects, messages, buttons, labels) is in sans; ticket ids, times, codes and status chips use the mono token (was the browser's generic monospace throughout).
     - Labels, times and counters are readable (were 3.01:1 in dark); cards sit on the panel surface, so the OPEN badge and Close Ticket pass.
     - The empty state's Create New Ticket is outlined, leaving New Support Request as the one brand-filled action.
     - Audit: `inventory/support.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-    - Follow-up: hovering a ticket row shows nothing (an existing bug).
+    - Follow-up, done in batch A: the ticket-row hover now shows (the border moved from inline style to classes).
   - [ ] Notifications (PR open):
     - Category filters are in sans; times, the category chip and the Strategy / Venue details use the mono token.
     - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
@@ -122,6 +122,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 
 - 2026-12-17: Phase 3 plan approved as proposed. Q1: Leaderboard and Copy Trading go under Practise & Discover after Marketplace; TradingView alerts go under Build & Test after Backtester. Q2: keep the 768px gate for now; lifting it for read-only pages is revisited in Phase 4. Q3: add keyboard "add block". Q4: keep the on-canvas zoom controls and remove the toolbar's duplicate zoom in, zoom out and fit. Q5: Paper Trading's chip becomes "PRICE STREAM DISCONNECTED". Q6: scroll fix first, then 3a, 3c, 3b, 3d, then the rest of 3e.
 - 2026-12-22: Phase 3e (rest) approved and built: twelve sidebar entries (Q1), a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill reads "PRICE STREAM DISCONNECTED" / "PRICE STREAM CONNECTED" (Q5). The nav-contract tables and `.kiro` design §6.3 / Requirement 2.1 now list the twelve ("Approve all four"). `/app/tradingview` is now gated below the 768px floor like other unlisted pages; it used to inherit read-only phone access through Strategies. Merged (PR #610).
+- 2026-12-24: The owner asked for every open Phase 4 follow-up to be implemented. Decisions: on Linux the download page recommends the AppImage only; the home page's download band stays whole for now; the two checks red on `main` are investigated in their own PRs. Batch A (bugs and uncovered pages): Support row hover, the single Linux badge, the blog's display formula takes keyboard focus, the sign-up page's unmet password requirements in readable text, Admin Payouts' text and figures, and a stale comment in `Pricing.jsx`.
 - 2026-12-23: Strategies mockup approved as shown (S-1 to S-3, SD-1 to SD-5). The tab strip wraps at every width.
 - 2026-12-23: Dashboard mockup approved as shown (D-1 to D-5). The light-theme status token change (D-3) was approved separately ("Include token change").
 - 2026-12-22: Legal pages mockup approved as shown (L-1 glow clip, L-2 review box on tokens, L-3 sans tabs).

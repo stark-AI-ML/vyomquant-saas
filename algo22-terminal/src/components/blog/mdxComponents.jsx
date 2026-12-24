@@ -5,14 +5,14 @@
  * a runtime dependency and a context read per MDX element; this object is plain data and costs
  * nothing. It is also why `providerImportSource` is unset in mdx.config.mjs.
  *
- * Two elements are wrapped rather than styled, for the same reason: a code listing and a wide
- * table are the only things in an article that can exceed the 68ch measure. Each gets its own
- * scroll container, so the PAGE never scrolls horizontally -- the defect the visual QA brief
- * names first.
+ * Three elements can exceed the 68ch measure: a code listing, a wide table and a display
+ * formula. Each scrolls in its own container, so the PAGE never scrolls horizontally -- the
+ * defect the visual QA brief names first. The first two are wrapped; the formula's own
+ * `.katex-display` span is the container, so it is given the same attributes in place.
  *
  * ON THE `no-noninteractive-tabindex` SUPPRESSION BELOW
  * ----------------------------------------------------
- * `tabIndex={0}` on these two containers IS THE WCAG 2.1.1 FIX, not a violation of it. A
+ * `tabIndex={0}` on these three containers IS THE WCAG 2.1.1 FIX, not a violation of it. A
  * horizontally scrollable region has to be reachable by keyboard or its overflowed content is
  * unreachable for anyone not using a mouse; axe-core reports the absence of exactly this as
  * `scrollable-region-focusable`, and `tabindex="0"` with `role="region"` plus an accessible
@@ -27,7 +27,7 @@
 
 /* eslint-disable jsx-a11y-x/no-noninteractive-tabindex -- see the header: tabindex on a
    scrollable region is the WCAG 2.1.1 remedy, and the rule cannot tell a scroll container
-   from a decorative div. Re-enabled immediately after the two containers. */
+   from a decorative div. Re-enabled immediately after the three containers. */
 
 /** Syntax highlighting already happened at build time; this only provides the container. */
 function Pre(props) {
@@ -44,6 +44,23 @@ function Table(props) {
       <table {...props} />
     </div>
   );
+}
+
+/**
+ * A display formula. `rehype-katex` renders one as `<span class="katex-display">`, which
+ * blog.css lets scroll sideways; on a phone a long formula does. It gets the same remedy as a
+ * code block (Phase 4 follow-up, axe `scrollable-region-focusable` at 320px). Every other
+ * span, inline maths included, passes through untouched.
+ */
+function Span(props) {
+  const { className } = props;
+  // `includes` first: rehype-katex emits dozens of spans per formula, and only one is this.
+  if (typeof className === 'string' && className.includes('katex-display')
+    && className.split(/\s+/).includes('katex-display')) {
+    // The attributes come last, so nothing passed through can undo the fix.
+    return <span {...props} tabIndex={0} role="region" aria-label="Formula" />;
+  }
+  return <span {...props} />;
 }
 
 /* eslint-enable jsx-a11y-x/no-noninteractive-tabindex */
@@ -97,6 +114,7 @@ export function References({ items = [] }) {
 export const mdxComponents = {
   pre: Pre,
   table: Table,
+  span: Span,
   Callout,
   Figure,
   References,

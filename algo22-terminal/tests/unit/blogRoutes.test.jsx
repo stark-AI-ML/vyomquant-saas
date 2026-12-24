@@ -232,6 +232,14 @@ describe('the article page', () => {
     expect(code.getAttribute('tabindex')).toBe('0');
   });
 
+  it('puts a display formula in a keyboard-reachable scroll container (Phase 4 follow-up)', () => {
+    const draft = allArticles().find((a) => a.draft === true);
+    renderAt(`/blog/${draft.slug}`);
+    const formula = screen.getByRole('region', { name: /^formula$/i });
+    expect(formula.getAttribute('tabindex')).toBe('0');
+    expect(formula.className).toContain('katex-display');
+  });
+
   it('puts tables in a keyboard-reachable scroll container', () => {
     const draft = allArticles().find((a) => a.draft === true);
     renderAt(`/blog/${draft.slug}`);
