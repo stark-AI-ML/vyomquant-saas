@@ -1,6 +1,6 @@
 # Phase 4 — Profile: inventory, audit and mockup
 
-Route: `/app/profile`, `pages/Profile.jsx` (1,394 lines). It includes `components/payouts/PayoutDetailsPanel.jsx`, which Admin Payouts also uses.
+Route: `/app/profile`, `pages/Profile.jsx` (1,394 lines). It includes `components/payouts/PayoutDetailsPanel.jsx`. (Admin Payouts imports only that file's `formatMinor` and `formatRate`, not the panel, so changes here don't reach it.)
 
 Reads:
 - `GET /api/user/profile`, `/api/billing/plan`, `/api/stats`, `/api/security/logs`, `/api/notifications/settings`;
@@ -30,7 +30,8 @@ The empty state is an account with no referrals, no access events and no payout 
 | P-3 | **Access-event times in sans.** The times on the access rows are timestamps (plan Q4). |
 
 Looked at and **not changed here**:
-- **The payout panel's own layout.** Its title, 24px padding and header-less card differ from the `ds/Panel` sections above it. Moving it onto `ds/Panel` would restructure a payments component that Admin Payouts shares, so I'm proposing only the token and figure changes.
+- **The payout panel's own layout.** Its title, 24px padding and header-less card differ from the `ds/Panel` sections above it. Moving it onto `ds/Panel` would restructure a payments component, so I'm proposing only the token and figure changes.
+- **Admin Payouts (`pages/AdminPayouts.jsx`), a follow-up.** It renders its own queue table, so this change doesn't reach it. It has the same issues: muted text on the back link, the header row, the FX line and the failure reason, and sans, left-aligned dates, amounts and UTRs. The mockup question said Admin Payouts would get the same fixes; that was wrong.
 - **The inset.** The page uses `p-5` (20px), the same as Billing. I'm leaving it.
 - **Brand fill.** The full state has none. The empty state's one brand button is "Save payout details", the page's primary action.
 - No overflow, and one h1.

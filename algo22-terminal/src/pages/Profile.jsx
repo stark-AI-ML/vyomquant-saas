@@ -748,14 +748,10 @@ export default function Profile() {
                 they are text by any reading, at 10px, which is where a marginal ratio hurts
                 most.
 
-                The other sixteen `content-muted` usages in this file are deliberately left
-                alone, and that is a decision rather than an oversight. The token is
-                legitimately non-text decoration — icons, rules, dots — and 320 usages across
-                the app cannot be separated into text and decoration by pattern. What tells
-                them apart is a rendered contrast measurement against the surface actually
-                behind them, which is what `tests/e2e/a11yRatchet.spec.ts` now does on every
-                route. Those sixteen measure fine or are not text; the runtime ratchet is what
-                reports it the day one of them stops being either.
+                Phase 4 (docs/redesign/inventory/profile.md) measured the rest of this file in
+                the dark theme, where the token renders 2.77–3.2:1. The fourteen other uses that
+                set text now use `text-content-secondary` as well. The two that remain are icons
+                (the Telegram and lock glyphs), which is what the token is for.
               */
               <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-secondary">
                 {FIELD.planName.label}
@@ -786,7 +782,7 @@ export default function Profile() {
           carried, kept because it is the only thing on screen that distinguishes one failed
           read from four. It loses its monospace: it is a labelled count, not an identifier. */}
       {retryCount > 0 ? (
-        <p className="mt-2 text-micro text-content-muted">{`Sync attempts: ${retryCount}`}</p>
+        <p className="mt-2 text-micro text-content-secondary">{`Sync attempts: ${retryCount}`}</p>
       ) : null}
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -851,7 +847,7 @@ export default function Profile() {
                   {/* fontSize: 11 → --text-body (value — Q7, secondary). An @handle is an
                       IDENTIFIER, so Requirement 3.1 keeps the monospace here. */}
                   {username.available ? (
-                    <p className="truncate font-mono text-body text-content-muted">
+                    <p className="truncate font-mono text-body text-content-secondary">
                       {`@${username.value}`}
                     </p>
                   ) : (
@@ -945,7 +941,7 @@ export default function Profile() {
                 <div className="flex flex-col gap-2.5 border-t border-line-default pt-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {/* fontSize: 12 → --text-micro (label — Q4). */}
-                    <span className="text-micro uppercase tracking-wide text-content-muted">
+                    <span className="text-micro uppercase tracking-wide text-content-secondary">
                       {FIELD.email.label}
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -981,7 +977,7 @@ export default function Profile() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {/* fontSize: 12 → --text-micro (label — Q4). */}
-                    <span className="text-micro uppercase tracking-wide text-content-muted">
+                    <span className="text-micro uppercase tracking-wide text-content-secondary">
                       {FIELD.telegramHandle.label}
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -1007,7 +1003,7 @@ export default function Profile() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {/* fontSize: 12 → --text-micro (label — Q4). */}
-                    <span className="text-micro uppercase tracking-wide text-content-muted">
+                    <span className="text-micro uppercase tracking-wide text-content-secondary">
                       {FIELD.accountId.label}
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -1087,7 +1083,7 @@ export default function Profile() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-lg border border-line-default bg-surface-raised px-3 py-2.5">
                 {/* fontSize: 10 → --text-micro (label — Q4). */}
-                <p className="text-micro uppercase tracking-wide text-content-muted">
+                <p className="text-micro uppercase tracking-wide text-content-secondary">
                   {FIELD.mfaConfigured.label}
                 </p>
                 {/* fontSize: 12 → --text-body (value — Q7). This rendered a green dot and the
@@ -1098,7 +1094,7 @@ export default function Profile() {
               </div>
               <div className="rounded-lg border border-line-default bg-surface-raised px-3 py-2.5">
                 {/* fontSize: 9 → --text-micro (label — Q4). Was the `PROTECTED` pill. */}
-                <p className="text-micro uppercase tracking-wide text-content-muted">
+                <p className="text-micro uppercase tracking-wide text-content-secondary">
                   {FIELD.securityPosture.label}
                 </p>
                 <p className="mt-1 text-body">
@@ -1133,7 +1129,7 @@ export default function Profile() {
             <div className="flex flex-col gap-3">
               <div className="rounded-lg border border-line-default bg-surface-raised px-3 py-2.5">
                 {/* fontSize: 10 → --text-micro (label — Q4). */}
-                <p className="text-micro uppercase tracking-wide text-content-muted">
+                <p className="text-micro uppercase tracking-wide text-content-secondary">
                   {FIELD.lastAccessAt.label}
                 </p>
                 {/* fontSize: 11 → --text-body (value — Q7). The literal *Active Session* is
@@ -1150,7 +1146,7 @@ export default function Profile() {
                 {/* fontSize: 9 → --text-micro (label — Q4) on the name, with the ADDRESS
                     keeping its monospace: an IP address is an identifier (Requirement 3.1),
                     and the literal `"127.0.0.1"` on an audit record is gone. */}
-                <p className="mt-1 flex flex-wrap items-center gap-1 text-micro uppercase tracking-wide text-content-muted">
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-micro uppercase tracking-wide text-content-secondary">
                   {`${FIELD.lastAccessIp.label}:`}
                   {lastAccessIp.available ? (
                     <span className="font-mono normal-case text-content-secondary">
@@ -1167,7 +1163,7 @@ export default function Profile() {
                    from `error` (Requirement 19.4): this states that nothing has been
                    recorded, which is a fact about the account, and the panel's error arm
                    states that the read failed, which is not. */
-                <p className="text-body text-content-muted">
+                <p className="text-body text-content-secondary">
                   No access events have been recorded against this account yet.
                 </p>
               ) : (
@@ -1194,11 +1190,10 @@ export default function Profile() {
                           <Marker field={FIELD.securityEventType} reason={row.eventType.reason} />
                         )}
                       </span>
-                      {/* fontSize: 10 → --text-micro (label — Q4). A timestamp is a value but
-                          not an identifier, so it loses the monospace — the same split
-                          `pages/SecurityLogs.jsx` applies to its own two columns. The literal
-                          `"Recent"` is gone. */}
-                      <span className="shrink-0 text-micro text-content-muted">
+                      {/* fontSize: 10 → --text-micro. Timestamps are set in mono with tabular
+                          digits (Phase 4 plan Q4, docs/redesign/inventory/profile.md P-3). The
+                          literal `"Recent"` is gone. */}
+                      <span className="shrink-0 font-mono text-micro tabular-nums text-content-secondary">
                         {row.recordedAt.available ? (
                           row.recordedAt.value
                         ) : (
@@ -1240,7 +1235,7 @@ export default function Profile() {
               /* fontSize: 9 → --text-micro (label — Q4). This was a *20% RECURRING* pill, in
                  green, as static JSX: `ReferralStatsResponse` reports counts, balances and
                  history and no rate at all. */
-              <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-muted">
+              <span className="inline-flex items-center gap-1 text-micro uppercase tracking-wide text-content-secondary">
                 {FIELD.commissionRatePct.label}
                 <Marker field={FIELD.commissionRatePct} />
               </span>
@@ -1249,7 +1244,7 @@ export default function Profile() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="min-w-0 rounded-md border border-line-default bg-surface-raised px-2.5 py-2">
                 {/* fontSize: 9 → --text-micro (label — Q4). */}
-                <p className="text-micro uppercase tracking-wide text-content-muted">
+                <p className="text-micro uppercase tracking-wide text-content-secondary">
                   {FIELD.referralCode.label}
                 </p>
                 <div className="mt-0.5 flex items-center justify-between gap-1.5">
@@ -1280,7 +1275,7 @@ export default function Profile() {
 
               <div className="min-w-0 rounded-md border border-line-default bg-surface-raised px-2.5 py-2">
                 {/* fontSize: 9 → --text-micro (label — Q4). */}
-                <p className="text-micro uppercase tracking-wide text-content-muted">
+                <p className="text-micro uppercase tracking-wide text-content-secondary">
                   {FIELD.referralLink.label}
                 </p>
                 <div className="mt-0.5 flex items-center justify-between gap-1.5">
