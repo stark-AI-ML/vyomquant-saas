@@ -36,14 +36,14 @@ export default function DownloadSection() {
             <div className="flex shrink-0 flex-wrap items-center gap-3">
               <Link
                 to="/app"
-                className="landing-press landing-arrow-link inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-content-inverse hover:bg-brand-hover"
+                className="landing-press landing-btn-primary landing-arrow-link inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold"
               >
-                Launch in browser
-                <ArrowRight className="landing-arrow-glyph h-4 w-4" aria-hidden="true" />
+                <span>Launch in browser</span>
+                <ArrowRight className="landing-arrow-glyph h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/download"
-                className="landing-press inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface-raised px-4 py-2.5 text-sm font-semibold text-content-primary hover:border-brand/50"
+                className="landing-press landing-btn-ghost inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold"
               >
                 <MonitorDown className="h-4 w-4 text-content-secondary" aria-hidden="true" />
                 Desktop installers &amp; checksums

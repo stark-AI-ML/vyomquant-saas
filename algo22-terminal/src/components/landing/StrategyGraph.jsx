@@ -274,8 +274,8 @@ export default function StrategyGraph({ showControls = true }) {
                 width={NODE_W}
                 height={NODE_H}
                 rx="12"
-                fill="var(--color-surface-panel)"
-                fillOpacity="0.92"
+                fill="var(--color-surface-canvas)"
+                fillOpacity="0.94"
                 stroke={
                   isInvalidEndpoint
                     ? 'var(--color-status-loss)'

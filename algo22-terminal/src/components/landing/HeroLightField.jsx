@@ -3,8 +3,8 @@
  *
  * Scoped EXCLUSIVELY to the Hero section — dissolves cleanly into obsidian past it.
  * Renders layered fractal random-walk price-chart curtains with volumetric vertical
- * rays, travelling light ticks, cursor parallax/lift, film-grain dithering, adaptive
- * resolution scaling, idle-after-load initialization, and offscreen/hidden-tab pause.
+ * rays, travelling light ticks, film-grain dithering, adaptive resolution scaling,
+ * idle-after-load initialization, and offscreen/hidden-tab pause. (No mouse hover distortion.)
  *
  * Uses zero colour literals in JS/CSS: reads `--color-surface-canvas` once for seamless
  * edge blending, and relies on `.hero-fallback-aurora` if WebGL is unavailable.
@@ -18,8 +18,8 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 res, mouse;
-uniform float time, hover;
+uniform vec2 res;
+uniform float time;
 uniform vec3 bg;
 
 uniform mediump sampler2D tex;
@@ -38,9 +38,7 @@ float price(float x, float s){
 }
 vec3 curtain(vec2 uv, float x, float base, float amp, float freq,
              float speed, float seed, vec3 low, vec3 high){
-  float near = exp(-pow((uv.x - mouse.x)*6., 2.)) * hover;
-  float line = base + amp*(price(x*freq + time*speed, seed) - .5)
-             + near * .06 * exp(-pow((mouse.y - base)*3., 2.));
+  float line = base + amp*(price(x*freq + time*speed, seed) - .5);
   float d = uv.y - line;
   if (d < -.14) return vec3(0.);
   float sway = noise(vec2(x*3. + seed, uv.y*2. - time*.12)) * .08;
@@ -55,7 +53,7 @@ vec3 curtain(vec2 uv, float x, float base, float amp, float freq,
   float tick = pow(q, 14.) * smoothstep(1., .97, q);
   edge = edge*(1. + 2.5*tick) + exp(-abs(d)*60.)*tick*.3;
   vec3 tint = mix(low, high, smoothstep(0., .28, d));
-  return tint * (body*rays*.5 + edge) * (1. + near*.7);
+  return tint * (body*rays*.5 + edge);
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / res;
@@ -63,17 +61,22 @@ void main(){
   vec3 cyan = vec3(0.,.83,1.), teal = vec3(.05,.85,.62),
        indigo = vec3(.27,.3,.95), violet = vec3(.55,.25,.85);
 
-  float shift = (mouse.x - .5) * hover;
-  vec3 light = curtain(uv, x + shift*.03, .43, .20, 1.5, .018,  3., indigo, violet) * .42
-             + curtain(uv, x + shift*.08, .28, .24, 2.1, .030, 17., teal,   indigo) * .46
-             + curtain(uv, x + shift*.16, .13, .18, 2.8, .045, 41., cyan,   indigo) * .55;
+  // Shape the curtains into a broad U-shaped amphitheater valley so the fractal aurora
+  // sweeps vividly UP along the left & right flanks while dipping gracefully beneath the DAG.
+  float side = pow(min(abs(uv.x - .5) * 2.0, 1.0), 1.75);
+  float bowl = side * 0.28;
 
-  // keep the headline area calm and the edges soft
-  vec2 h = (uv - vec2(.5,.72)) * vec2(1.7, 2.6);
-  light *= 1. - .78*exp(-dot(h,h));
-  light *= smoothstep(0., .14, uv.y) * (1. - smoothstep(.82, 1., uv.y));
+  vec3 light = curtain(uv, x, .30 + bowl,        .18, 1.5, .018,  3., indigo, violet) * .54
+             + curtain(uv, x, .17 + bowl * 0.85, .20, 2.0, .030, 17., teal,   indigo) * .58
+             + curtain(uv, x, .06 + bowl * 0.70, .14, 2.6, .042, 41., cyan,   indigo) * .64;
 
-  vec3 col = bg + (1. - exp(-light*1.15)) * .85;
+  // Keep only the headline zone calm so display type reads razor-sharp while the
+  // aurora glows vividly around the flanks and beneath the strategy graph.
+  vec2 h = (uv - vec2(.5, .74)) * vec2(1.9, 2.8);
+  light *= 1. - .72 * exp(-dot(h, h));
+  light *= smoothstep(0., .10, uv.y) * (1. - smoothstep(.86, 1., uv.y));
+
+  vec3 col = bg + (1. - exp(-light * 1.18)) * .90;
   col += (texture2D(tex, (gl_FragCoord.xy + floor(fract(time)*91.)) / 256.).r - .5) * .018;
   gl_FragColor = vec4(col, 1.);
 }`
@@ -189,7 +192,7 @@ function initAurora(canvas) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 
   const U = Object.fromEntries(
-    ['res', 'mouse', 'time', 'hover', 'bg'].map((n) => [n, gl.getUniformLocation(prog, n)]),
+    ['res', 'time', 'bg'].map((n) => [n, gl.getUniformLocation(prog, n)]),
   )
   const bg = readCanvasBg()
 
@@ -203,18 +206,10 @@ function initAurora(canvas) {
   let visible = true
   let quality = 1
   let slow = 0
-  let mx = 0.5
-  let my = 0.3
-  let tx = 0.5
-  let ty = 0.3
-  let hover = 0
-  let target = 0
 
   const draw = () => {
     gl.uniform2f(U.res, canvas.width, canvas.height)
-    gl.uniform2f(U.mouse, mx, my)
     gl.uniform1f(U.time, t)
-    gl.uniform1f(U.hover, hover)
     gl.uniform3f(U.bg, bg[0], bg[1], bg[2])
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
@@ -246,10 +241,6 @@ function initAurora(canvas) {
       }
     }
     t = (t + dt) % 3600
-    const k = 1 - Math.exp(-dt * 4)
-    mx += (tx - mx) * k
-    my += (ty - my) * k
-    hover += (target - hover) * k
     draw()
   }
 
@@ -264,17 +255,6 @@ function initAurora(canvas) {
     }
   }
 
-  const move = (e) => {
-    const rect = canvas.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    tx = (e.clientX - rect.left) / rect.width
-    ty = 1 - (e.clientY - rect.top) / rect.height
-    target = ty >= 0 && ty <= 1 ? 1 : 0
-  }
-  const leave = () => {
-    target = 0
-  }
-
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null
   ro?.observe(canvas)
   const io = typeof IntersectionObserver === 'function'
@@ -282,8 +262,6 @@ function initAurora(canvas) {
     : null
   io?.observe(canvas)
 
-  window.addEventListener('pointermove', move, { passive: true })
-  document.documentElement.addEventListener('pointerleave', leave)
   document.addEventListener('visibilitychange', sync)
   still.addEventListener?.('change', sync)
 
@@ -294,8 +272,6 @@ function initAurora(canvas) {
     cancelAnimationFrame(raf)
     ro?.disconnect()
     io?.disconnect()
-    window.removeEventListener('pointermove', move)
-    document.documentElement.removeEventListener('pointerleave', leave)
     document.removeEventListener('visibilitychange', sync)
     still.removeEventListener?.('change', sync)
     gl.deleteTexture(tex)

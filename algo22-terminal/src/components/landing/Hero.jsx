@@ -91,12 +91,12 @@ export default function Hero() {
 
       <div className="section-container relative z-10 w-full">
         <div className="section-inner flex flex-col items-center text-center">
-          {/* Calm brand-state pill */}
+          {/* Calm obsidian brand-state pill */}
           <span
-            className="hero-fade mb-5 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-surface-panel/75 px-3.5 py-1.5 backdrop-blur-md"
+            className="hero-fade mb-5 inline-flex items-center gap-2 rounded-full border border-line-strong/80 bg-surface-panel/70 px-3.5 py-1.5 backdrop-blur-md"
           >
             <span className="landing-dot-pulse h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-            <span className="text-xs font-medium text-content-primary">
+            <span className="text-xs font-medium text-content-secondary">
               Early access · Paper trading by default
             </span>
           </span>
@@ -117,21 +117,21 @@ export default function Hero() {
             Design visually, stress-test on real history, and run on paper before risking capital.
           </p>
 
-          {/* Clean pill CTAs */}
+          {/* Crafted tactile CTAs — clean solid cyan primary (no black circle badge) + glass secondary */}
           <div
             style={{ '--hero-delay': '80ms' }}
-            className="hero-enter mt-6 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
+            className="hero-enter mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
           >
             <Link
               to="/signup"
-              className="landing-press landing-arrow-link inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-7 py-3 text-sm font-bold text-content-inverse shadow-raised hover:bg-brand-hover sm:w-auto sm:text-base"
+              className="landing-press landing-btn-primary landing-arrow-link inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 text-sm font-bold sm:w-auto sm:text-base"
             >
-              Build your first strategy free
+              <span>Build your first strategy free</span>
               <ArrowRight className="landing-arrow-glyph h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               to="/marketplace"
-              className="landing-press inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface-panel/70 px-7 py-3 text-sm font-semibold text-content-primary backdrop-blur-md hover:border-brand/45 hover:bg-surface-raised sm:w-auto sm:text-base"
+              className="landing-press landing-btn-ghost inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold backdrop-blur-md sm:w-auto sm:text-base"
             >
               Browse strategies
             </Link>

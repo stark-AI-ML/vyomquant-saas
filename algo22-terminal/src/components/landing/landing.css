@@ -15,13 +15,14 @@
   overflow-x: clip;
 }
 
-/* Crisp tactile button press */
+/* Crisp tactile button press (Emil Kowalski: 140ms ease-out, scale 0.97 on active, exact properties) */
 .landing-press {
   transition:
     transform var(--landing-fast) var(--landing-ease-out),
     background-color var(--landing-fast) ease,
     border-color var(--landing-fast) ease,
     color var(--landing-fast) ease,
+    box-shadow var(--landing-fast) ease,
     opacity var(--landing-fast) ease;
 }
 
@@ -29,7 +30,51 @@
   transform: scale(0.97);
 }
 
+/* Primary jewel CTA — crisp inner top highlight, grounding shadow, optional arrow-disc glide */
+.landing-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-brand-hover) 0%, var(--color-brand) 100%);
+  color: var(--color-content-inverse);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-content-primary) 55%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-surface-canvas) 65%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--color-brand) 55%, transparent);
+}
+
+.landing-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    color-mix(in srgb, var(--color-content-primary) 34%, transparent) 50%,
+    transparent 76%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+/* Quiet glass secondary / ghost CTA — top hairline specular bevel, never fights primary */
+.landing-btn-ghost {
+  background-color: color-mix(in srgb, var(--color-surface-panel) 84%, transparent);
+  color: var(--color-content-primary);
+  border: 1px solid color-mix(in srgb, var(--color-line-strong) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-content-primary) 8%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-surface-canvas) 45%, transparent);
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .landing-btn-primary:hover::after {
+    transform: translateX(110%);
+    transition: transform 560ms var(--landing-ease-out);
+  }
+  .landing-btn-ghost:hover {
+    background-color: color-mix(in srgb, var(--color-surface-raised) 94%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 48%, var(--color-line-strong));
+  }
   .landing-arrow-glyph {
     transition: transform var(--landing-fast) var(--landing-ease-out);
   }
@@ -276,6 +321,43 @@
     opacity 280ms var(--landing-ease-out),
     transform 340ms var(--landing-ease-out),
     visibility 0ms linear 0ms;
+}
+
+/* Synchronized left editorial copy — stacks naturally on mobile, crossfades in lockstep on lg+ */
+.story-copy-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+  .story-copy-grid {
+    display: grid;
+    align-items: center;
+  }
+
+  .story-copy-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 240ms var(--landing-ease-out),
+      transform 300ms var(--landing-ease-out),
+      visibility 0ms linear 240ms;
+  }
+
+  .story-copy-panel[data-active='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+      opacity 260ms var(--landing-ease-out),
+      transform 320ms var(--landing-ease-out),
+      visibility 0ms linear 0ms;
+  }
 }
 
 /* Subtle interactive spotlight border for cards on fine pointers */

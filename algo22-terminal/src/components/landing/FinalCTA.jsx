@@ -42,14 +42,14 @@ export default function FinalCTA() {
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               to="/signup"
-              className="landing-press landing-arrow-link inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-8 py-4 text-sm font-bold text-content-inverse shadow-raised hover:bg-brand-hover sm:text-base"
+              className="landing-press landing-btn-primary landing-arrow-link inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-8 py-3.5 text-sm font-bold sm:text-base"
             >
-              Build your first strategy free
+              <span>Build your first strategy free</span>
               <ArrowRight className="landing-arrow-glyph h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               to="/signin"
-              className="landing-press inline-flex items-center justify-center whitespace-nowrap rounded-full border border-line-strong bg-surface-panel/70 px-6 py-4 text-sm font-semibold text-content-primary hover:border-brand/45 sm:text-base"
+              className="landing-press landing-btn-ghost inline-flex items-center justify-center whitespace-nowrap rounded-full px-6 py-3.5 text-sm font-semibold backdrop-blur-md sm:text-base"
             >
               Sign in
             </Link>
