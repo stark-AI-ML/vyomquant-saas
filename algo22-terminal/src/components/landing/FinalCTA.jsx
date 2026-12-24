@@ -1,10 +1,12 @@
 /**
- * FinalCTA — calm obsidian wave-echo closing statement.
- * Zero giant blur blobs, zero bloated copy — one clear action.
+ * FinalCTA — calm obsidian closing statement bookending the Hero's Market Aurora shader.
+ * Reuses HeroLightField (0 extra bundle bytes, pauses offscreen so only one aurora renders at once).
+ * Zero leftover sine-wave shapes, zero download links — one clear action.
  */
 
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import HeroLightField from './HeroLightField'
 
 export default function FinalCTA() {
   return (
@@ -12,27 +14,21 @@ export default function FinalCTA() {
       className="relative isolate overflow-hidden border-t border-line-default/80 bg-surface-canvas py-24 lg:py-32"
       aria-label="Get started"
     >
-      {/* Calm horizon glow echoing the hero silk field */}
-      <div className="final-cta-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-      <svg
-        viewBox="0 0 1200 180"
-        preserveAspectRatio="none"
+      {/* Matching Market Aurora shader bookending the hero (pauses offscreen) */}
+      <div
         aria-hidden="true"
-        focusable="false"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full opacity-50"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-70"
       >
-        <path
-          d="M0 120 Q300 40 600 100 T1200 60 L1200 180 L0 180 Z"
-          fill="var(--color-brand-wash)"
+        <HeroLightField />
+        {/* Keep top copy crisp and let the aurora glow smoothly from the lower horizon */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, var(--color-surface-canvas) 0%, color-mix(in srgb, var(--color-surface-canvas) 55%, transparent) 46%, transparent 100%)',
+          }}
         />
-        <path
-          d="M0 120 Q300 40 600 100 T1200 60"
-          fill="none"
-          stroke="var(--color-brand)"
-          strokeOpacity="0.32"
-          strokeWidth="1.25"
-        />
-      </svg>
+      </div>
 
       <div className="section-container">
         <div className="section-inner flex flex-col items-center text-center">

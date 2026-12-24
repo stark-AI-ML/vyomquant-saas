@@ -152,24 +152,53 @@ export default function StrategyGraph({ showControls = true }) {
           </mask>
         </defs>
 
-        {/* Crisp lane guide labels floating subtly at top — no heavy boxed backgrounds */}
+        {/* Stage bracket header rails tied directly to each stage's actual node span */}
         {[
-          { label: 'MARKET DATA', x: 24 },
-          { label: 'TRANSFORM', x: 236 },
-          { label: 'LOGIC', x: 448 },
-          { label: 'ACTION', x: 836 },
-        ].map((g) => (
-          <text
-            key={g.label}
-            x={g.x}
-            y="18"
-            className="font-mono text-micro font-semibold tracking-[0.14em]"
-            fill="var(--color-content-secondary)"
-            fillOpacity="0.72"
-          >
-            {g.label}
-          </text>
-        ))}
+          { label: 'MARKET DATA', x1: 24,  x2: 178, lane: 'data',      hue: 'var(--color-status-neutral)' },
+          { label: 'TRANSFORM',   x1: 236, x2: 390, lane: 'transform', hue: 'var(--color-brand)' },
+          { label: 'LOGIC',       x1: 448, x2: 802, lane: 'logic',     hue: 'var(--color-status-warning)' },
+          { label: 'ACTION',      x1: 836, x2: 990, lane: 'action',    hue: 'var(--color-status-live)' },
+        ].map((g) => {
+          const cx = (g.x1 + g.x2) / 2
+          const pillHalf = g.label.length * 4.1 + 14
+          const stageActive = hoveredNode?.lane === g.lane
+          return (
+            <g
+              key={g.label}
+              style={{
+                opacity: hoveredNode ? (stageActive ? 1 : 0.35) : 0.85,
+                transition: 'opacity 180ms ease',
+              }}
+            >
+              {/* Left bracket tick + rail stopping cleanly beside label */}
+              <path
+                d={`M${g.x1} 26 V16 H${Math.max(g.x1 + 4, cx - pillHalf)}`}
+                fill="none"
+                stroke={g.hue}
+                strokeOpacity={stageActive ? 0.65 : 0.28}
+                strokeWidth="1"
+              />
+              {/* Right rail + bracket tick */}
+              <path
+                d={`M${Math.min(g.x2 - 4, cx + pillHalf)} 16 H${g.x2} V26`}
+                fill="none"
+                stroke={g.hue}
+                strokeOpacity={stageActive ? 0.65 : 0.28}
+                strokeWidth="1"
+              />
+              <circle cx={cx - pillHalf + 11} cy="16" r="2.5" fill={g.hue} />
+              <text
+                x={cx + 5}
+                y="19.5"
+                textAnchor="middle"
+                className="font-mono text-micro font-semibold tracking-[0.14em]"
+                fill={stageActive ? 'var(--color-content-primary)' : 'var(--color-content-secondary)'}
+              >
+                {g.label}
+              </text>
+            </g>
+          )
+        })}
 
         {/* Base smooth Bezier wires */}
         {EDGES.map(({ from, to, hue }) => {

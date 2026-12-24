@@ -1,18 +1,15 @@
 /**
- * BuildVisual — sleek, interactive DAG builder showcase inside the light StoryShowcase.
- *
- * Replaces the cluttered raw BuilderShowcase dev-warning box with a crisp, joyful,
- * interactive product view:
- *   - Click any of the 7 real block families to highlight its stage & output port type.
- *   - Toggle "Test invalid wire" to watch a clean type-safe check prevent RSI -> Buy.
- *   - Zero "(!)" dev warnings on load, zero raw colour literals.
+ * BuildVisual — sleek dark-terminal interactive DAG builder inside StoryShowcase.
+ * Auto-cycles across the 7 block families while active; pauses on hover, focus, or click.
  */
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, ShieldAlert } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
 import { INDICATOR_SPRING, sideSlideVariants } from '../landingMotion'
+
+const CYCLE_MS = 2600
 
 const FAMILIES = [
   { id: 'data',      label: 'Data',         example: 'OHLCV feed · order book',  port: 'OHLCV frame · Price series', lane: 'data',      note: 'Feeds live or historical candle streams into the left side of your graph.' },
@@ -29,25 +26,53 @@ const BOARD_NODES = [
   { id: 'ema9',  x: 184, y: 34,  title: 'EMA 9',        sub: 'fast',           lane: 'transform', hue: 'var(--color-brand)' },
   { id: 'rsi',   x: 184, y: 152, title: 'RSI 14',       sub: 'momentum',       lane: 'transform', hue: 'var(--color-brand)' },
   { id: 'cross', x: 344, y: 34,  title: 'Cross above',  sub: 'signal gate',    lane: 'logic',     hue: 'var(--color-status-warning)' },
-  { id: 'model', x: 344, y: 152, title: 'XGBoost',      sub: 'optional node',  lane: 'model',     hue: 'var(--color-status-neutral)' },
+  { id: 'model', x: 344, y: 152, title: 'XGBoost',      sub: 'optional node',  lane: 'model',     hue: 'var(--color-env-paper)' },
   { id: 'buy',   x: 498, y: 94,  title: 'Buy (market)', sub: 'sized order',    lane: 'action',    hue: 'var(--color-status-live)' },
 ]
 
 const BOARD_EDGES = [
-  { d: 'M144 120 C164 120 164 60 184 60',  hue: 'var(--color-brand)',          lanes: ['data', 'transform'] },
-  { d: 'M144 120 C164 120 164 178 184 178', hue: 'var(--color-brand)',         lanes: ['data', 'transform'] },
-  { d: 'M310 60 L344 60',                  hue: 'var(--color-status-warning)', lanes: ['transform', 'logic'] },
-  { d: 'M310 178 L344 178',                hue: 'var(--color-status-neutral)', lanes: ['transform', 'model'] },
-  { d: 'M470 60 C486 60 482 120 498 120',  hue: 'var(--color-status-live)',    lanes: ['logic', 'action'] },
-  { d: 'M470 178 C486 178 482 120 498 120', hue: 'var(--color-status-live)',   lanes: ['model', 'action'], dashed: true },
+  { d: 'M144 120 C164 120 164 60 184 60',   hue: 'var(--color-brand)',          lanes: ['data', 'transform'] },
+  { d: 'M144 120 C164 120 164 178 184 178', hue: 'var(--color-brand)',          lanes: ['data', 'transform'] },
+  { d: 'M310 60 L344 60',                   hue: 'var(--color-status-warning)', lanes: ['transform', 'logic'] },
+  { d: 'M310 178 L344 178',                 hue: 'var(--color-env-paper)',      lanes: ['transform', 'model'] },
+  { d: 'M470 60 C486 60 482 120 498 120',   hue: 'var(--color-status-live)',    lanes: ['logic', 'action'] },
+  { d: 'M470 178 C486 178 482 120 498 120', hue: 'var(--color-status-live)',    lanes: ['model', 'action'], dashed: true },
 ]
 
-export default function BuildVisual() {
-  const [selected, setSelected] = useState(1) // Indicator default
+export default function BuildVisual({ isActive = false, onCycleComplete }) {
+  const [selected, setSelected] = useState(1)
   const [direction, setDirection] = useState(1)
   const [invalidMode, setInvalidMode] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [userPicked, setUserPicked] = useState(false)
+  const stepsShownRef = useRef(1)
+  const onCompleteRef = useRef(onCycleComplete)
+  onCompleteRef.current = onCycleComplete
+
+  const autoRun = isActive && !hovered && !userPicked && !invalidMode
+
+  useEffect(() => {
+    if (isActive) stepsShownRef.current = 1
+  }, [isActive])
+
+  useEffect(() => {
+    if (!autoRun) return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined
+    const timer = window.setTimeout(() => {
+      if (stepsShownRef.current >= FAMILIES.length) {
+        stepsShownRef.current = 1
+        onCompleteRef.current?.()
+        return
+      }
+      stepsShownRef.current += 1
+      setDirection(1)
+      setSelected((prev) => (prev + 1) % FAMILIES.length)
+    }, CYCLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [autoRun, selected])
 
   const choose = (idx) => {
+    setUserPicked(true)
     if (idx === selected) return
     setDirection(idx > selected ? 1 : -1)
     setSelected(idx)
@@ -57,7 +82,13 @@ export default function BuildVisual() {
   const active = FAMILIES[selected]
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div
+      className="flex h-full flex-col justify-between gap-4"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setHovered(true)}
+      onBlurCapture={() => setHovered(false)}
+    >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -69,7 +100,7 @@ export default function BuildVisual() {
 
         <button
           type="button"
-          onClick={() => setInvalidMode((v) => !v)}
+          onClick={() => { setUserPicked(true); setInvalidMode((v) => !v) }}
           aria-pressed={invalidMode}
           className={`landing-press inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-micro font-semibold transition-colors ${
             invalidMode
@@ -82,8 +113,8 @@ export default function BuildVisual() {
         </button>
       </div>
 
-      {/* Crisp light-canvas interactive DAG */}
-      <div className="overflow-hidden rounded-2xl border border-line-default bg-surface-inset p-3">
+      {/* Dark interactive DAG canvas */}
+      <div className="overflow-hidden rounded-2xl border border-line-default bg-surface-canvas/75 p-3">
         <svg viewBox="0 0 640 228" className="h-auto w-full" aria-hidden="true" focusable="false">
           {BOARD_EDGES.map((edge, i) => {
             const isHighlighted = !invalidMode && edge.lanes.includes(active.lane)
@@ -101,7 +132,6 @@ export default function BuildVisual() {
             )
           })}
 
-          {/* Optional illegal wire demo */}
           {invalidMode ? (
             <path
               d="M310 178 C390 226 456 226 498 134"
@@ -123,7 +153,7 @@ export default function BuildVisual() {
               <g
                 key={n.id}
                 style={{
-                  opacity: invalidMode && !lit ? 0.35 : 1,
+                  opacity: invalidMode && !lit ? 0.3 : 1,
                   transition: 'opacity 180ms ease',
                 }}
               >
@@ -135,7 +165,7 @@ export default function BuildVisual() {
                   rx="10"
                   fill="var(--color-surface-panel)"
                   stroke={strokeColor}
-                  strokeWidth={lit ? '2' : '1'}
+                  strokeWidth={lit ? '1.9' : '1'}
                 />
                 <circle cx={n.x + 14} cy={n.y + 19} r="3.2" fill={n.hue} />
                 <text x={n.x + 24} y={n.y + 23} className="text-body font-bold" fill="var(--color-content-primary)">
@@ -149,7 +179,6 @@ export default function BuildVisual() {
           })}
         </svg>
 
-        {/* Clean status line — purposeful product capability, never a broken error alert */}
         <div className={`mt-2.5 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
           invalidMode
             ? 'border-status-loss/40 bg-status-loss-wash text-content-primary'
@@ -174,7 +203,7 @@ export default function BuildVisual() {
         </div>
       </div>
 
-      {/* Interactive 7-family pill strip */}
+      {/* Auto-cycling 7-family pill strip */}
       <div>
         <div className="landing-rail-scroll flex gap-1.5 overflow-x-auto pb-1">
           {FAMILIES.map((f, idx) => {
@@ -185,7 +214,7 @@ export default function BuildVisual() {
                 type="button"
                 onClick={() => choose(idx)}
                 aria-pressed={on}
-                className={`landing-press relative shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`landing-press relative shrink-0 overflow-hidden rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                   on ? 'text-content-inverse' : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
@@ -193,9 +222,18 @@ export default function BuildVisual() {
                   <motion.span
                     layoutId="build-family-pill"
                     transition={INDICATOR_SPRING}
-                    className="absolute inset-0 rounded-full bg-brand"
+                    className="absolute inset-0 overflow-hidden rounded-full bg-brand"
                     aria-hidden="true"
-                  />
+                  >
+                    {autoRun ? (
+                      <span
+                        key={`bp-${f.id}`}
+                        style={{ '--story-cycle': `${CYCLE_MS}ms` }}
+                        data-paused={hovered ? 'true' : 'false'}
+                        className="story-tab-progress block h-full w-full bg-content-primary/20"
+                      />
+                    ) : null}
+                  </motion.span>
                 ) : null}
                 <span className="relative">{f.label}</span>
               </button>
@@ -203,7 +241,7 @@ export default function BuildVisual() {
           })}
         </div>
 
-        <div className="mt-2 min-h-[3.75rem] overflow-hidden rounded-xl border border-line-default bg-surface-raised px-3.5 py-2.5">
+        <div className="mt-2 min-h-[3.75rem] overflow-hidden rounded-xl border border-line-default bg-surface-raised/80 px-3.5 py-2.5">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.div
               key={active.id}
