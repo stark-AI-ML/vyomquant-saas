@@ -29,6 +29,7 @@ import { blogArticleMetadata } from '../../seo/blogMetadata.js';
 import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import { activeTocId, extractToc, readingProgress } from '../../lib/blog/toc.js';
 import { ArticleCard, BlogFooter, BlogNav, Breadcrumbs, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import ArticleSlides from '../../components/blog/ArticleSlides.jsx';
 import { mdxComponents } from '../../components/blog/mdxComponents.jsx';
 import '../../components/blog/blog.css';
 import 'katex/dist/katex.min.css';
@@ -51,6 +52,27 @@ function TocList({ entries, activeId, idPrefix }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** The reports a news article is based on. The only links to other sites an article can carry. */
+function Sources({ sources }) {
+  return (
+    <section className="vq-blog__sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <p>This article summarises these reports. Follow the links for the original wording.</p>
+      <ul>
+        {sources.map((source) => (
+          <li key={source.url}>
+            {source.publisher}:{' '}
+            <a href={source.url} rel="nofollow noopener noreferrer">{source.title}</a>
+            {source.publishedAt && (
+              <>, <time dateTime={source.publishedAt}>{formatDate(source.publishedAt)}</time></>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -171,9 +193,13 @@ export default function BlogArticle() {
                 </details>
               )}
 
+              {article.slides && <ArticleSlides key={article.slug} slides={article.slides} />}
+
               <article id="article-content" className="vq-blog__prose" ref={bodyRef}>
                 <Body components={mdxComponents} />
               </article>
+
+              {article.sources && <Sources sources={article.sources} />}
 
               <p className="vq-blog__card-meta" style={{ marginTop: '2rem' }}>
                 <a

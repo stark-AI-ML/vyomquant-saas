@@ -23,6 +23,18 @@ vi.mock('../../src/lib/blog/index.js', async (importOriginal) => {
     author: 'VyomQuant Research', publishedAt: '2026-12-24', readingTime: 3, haystack: title,
     Component: () => <h2 id="one">Section one</h2>,
   });
+  const news = {
+    ...make('pause', 'An exchange pauses withdrawals', 'market-news'),
+    slides: [
+      { title: 'What happened', text: 'Withdrawals stopped.' },
+      { title: 'How long', value: '6 hours', text: 'Reported by both.' },
+      { title: 'Check', columns: [{ title: 'Now', items: ['Balances'] }, { title: 'Later', items: ['Limits'] }] },
+    ],
+    sources: [
+      { publisher: 'CoinDesk', title: 'Exchange pauses', url: 'https://www.coindesk.com/a', publishedAt: '2026-12-23' },
+      { publisher: 'The Block', title: 'Exchange halts', url: 'https://www.theblock.co/b' },
+    ],
+  };
   const articles = [
     make('fees', 'How fees add up', 'backtesting'), make('sizing', 'Sizing a position', 'risk-management'),
   ];
@@ -30,7 +42,7 @@ vi.mock('../../src/lib/blog/index.js', async (importOriginal) => {
     ...real,
     allArticles: () => articles,
     publishedArticles: () => articles,
-    articleBySlug: (slug) => articles.find((a) => a.slug === slug) ?? null,
+    articleBySlug: (slug) => [...articles, news].find((a) => a.slug === slug) ?? null,
     activeCategories: () => articles.map((a) => ({ ...categoryBySlug(a.category), count: 1 })),
     relatedArticles: () => [],
     searchIndex: () => articles,
@@ -95,5 +107,47 @@ describe('the Blog link on the public pages', () => {
     status.published = false;
     show('/', <><Navbar /></>);
     expect(screen.queryByRole('link', { name: 'Blog' })).toBeNull();
+  });
+});
+
+describe('a news article with slides', () => {
+  const page = () => show('/blog/pause');
+
+  it('shows every slide as text, in order, before the body', () => {
+    page();
+    const slides = screen.getByRole('region', { name: 'The main points' });
+    expect(within(slides).getAllByRole('heading', { level: 3 }).map((h) => h.textContent))
+      .toEqual(['What happened', 'How long', 'Check']);
+    for (const text of ['1 of 3', '6 hours', 'Balances', 'Limits']) within(slides).getByText(text);
+    const body = document.getElementById('article-content');
+    expect(slides.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('can be stepped through, and a button at the end keeps its focus', async () => {
+    const size = { clientWidth: 300, scrollWidth: 900 };
+    const spies = Object.entries(size)
+      .map(([key, value]) => vi.spyOn(HTMLElement.prototype, key, 'get').mockReturnValue(value));
+    page();
+    const track = screen.getByRole('list', { name: 'The main points' });
+    track.scrollBy = vi.fn(({ left }) => { track.scrollLeft += left || 300; track.dispatchEvent(new Event('scroll')); });
+    const next = screen.getByRole('button', { name: 'Next slide' });
+    expect(screen.getByRole('button', { name: 'Previous slide' }).getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(next);
+    await userEvent.click(next);
+    await waitFor(() => expect(next.getAttribute('aria-disabled')).toBe('true'));
+    await userEvent.click(next);
+    expect(track.scrollBy).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(next);
+    spies.forEach((spy) => spy.mockRestore());
+  });
+
+  it('links to its sources without endorsing them, and other articles have neither', () => {
+    page();
+    const links = within(screen.getByRole('region', { name: 'Sources' })).getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://www.coindesk.com/a', 'https://www.theblock.co/b']);
+    expect(links.every((a) => a.rel === 'nofollow noopener noreferrer')).toBe(true);
+    cleanup();
+    show('/blog/fees');
+    expect(screen.queryByRole('region', { name: /Sources|main points/ })).toBeNull();
   });
 });

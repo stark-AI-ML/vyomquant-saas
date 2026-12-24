@@ -85,9 +85,11 @@ describe('drafts never reach a public surface', () => {
     expect(articleBySlug(FIXTURE_SLUG, { includeDrafts: true })?.slug).toBe(FIXTURE_SLUG);
   });
 
-  it('its category is not promoted as active', () => {
-    const fixture = allArticles().find((a) => a.slug === FIXTURE_SLUG);
-    expect(activeCategories().map((c) => c.slug)).not.toContain(fixture.category);
+  it('only published articles make a category active', () => {
+    // Not "its category is inactive": that would fail the day a real article is published there,
+    // and this suite runs before every article goes out.
+    const published = new Set(publishedArticles().map((a) => a.category));
+    expect(new Set(activeCategories().map((c) => c.slug))).toEqual(published);
   });
 
   it('articlesInCategory() excludes it', () => {

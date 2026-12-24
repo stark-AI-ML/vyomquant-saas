@@ -5,7 +5,8 @@
  * few plain fields. The author, the date and the published state are set here, and the body has to
  * be ordinary Markdown: prose, lists, tables and code samples. It cannot carry HTML, images,
  * front matter, or a link to another site, because a generated citation cannot be checked by a
- * script. See docs/seo/BLOG-PUBLISHING.md.
+ * script. Outside links appear in one place only: the sources of a news article, which Growth OS
+ * takes from its news database and never from the model. See docs/seo/BLOG-PUBLISHING.md.
  */
 
 import remarkGfm from 'remark-gfm';
@@ -14,7 +15,7 @@ import { unified } from 'unified';
 
 import { AUTHOR_NAMES } from '../../src/lib/blog/authors.js';
 import { CATEGORY_SLUGS } from '../../src/lib/blog/categories.js';
-import { validateArticle } from '../../src/lib/blog/schema.js';
+import { NEWS_CATEGORY, validateArticle } from '../../src/lib/blog/schema.js';
 import { CANONICAL_ORIGIN, PUBLIC_PAGES } from '../../src/seo/canonical.js';
 
 export const FEED_VERSION = 1;
@@ -105,7 +106,7 @@ export function prepareArticle(entry, { today, slugs, titles, publicSlugs }) {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
     return { problems: ['entry is not an object'] };
   }
-  const { slug, title, description, excerpt, category, tags, body } = entry;
+  const { slug, title, description, excerpt, category, tags, body, slides, sources } = entry;
   const missing = Object.entries({ slug, title, description, excerpt, category, body })
     .filter(([, value]) => !isText(value)).map(([key]) => `${key} is missing`);
   if (!Array.isArray(tags) || tags.length === 0 || tags.length > 8 || !tags.every(isText)) {
@@ -137,6 +138,8 @@ export function prepareArticle(entry, { today, slugs, titles, publicSlugs }) {
 
   const frontmatter = {
     slug, title, description, excerpt, category, tags, author: AUTHOR, publishedAt: today, draft: false,
+    ...(slides === undefined ? {} : { slides }),
+    ...(sources === undefined ? {} : { sources }),
   };
   const filename = `${slug}.md`;
   problems.push(...validateArticle(frontmatter, {
@@ -156,6 +159,9 @@ export function prepareArticle(entry, { today, slugs, titles, publicSlugs }) {
     `author: ${scalar(AUTHOR)}`,
     `publishedAt: "${today}"`,
     'draft: false',
+    // JSON on one line, which YAML reads as the same value.
+    ...(slides === undefined ? [] : [`slides: ${JSON.stringify(slides)}`]),
+    ...(category === NEWS_CATEGORY ? [`sources: ${JSON.stringify(sources)}`] : []),
     '---',
     '',
     escapeDollars(text, checked.tree),

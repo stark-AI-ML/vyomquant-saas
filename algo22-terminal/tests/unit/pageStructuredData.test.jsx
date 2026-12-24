@@ -84,6 +84,13 @@ describe('blog metadata', () => {
     });
   });
 
+  it('marks news up as news and cites its sources', () => {
+    const urls = ['https://www.coindesk.com/a', 'https://www.theblock.co/b'];
+    const data = blogArticleMetadata({ ...article, category: 'market-news', sources: urls.map((url) => ({ url })) });
+    expect(checkStructuredData(wrap(data.structuredData), 'https://www.vyomquant.in/blog/an-example')).toEqual([]);
+    expect(data.structuredData['@graph'].find((entity) => entity['@type'] === 'NewsArticle').citation).toEqual(urls);
+  });
+
   it('gives a draft, an empty blog and a topic page no canonical and noindex', () => {
     for (const data of [
       blogArticleMetadata({ ...article, draft: true }),

@@ -50,6 +50,8 @@ const SOURCES = import.meta.glob('../../content/blog/*.{md,mdx}', {
  * @property {string} [image]
  * @property {string} [imageAlt]
  * @property {string[]} [related]      explicit slugs, highest priority in relatedArticles
+ * @property {object[]} [slides]      the main points, shown above the body
+ * @property {object[]} [sources]     news only: the reports it is based on
  * @property {boolean} draft
  * @property {number} readingTime     whole minutes
  * @property {string} filename

@@ -48,8 +48,8 @@ export function knownCategories() {
 /**
  * Parse one article file's YAML frontmatter.
  *
- * Deliberately small: the frontmatter here is flat scalars plus two string lists (`tags`,
- * `related`), and adding a YAML dependency to read that would be a supply-chain decision
+ * Deliberately small: the frontmatter here is flat scalars, two string lists (`tags`,
+ * `related`) and two one-line JSON lists (`slides`, `sources`; JSON is valid YAML), and adding a YAML dependency to read that would be a supply-chain decision
  * taken for a sitemap. `validateArticle` judges the result, so a field this misreads fails
  * validation rather than passing quietly.
  *
@@ -90,11 +90,21 @@ export function parseFrontmatter(source, filename) {
     const value = stripQuotes(rest.trim());
     if (value === 'true') data[key] = true;
     else if (value === 'false') data[key] = false;
+    else if (value.startsWith('[')) data[key] = parseJson(value);
     else data[key] = value;
   }
 
   data.__filename = filename;
   return data;
+}
+
+/** Text that is not JSON is returned as it is, and the validator refuses it. */
+function parseJson(value) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
 }
 
 function stripQuotes(value) {

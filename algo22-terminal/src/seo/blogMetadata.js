@@ -8,6 +8,7 @@
 
 import { authorByName } from '../lib/blog/authors.js';
 import { categoryBySlug } from '../lib/blog/categories.js';
+import { NEWS_CATEGORY } from '../lib/blog/schema.js';
 import { CANONICAL_ORIGIN, DEFAULT_SHARE_IMAGE } from './canonical.js';
 import { BLOG_URL, ORGANIZATION_ID, pageGraph } from './structuredData.js';
 
@@ -89,7 +90,7 @@ export function blogArticleMetadata(article) {
   const url = `${BLOG_URL}/${article.slug}`;
   const modified = article.updatedAt ?? article.publishedAt;
   const posting = {
-    '@type': 'BlogPosting',
+    '@type': article.category === NEWS_CATEGORY ? 'NewsArticle' : 'BlogPosting',
     '@id': `${url}#article`,
     url,
     headline: article.title,
@@ -104,6 +105,7 @@ export function blogArticleMetadata(article) {
     articleSection: section,
     keywords: article.tags,
     inLanguage: 'en',
+    ...(article.sources ? { citation: article.sources.map((source) => source.url) } : {}),
   };
   return {
     ...base,
