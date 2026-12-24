@@ -160,3 +160,15 @@ describe('PayoutDetailsPanel, Phase 4: contrast and figures', () => {
     expect(screen.getByTestId('payout-fx-r1').style.fontFamily).toMatch(/Inter/);
   });
 });
+
+describe('PayoutDetailsPanel frame (Phase 4 follow-up)', () => {
+  it('is a section named by its heading, on the panel surface with a bordered header, like ds/Panel', async () => {
+    payouts.getBeneficiary.mockResolvedValue({ configured: false });
+    render(<PayoutDetailsPanel />);
+    const section = await screen.findByRole('region', { name: 'Payout details' });
+    expect(section.getAttribute('data-testid')).toBe('payout-details-panel');
+    expect(section.className).toContain('bg-surface-panel');
+    const heading = within(section).getByRole('heading', { level: 2, name: 'Payout details' });
+    expect(heading.closest('header').className).toContain('border-b');
+  });
+});

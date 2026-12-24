@@ -408,6 +408,10 @@ export function NotAvailableMarker({ label, reason, className = '' }) {
  * @param {boolean} [props.unavailable] Renders the marker whatever `value` holds.
  * @param {string} [props.unavailableReason] Why. Requirement 19.3.
  * @param {string} [props.hint] Explains what the figure measures, on a tooltip.
+ * @param {boolean} [props.mono] Sets a `format="raw"` value in the mono face with tabular
+ *   digits: a price string, a date or a time, which Phase 4 plan Q4 puts in mono. Its size
+ *   step is unchanged (a word-sized step, not a figure's). Ignored for numeric formats,
+ *   which are always mono.
  * @param {string} [props.className]
  */
 export function Metric({
@@ -416,6 +420,7 @@ export function Metric({
   unit,
   tier = 2,
   format = 'number',
+  mono = false,
   precision,
   state,
   unavailable = false,
@@ -501,7 +506,7 @@ export function Metric({
     : figureClassesFor(resolvedTier, numeric, formatted);
   const figureClasses = [
     valueClasses,
-    numeric ? 'font-mono tabular-nums' : '',
+    numeric || mono === true ? 'font-mono tabular-nums' : '',
     hue ? '' : 'text-content-primary',
   ].filter(Boolean).join(' ');
 

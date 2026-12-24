@@ -959,6 +959,14 @@ describe('LiveTrading deployment selector (task 20.1d)', () => {
     expect(headers.map((node) => node.getAttribute('data-column-key')))
       .toEqual(['deployment_id', 'status', 'environment', 'worker', 'started_at', 'health']);
 
+    // Phase 4 follow-up: the id is set in the mono face, left-aligned; the status word is not.
+    for (const key of ['deployment_id', 'worker', 'started_at']) {
+      const cell = rowFor('dep-s1').querySelector(`[data-column-key="${key}"]`);
+      expect(cell.className, `${key} is not mono`).toContain('font-mono');
+      expect(cell.className, `${key} is not left-aligned`).toContain('text-left');
+    }
+    expect(rowFor('dep-s1').querySelector('[data-column-key="status"]').className).not.toContain('font-mono');
+
     // Absent → the marker. Never `0`, never `"healthy"` assumed.
     for (const key of ['worker', 'started_at', 'health']) {
       const cell = rowFor('dep-s2').querySelector(`[data-column-key="${key}"]`);

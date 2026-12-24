@@ -24,6 +24,10 @@ import { formatMinor, formatRate } from '../components/payouts/PayoutDetailsPane
 
 const body = { color: token.content.secondary, fontSize: token.text.body };
 const cell = { padding: '6px 8px', borderTop: `1px solid ${token.line.default}`, textAlign: 'left', verticalAlign: 'top' };
+// Dates, ids, amounts and bank references in mono with tabular digits, as Profile's payout
+// panel sets them (docs/redesign/inventory/profile.md P-2; Phase 4 plan Q4).
+const figure = { ...cell, fontFamily: token.font.mono, fontVariantNumeric: 'tabular-nums' };
+const amount = { ...figure, textAlign: 'right' };
 const input = {
   background: token.surface.inset,
   color: token.content.primary,
@@ -115,7 +119,7 @@ export default function AdminPayouts() {
     <div style={{ background: token.surface.canvas, minHeight: '100vh', padding: 24, color: token.content.primary }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 style={{ fontSize: token.text.section, fontWeight: 800, margin: 0 }}>Payouts</h1>
-        <Link to="/app/dashboard" style={{ color: token.content.muted, fontSize: token.text.body }}>Back to the app</Link>
+        <Link to="/app/dashboard" style={{ color: token.content.secondary, fontSize: token.text.body }}>Back to the app</Link>
       </div>
 
       {notice && (
@@ -208,9 +212,9 @@ export default function AdminPayouts() {
           <div style={{ overflowX: 'auto' }}>
             <table data-testid="admin-payout-queue" style={{ width: '100%', borderCollapse: 'collapse', fontSize: token.text.body }}>
               <thead>
-                <tr style={{ color: token.content.muted }}>
+                <tr style={{ color: token.content.secondary }}>
                   <th style={cell}>Created</th><th style={cell}>Type</th><th style={cell}>User</th>
-                  <th style={cell}>Amount</th><th style={cell}>Destination</th><th style={cell}>Status</th>
+                  <th style={{ ...cell, textAlign: 'right' }}>Amount</th><th style={cell}>Destination</th><th style={cell}>Status</th>
                   <th style={cell}>Bank reference</th><th style={cell}>Actions</th>
                 </tr>
               </thead>
@@ -221,13 +225,13 @@ export default function AdminPayouts() {
                   const key = `${p.kind}-${p.id}`;
                   return (
                     <tr key={key} data-testid={`payout-row-${p.id}`}>
-                      <td style={cell}>{fmt(p.created_at)}</td>
+                      <td style={figure}>{fmt(p.created_at)}</td>
                       <td style={cell}>{p.kind === 'creator' ? 'Creator' : 'Referral'}</td>
-                      <td style={cell} title={p.user_id}>{String(p.user_id).slice(0, 8)}…</td>
-                      <td style={cell}>
+                      <td style={figure} title={p.user_id}>{String(p.user_id).slice(0, 8)}…</td>
+                      <td style={amount}>
                         {formatMinor(p.amount_minor, p.currency)}
                         {p.dispatch && p.dispatch.status !== 'failed' && p.dispatch.currency && p.dispatch.currency !== p.currency && (
-                          <div style={{ color: token.content.muted }}>
+                          <div style={{ color: token.content.secondary, fontFamily: token.font.sans }}>
                             Sent {formatMinor(p.dispatch.amount_minor, p.dispatch.currency)}
                             {p.dispatch.fx_rate ? ` at ${formatRate(p.dispatch.fx_rate)} per ${p.currency}` : ''}
                           </div>
@@ -237,9 +241,9 @@ export default function AdminPayouts() {
                       <td style={cell}>
                         <Tag2 c={colour}>{text}</Tag2>
                         {p.decision === 'approved' && <> <Tag2 c="profit">Approved</Tag2></>}
-                        {p.dispatch?.failure_reason && <div style={{ color: token.content.muted }}>{p.dispatch.failure_reason}</div>}
+                        {p.dispatch?.failure_reason && <div style={{ color: token.content.secondary }}>{p.dispatch.failure_reason}</div>}
                       </td>
-                      <td style={cell}>{p.dispatch?.utr || '—'}</td>
+                      <td style={figure}>{p.dispatch?.utr || '—'}</td>
                       <td style={cell}>
                         {open && p.automatic && (
                           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

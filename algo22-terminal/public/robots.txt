@@ -23,6 +23,7 @@ Allow: /marketplace
 Allow: /features/backtesting
 Allow: /features/strategy-builder
 Allow: /features/paper-trading
+Allow: /features/automated-trading
 Allow: /features/risk-management
 Allow: /integrations/exchanges
 Allow: /integrations/tradingview

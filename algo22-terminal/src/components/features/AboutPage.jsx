@@ -11,7 +11,7 @@ import { Band, Closing, FeaturePage, PrimaryLink, SecondaryLink, Statements } fr
 
 const PRINCIPLES = [
   { claim: 'Costs belong in the test.', detail: 'A backtest without fees and slippage flatters almost any strategy, so ours includes them.' },
-  { claim: 'Paper trading comes first.', detail: 'It is the default, and live trading is a separate step that we enable per account.' },
+  { claim: 'Paper trading comes first.', detail: 'It is the default, and going live is a separate step that you confirm.' },
   { claim: 'Missing is not zero.', detail: 'When a figure has not been measured, the product says so instead of showing a number.' },
   { claim: 'Limits are part of the description.', detail: 'Our product pages say what a feature cannot do, next to what it can.' },
 ]

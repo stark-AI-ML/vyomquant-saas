@@ -231,3 +231,17 @@ describe('Metric: the hint', () => {
       .toBe('Realised + unrealised since account open');
   });
 });
+
+describe('Metric `mono` (Phase 4 follow-up)', () => {
+  afterEach(() => cleanup());
+
+  it('sets a raw value in the mono face with tabular digits when asked, and only then', () => {
+    const { container, rerender } = render(<Metric label="Price" value="₹499 INR/mo" format="raw" mono />);
+    const figure = () => screen.getByText('₹499 INR/mo');
+    expect(figure().className).toContain('font-mono');
+    expect(figure().className).toContain('tabular-nums');
+    expect(container.firstChild.getAttribute('data-metric-format')).toBe('raw');
+    rerender(<Metric label="Price" value="₹499 INR/mo" format="raw" />);
+    expect(figure().className).not.toContain('font-mono');
+  });
+});

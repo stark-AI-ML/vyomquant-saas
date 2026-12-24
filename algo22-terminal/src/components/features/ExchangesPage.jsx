@@ -3,7 +3,7 @@
  *
  * The table is `exchangeFacts.js`, held to the backend by a test. No exchange has reached
  * production certification in `core/exchange_certification.py`, so nothing here says "certified",
- * and live trading is described as the Terms describe it: enabled by us, per account.
+ * and live trading is described by the checks `deploy_version` makes, not as something we grant.
  *
  * Names only, no logos and no "partner": there is no agreement with any of them.
  */
@@ -29,7 +29,7 @@ const LIMITS = [
   },
   {
     claim: 'Live trading is not automatic.',
-    detail: 'It is enabled by us for each account, and a paid plan alone does not switch it on.',
+    detail: 'Paper is the default. Going live needs a plan that includes it, a key the exchange accepted, and your confirmation.',
   },
   {
     claim: 'Live orders use real funds.',
