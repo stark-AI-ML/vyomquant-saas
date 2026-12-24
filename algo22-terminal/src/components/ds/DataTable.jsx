@@ -582,11 +582,16 @@ export function formatCellValue(value, format) {
  * COLUMN NORMALISATION
  * ══════════════════════════════════════════════════════════════════════════ */
 
-/** Tailwind classes for a cell in this column. The only place alignment is decided. */
-function alignmentClasses(align) {
-  return align === 'numeric'
-    ? 'text-right font-mono tabular-nums'
-    : 'text-left';
+/**
+ * Tailwind classes for a cell in this column. The only place alignment is decided.
+ *
+ * `mono` puts a text column in the mono face with tabular digits while keeping it
+ * left-aligned: an id, a code or a timestamp, which Phase 4 plan Q4 sets in mono but
+ * which is not a quantity to right-align. A numeric column is mono already.
+ */
+function alignmentClasses(align, mono = false) {
+  if (align === 'numeric') return 'text-right font-mono tabular-nums';
+  return mono ? 'text-left font-mono tabular-nums' : 'text-left';
 }
 
 /**
@@ -617,6 +622,7 @@ function normalizeColumns(columns, density) {
         key: typeof source.key === 'string' ? source.key : '',
         header: source.header,
         align,
+        mono: source.mono === true,
         format,
         priority,
         sortable: source.sortable === true,
@@ -624,7 +630,9 @@ function normalizeColumns(columns, density) {
         width: source.width,
         /** Hidden below the laptop breakpoint, and surfaced in the per-row expand. */
         dropped: priority >= DROPPED_PRIORITY,
-        cellClassName: `${spacing.padding} ${spacing.text} ${alignmentClasses(align)}`,
+        cellClassName: `${spacing.padding} ${spacing.text} `
+          + alignmentClasses(align, source.mono === true),
+        // The header is a word, so it stays in the sans face whatever `mono` says.
         headClassName: `${spacing.padding} text-micro font-semibold uppercase tracking-wider `
           + `text-content-secondary ${alignmentClasses(align)}`,
       });
@@ -904,7 +912,7 @@ const DataTableRow = memo(function DataTableRow({
                   <dd
                     data-column-key={column.key}
                     data-align={column.align}
-                    className={`${alignmentClasses(column.align)} text-content-primary`}
+                    className={`${alignmentClasses(column.align, column.mono)} text-content-primary`}
                   >
                     {renderCellContent(column, values[column.index], row, observed)}
                   </dd>
@@ -965,8 +973,9 @@ function SortGlyph({ direction }) {
  * @param {Object} props
  * @param {Array<{key: string, header: React.ReactNode, align?: 'text'|'numeric',
  *   sortable?: boolean, format?: 'text'|'symbol'|'number'|'currency'|'timestamp',
- *   render?: Function, width?: number|string, priority?: number}>} props.columns
- *   Declarative. `align` decides alignment for the whole column, `format` picks the
+ *   render?: Function, width?: number|string, priority?: number, mono?: boolean}>} props.columns
+ *   Declarative. `align` decides alignment for the whole column, `mono` sets a text
+ *   column's cells (not its header) in the mono face, `format` picks the
  *   comparator and the default rendering, `render` is a component, `priority: 3`
  *   drops the column below `--breakpoint-laptop`.
  * @param {Array<Object>} props.rows One page's worth when `totalCount` says so, the

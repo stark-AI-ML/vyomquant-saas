@@ -786,6 +786,7 @@ function ConnectionCard({ row, busy, onReconnect, onTest, onDelete }) {
           value={lastVerified}
           tier={3}
           format="raw"
+          mono
           unavailable={lastVerified === null}
           unavailableReason={LAST_VERIFIED_UNRECORDED_REASON}
         />

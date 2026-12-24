@@ -1141,7 +1141,10 @@ const StrategyMarketplace = () => {
               precision={figure.precision}
               state={figure.signed ? signedState(figure.value) : undefined}
               tier={2}
-              className="bg-surface-panel border border-line-default rounded-lg p-3"
+              // `justify-between`, as on the listing cards (MK-1): cells in a grid row are
+              // the same height, so a label that wraps no longer pushes its figure below
+              // the figures beside it.
+              className="justify-between bg-surface-panel border border-line-default rounded-lg p-3"
             />
           ))}
         </div>
@@ -1382,6 +1385,7 @@ const StrategyMarketplace = () => {
               // renders the marker WITH its reason rather than a figure nobody read.
               value={price.state === 'unknown' ? null : priceText}
               format="raw"
+              mono
               tier={3}
               className="justify-between"
               unavailableReason="This listing did not report a price we can read."
@@ -1522,6 +1526,7 @@ const StrategyMarketplace = () => {
                     label="Monthly price"
                     value={price.state === 'unknown' ? null : price.text}
                     format="raw"
+                    mono
                     tier={1}
                     className="items-end"
                     unavailableReason="This listing did not report a price we can read."
@@ -1810,6 +1815,7 @@ const StrategyMarketplace = () => {
                 label="Published"
                 value={publishedAt}
                 format="raw"
+                mono
                 tier={2}
                 unavailableReason="The listing carries no publication date."
               />
