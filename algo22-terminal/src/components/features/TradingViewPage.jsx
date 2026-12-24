@@ -120,11 +120,7 @@ export default function TradingViewPage() {
           The JSON form adds two checks: an id, so a repeat is ignored, and a symbol, so an alert from
           the wrong chart is refused.
         </p>
-        <pre
-          tabIndex={0}
-          aria-label="Example alert message"
-          className="mt-5 overflow-x-auto rounded-xl border border-line-default bg-surface-inset p-4 font-mono text-sm text-content-primary"
-        >
+        <pre className="mt-5 whitespace-pre-wrap break-words rounded-xl border border-line-default bg-surface-inset p-4 font-mono text-sm text-content-primary">
           <code>{EXAMPLE}</code>
         </pre>
         <p className="mt-5 text-sm leading-relaxed text-content-secondary">
