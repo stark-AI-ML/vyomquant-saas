@@ -1,29 +1,12 @@
 /**
- * FinalCTA — the closing ask.
- *
- * THREE CTAs BECAME ONE
- * ---------------------
- * It previously offered "Get Started Free" plus "Download Windows" and "Download macOS", the
- * latter two pointing at `/download#windows` and `/download#macos` where every artifact renders
- * an `unavailable` panel. A closing section that splits attention three ways, and sends two of
- * those three to a dead end, is the worst possible last impression. `DownloadSection` handles
- * desktop properly, per-artifact, further up the page.
- *
- * `animate-pulse-glow` IS GONE
- * ----------------------------
- * The primary button carried it. The class has no definition anywhere — `tokens.css` records
- * that `--animate-pulse-glow` was deliberately not carried forward, because Requirement 1.5
- * retires coloured glows. It rendered nothing at all, and was the sole entry in
- * `dead-tailwind.test.js`'s `KNOWN_DEAD_CLASSES`. That entry is removed with it, which returns
- * the guard to zero known-dead classes.
- *
- * The badge no longer reads "Early Access — Apply Now". There is nothing to apply for: signup is
- * open and immediate. "Apply" invents a gate and suppresses the click it is asking for.
+ * FinalCTA — calm typographic closing statement on the animated canvas.
+ * Includes a crisp geometric graph-echo SVG backdrop (zero blur blobs).
  */
 
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
+
+import { Reveal } from './landingMotion'
 
 const REASSURANCES = [
   'No card required',
@@ -34,39 +17,62 @@ const REASSURANCES = [
 export default function FinalCTA() {
   return (
     <section
-      className="relative isolate overflow-hidden border-t border-line-default bg-surface-canvas py-20 lg:py-28"
+      className="relative isolate overflow-hidden border-t border-line-default/80 py-20 lg:py-28"
       aria-label="Get started"
     >
-      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute left-1/2 top-0 h-[26rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand/8 blur-3xl" />
-      </div>
+      {/* Crisp orthogonal DAG echo behind the closing headline — zero heavy blur */}
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 1200 320"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-40"
+      >
+        <path
+          d="M-20 220 C220 220 240 120 460 120 S720 200 940 140 S1120 90 1220 90"
+          fill="none"
+          stroke="var(--color-brand)"
+          strokeOpacity="0.28"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M-20 260 C200 260 280 180 500 180 S760 240 980 180 S1140 140 1220 140"
+          fill="none"
+          stroke="var(--color-env-paper)"
+          strokeOpacity="0.22"
+          strokeWidth="1.25"
+          strokeDasharray="6 6"
+        />
+        <circle cx="460" cy="120" r="3.5" fill="var(--color-brand)" fillOpacity="0.6" />
+        <circle cx="940" cy="140" r="3.5" fill="var(--color-status-live)" fillOpacity="0.6" />
+      </svg>
 
       <div className="section-container">
         <div className="section-inner">
-          <div className="mx-auto max-w-2xl text-center">
+          <Reveal className="mx-auto max-w-2xl text-center">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-wash px-4 py-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              <span className="font-mono text-micro font-semibold uppercase tracking-[0.18em] text-brand">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+              <span className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-brand">
                 Early access is open
               </span>
             </span>
 
-            <h2 className="text-3xl font-black tracking-tight text-content-primary sm:text-4xl lg:text-5xl">
+            <h2 className="text-3xl font-black leading-[1.05] tracking-[-0.03em] text-content-primary sm:text-4xl lg:text-5xl">
               Build your first strategy today
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-content-secondary">
+            <p className="mt-5 text-base leading-relaxed text-content-secondary sm:text-lg">
               Start on the free tier, build a strategy on the canvas, backtest it, and run it on
               paper against live market data. Connect an exchange whenever you are ready — or
               never.
             </p>
 
-            <div className="mt-10">
+            <div className="mt-9">
               <Link
                 to="/signup"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-9 py-4 text-base font-bold text-content-inverse shadow-raised transition-colors duration-150 hover:bg-brand-hover sm:w-auto"
+                className="landing-press landing-arrow-link inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-8 py-4 text-base font-bold text-content-inverse shadow-raised hover:bg-brand-hover sm:w-auto"
               >
                 Build your first strategy free
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="landing-arrow-glyph h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
@@ -79,16 +85,16 @@ export default function FinalCTA() {
               ))}
             </ul>
 
-            <p className="mt-8 font-mono text-micro leading-relaxed text-content-secondary">
+            <p className="mt-7 font-mono text-micro leading-relaxed text-content-secondary">
               Already have an account?{' '}
               <Link
                 to="/signin"
-                className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
+                className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
               >
                 Sign in
               </Link>
             </p>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

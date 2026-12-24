@@ -1,18 +1,284 @@
 /*
- * The landing page is about twenty phone screens tall. Without this the browser lays out and paints
- * all of it before the first screen is usable, and again when React takes over the static page.
- *
- * Sections below the first two are skipped until they are near the viewport. They stay in the
- * document: search engines, find-in-page, screen readers and `#pricing` links still reach them.
- * The size is about the average section, and a stand-in until a section has been drawn once; `auto` then remembers the real one.
+ * Landing page stylesheet — scoped strictly to `/` and landing components.
+ * Uses VyomQuant tokens only (no colour literals). Works in both dark and light themes.
  */
-.landing-bands > :nth-child(n + 3) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 2200px;
+
+.landing-root {
+  --landing-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --landing-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --landing-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --landing-fast: 140ms;
+  --landing-base: 220ms;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
 }
 
-@media (min-width: 1024px) {
-  .landing-bands > :nth-child(n + 3) {
-    contain-intrinsic-size: auto 1300px;
+/* Tactile press feedback shared across landing CTAs & interactive controls. */
+.landing-press {
+  transition:
+    transform var(--landing-fast) var(--landing-ease-out),
+    background-color var(--landing-fast) ease,
+    border-color var(--landing-fast) ease,
+    color var(--landing-fast) ease;
+}
+
+.landing-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-arrow-link:hover .landing-arrow-glyph {
+    transform: translateX(3px);
+  }
+  .landing-arrow-glyph {
+    transition: transform var(--landing-fast) var(--landing-ease-out);
+  }
+  .landing-row-hover {
+    transition:
+      background-color var(--landing-fast) ease,
+      border-color var(--landing-fast) ease;
+  }
+  .landing-row-hover:hover {
+    background-color: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
+  }
+}
+
+/* Keep sticky/scroll-linked sections outside aggressive content-visibility skipping
+   so scroll measurements, anchor jumps, and sticky positioning stay accurate. */
+.landing-bands > section {
+  position: relative;
+}
+
+/* Subtle horizontal scrollbar hiding for compact mobile pill rails. */
+.landing-rail-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.landing-rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Ambient Order-Flow Field (background behind the whole landing page) ───────── */
+
+.ambient-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-line-strong) 38%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-line-strong) 38%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 52% 28%, var(--color-surface-canvas) 22%, transparent 92%);
+  mask-image: radial-gradient(ellipse 88% 72% at 52% 28%, var(--color-surface-canvas) 22%, transparent 92%);
+}
+
+/* Secondary finer crosshair grid fading behind the lower half */
+.ambient-subgrid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-brand) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-brand) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 256px 256px;
+  opacity: 0.7;
+}
+
+/* Two restrained atmospheric washes — no animated blur filter, transform-only drift. */
+.ambient-wash-cyan {
+  background: radial-gradient(
+    ellipse 52% 48% at 72% 24%,
+    color-mix(in srgb, var(--color-brand) 12%, transparent) 0%,
+    color-mix(in srgb, var(--color-brand) 4%, transparent) 42%,
+    transparent 74%
+  );
+}
+
+.ambient-wash-paper {
+  background: radial-gradient(
+    ellipse 46% 42% at 18% 68%,
+    color-mix(in srgb, var(--color-env-paper) 9%, transparent) 0%,
+    color-mix(in srgb, var(--color-env-paper) 2%, transparent) 46%,
+    transparent 76%
+  );
+}
+
+.ambient-wash-live {
+  background: radial-gradient(
+    ellipse 42% 38% at 80% 82%,
+    color-mix(in srgb, var(--color-status-profit) 7%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+[data-theme='light'] .ambient-wash-cyan {
+  background: radial-gradient(
+    ellipse 52% 48% at 72% 24%,
+    color-mix(in srgb, var(--color-brand) 9%, transparent) 0%,
+    transparent 68%
+  );
+}
+
+[data-theme='light'] .ambient-wash-paper {
+  background: radial-gradient(
+    ellipse 46% 42% at 18% 68%,
+    color-mix(in srgb, var(--color-env-paper) 7%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+[data-theme='light'] .ambient-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-line-strong) 45%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-line-strong) 45%, transparent) 1px,
+      transparent 1px
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-wash-drift-a {
+    animation: ambient-drift-a 26s ease-in-out infinite alternate;
+  }
+
+  .ambient-wash-drift-b {
+    animation: ambient-drift-b 32s ease-in-out infinite alternate;
+  }
+
+  .ambient-trace-pulse {
+    stroke-dasharray: 0.14 0.86;
+    animation-name: ambient-trace-flow;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-duration: var(--trace-dur, 20s);
+    animation-delay: var(--trace-delay, 0s);
+  }
+
+  .ambient-node-ping {
+    animation-name: ambient-node-blink;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: var(--ping-dur, 7s);
+    animation-delay: var(--ping-delay, 0s);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .ambient-paused .ambient-wash-drift-a,
+  .ambient-paused .ambient-wash-drift-b,
+  .ambient-paused .ambient-trace-pulse,
+  .ambient-paused .ambient-node-ping {
+    animation-play-state: paused;
+  }
+
+  @keyframes ambient-drift-a {
+    0% {
+      transform: translate3d(0%, 0%, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(-4%, 5%, 0) scale(1.06);
+    }
+  }
+
+  @keyframes ambient-drift-b {
+    0% {
+      transform: translate3d(0%, 0%, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(5%, -4%, 0) scale(1.05);
+    }
+  }
+
+  @keyframes ambient-trace-flow {
+    0% {
+      stroke-dashoffset: 1.14;
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.85;
+    }
+    82% {
+      opacity: 0.85;
+    }
+    100% {
+      stroke-dashoffset: -0.14;
+      opacity: 0;
+    }
+  }
+
+  @keyframes ambient-node-blink {
+    0%, 100% {
+      opacity: 0.18;
+      transform: scale(0.92);
+    }
+    45% {
+      opacity: 0.72;
+      transform: scale(1.22);
+    }
+    60% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-trace-pulse {
+    display: none;
+  }
+  .ambient-node-ping {
+    opacity: 0.28;
+  }
+}
+
+/* Smooth disclosure row for landing FAQ accordion — zero layout jitter via grid rows. */
+.landing-faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms var(--landing-ease-out),
+    opacity 180ms ease;
+}
+
+.landing-faq-body[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.landing-faq-inner {
+  overflow: hidden;
+}
+
+/* Subtle dot shimmer for the PAPER chip inside the living graph header. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-paper-dot {
+    animation: landing-paper-breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes landing-paper-breathe {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.9);
+    }
   }
 }

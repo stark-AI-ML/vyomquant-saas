@@ -1,63 +1,15 @@
 /**
- * FAQ — the objections a retail algo-trading visitor actually arrives with. Anchor `#faq`.
- *
- * THREE ANSWERS WERE WRONG AND ARE CORRECTED
- * ------------------------------------------
- * 1. "Which exchanges are supported?" previously answered "50+ exchanges via CCXT.pro
- *    integration, including Binance, Bybit, OKX, Kraken, and Coinbase."
- *    `backend_app/core/exchange_certification.py` grades venues from LEVEL 0 (CCXT metadata
- *    only) to LEVEL 5 (production certified). CLAIM-02 corrected that registry: it used to
- *    hand-write Binance (and others) as LEVEL_5_PRODUCTION_READY with no measurement behind
- *    it; the real evidence (staging/EXCHANGE_SANDBOX_CERTIFICATION.md, Phase 10) is that zero
- *    sandbox or live orders have ever been placed against any venue, so nothing is LEVEL 5
- *    today. Binance, Bybit and OKX have a real, measured sandbox; Coinbase, Kraken and KuCoin
- *    have none on this CCXT version. Listing five venues as "supported" flattened a real
- *    distinction that matters to anyone about to route an order, and so would overstating any
- *    one of them as "production-ready" without an actual order run to back it.
- *
- * 2. "Is there a free trial for Pro or Elite features?" named tiers that do not exist. The five
- *    published plans in `Pricing.jsx` are Free, Trader, Pro Quant, Business and Enterprise.
- *    "Elite" is from an older price list, and "Institutional" was the previous name of the plan
- *    now published as Business.
- *
- * 3. The desktop question was absent entirely, which is how the old page ended up advertising
- *    installers in eleven places while `DownloadSection` said they were not published. It is
- *    answered here directly.
- *
- * TWO QUESTIONS ADDED
- * -------------------
- * "Can I lose money while paper trading?" and "What happens when a strategy breaches its risk
- * limit?" — the two things a cautious first-time visitor most wants settled, and both have
- * concrete answers in the codebase.
- *
- * The accordion is `components/ui/Accordion`, unchanged: it already handles the disclosure
- * semantics and keyboard behaviour, and this section has no reason to own a second copy.
+ * FAQ — 2-column ruled questions with smooth grid-row disclosure transitions (`#faq`).
+ * Keeps all 12 questions and answers verbatim with the first item of each group open by default.
  */
 
-import React from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 
-import { Accordion } from '../ui/Accordion'
 import { DESKTOP_RELEASE } from '../../design/desktopReleases'
+import { Reveal } from './landingMotion'
 
-/**
- * NO PRICE FIGURE APPEARS IN ANY ANSWER BELOW.
- *
- * "How much does it cost to start?" used to answer with the rupee list verbatim — "Trader (₹499
- * per month, or ₹4,990 per year)… Pro Quant (₹999 per month)". That was a second, hardcoded price
- * list on the same page as the first, and once `Pricing.jsx` began showing the visitor's own
- * currency it became a visible contradiction: the cards quoted `$5.20` and the FAQ two screens
- * below still said `₹499`. A visitor cannot tell which of the two is the price.
- *
- * The question is about cost TO START, and the answer to that is "nothing" — which needs no
- * figure. Everything that does need one is one scroll away in `#pricing`, where it is localised,
- * labelled with the currency it will be charged in, and read from the catalogue that takes the
- * payment. One surface quotes prices, and it is the one that cannot be wrong.
- *
- * `tests/unit/landing_page_pricing_crash_regression.test.jsx` asserts that no published rupee
- * figure appears anywhere on the landing page while another currency is on screen, so
- * re-introducing one here fails the build.
- */
 const gettingStarted = [
   {
     question: 'Do I need to know how to code?',
@@ -71,17 +23,11 @@ const gettingStarted = [
   },
   {
     question: 'Is the desktop app available?',
-    // DESKTOP-FAQ-01. This said "Not yet, on any operating system … none is published for
-    // download" while `DownloadSection`, three screens up, offered the 0.1.4 beta for all four
-    // targets — every file confirmed live (HTTP 200, real sizes) on 2026-11-24. The version is
-    // read from `design/desktopReleases.js`, the same source the download section uses, so the
-    // two cannot drift apart again.
     answer:
       `Yes, as an early beta (version ${DESKTOP_RELEASE.version}) for Windows, macOS and Linux — the platforms section above has the downloads and their checksums. The builds are not code-signed yet, so your operating system will warn you on first launch; each download says exactly what to click. The desktop terminal signs in to the same account as the web platform, so your strategies and history are in both. The web platform needs no install and is the most complete way to start.`,
   },
   {
     question: 'How much does it cost to start?',
-    // NO FIGURES HERE, DELIBERATELY. See the note above `faqSections`.
     answer:
       'Nothing. The Free plan includes the visual builder, VectorBT backtesting, paper trading and one active strategy, with no card required. Paid plans start with Trader, which is where a strategy can be automated on a connected exchange; Pro Quant adds machine learning nodes, parameter optimization and the ability to publish to the marketplace. The pricing section on this page lists every plan with its monthly and annual price in your own currency.',
   },
@@ -130,49 +76,108 @@ const platformAndRisk = [
   },
 ]
 
+function RuledAccordion({ idPrefix, items }) {
+  const [openSet, setOpenSet] = useState(() => new Set([0]))
+
+  const toggle = (index) => {
+    setOpenSet((prev) => {
+      const next = new Set(prev)
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
+      return next
+    })
+  }
+
+  return (
+    <div className="divide-y divide-line-default border-y border-line-default">
+      {items.map((item, index) => {
+        const isOpen = openSet.has(index)
+        const buttonId = `${idPrefix}-btn-${index}`
+        const panelId = `${idPrefix}-panel-${index}`
+        return (
+          <div key={item.question}>
+            <button
+              id={buttonId}
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => toggle(index)}
+              className="landing-row-hover flex w-full items-center justify-between gap-4 py-4 text-left sm:px-2"
+            >
+              <span className={`text-sm font-semibold transition-colors sm:text-base ${isOpen ? 'text-brand' : 'text-content-primary'}`}>
+                {item.question}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-content-secondary transition-transform duration-200 ${
+                  isOpen ? 'rotate-180 text-brand' : ''
+                }`}
+              />
+            </button>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={buttonId}
+              data-open={isOpen ? 'true' : 'false'}
+              className="landing-faq-body"
+            >
+              <div className="landing-faq-inner">
+                <p className="pb-4 text-sm leading-relaxed text-content-secondary sm:px-2">
+                  {item.answer}
+                </p>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function FAQ() {
   return (
     <section
       id="faq"
-      className="border-t border-line-default bg-surface-canvas py-20 lg:py-28"
+      className="border-t border-line-default/80 py-16 lg:py-22"
       aria-label="Frequently asked questions"
     >
       <div className="section-container">
         <div className="section-inner">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-black tracking-tight text-content-primary sm:text-4xl lg:text-5xl">
-              Questions worth asking first
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-content-secondary">
-              Including the ones where the answer is no.
-            </p>
-          </div>
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-14">
+            <Reveal className="lg:sticky lg:top-24 lg:self-start">
+              <h2 className="text-3xl font-black leading-[1.08] tracking-[-0.03em] text-content-primary sm:text-4xl">
+                Questions worth asking first
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-content-secondary">
+                Including the ones where the answer is no.
+              </p>
+              <p className="mt-6 text-sm leading-relaxed text-content-secondary">
+                Still deciding? The{' '}
+                <Link
+                  to="/legal/risk"
+                  className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
+                >
+                  risk disclosure
+                </Link>{' '}
+                is worth five minutes before you automate anything.
+              </p>
+            </Reveal>
 
-          <div className="mx-auto mt-14 max-w-3xl space-y-10">
-            <div>
-              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-content-secondary">
-                Getting started
-              </h3>
-              <Accordion items={gettingStarted} defaultOpen={[0]} />
-            </div>
-            <div>
-              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-content-secondary">
-                Platform, risk and billing
-              </h3>
-              <Accordion items={platformAndRisk} defaultOpen={[0]} />
+            <div className="space-y-10">
+              <div>
+                <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-content-secondary">
+                  Getting started
+                </h3>
+                <RuledAccordion idPrefix="faq-start" items={gettingStarted} />
+              </div>
+              <div>
+                <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-content-secondary">
+                  Platform, risk and billing
+                </h3>
+                <RuledAccordion idPrefix="faq-risk" items={platformAndRisk} />
+              </div>
             </div>
           </div>
-
-          <p className="mt-10 text-center text-body text-content-secondary">
-            Still deciding? The{' '}
-            <Link
-              to="/legal/risk"
-              className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
-            >
-              risk disclosure
-            </Link>{' '}
-            is worth five minutes before you automate anything.
-          </p>
         </div>
       </div>
     </section>

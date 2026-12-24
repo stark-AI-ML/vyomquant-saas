@@ -3,9 +3,11 @@
 import React, { useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Globe, Minus } from 'lucide-react'
+import { motion } from 'motion/react'
 
 import { publicBillingApi } from '../../api/modules/publicBilling'
 import { planOffersTrial, trialOfferCopy } from '../../lib/trialState'
+import { INDICATOR_SPRING } from './landingMotion'
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -546,7 +548,7 @@ export default function Pricing() {
   return (
     <section
       id="pricing"
-      className="border-t border-line-default/80 py-24 lg:py-32"
+      className="border-t border-line-default/80 py-16 lg:py-24"
       aria-label="Pricing"
     >
       <div className="section-container">
@@ -600,27 +602,49 @@ export default function Pricing() {
                 type="button"
                 onClick={() => setIsAnnual(false)}
                 aria-pressed={!isAnnual}
-                className={`rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`landing-press relative rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   !isAnnual
-                    ? 'bg-brand text-content-inverse shadow-panel'
+                    ? 'text-content-inverse'
                     : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
-                Monthly
+                {!isAnnual ? (
+                  <motion.span
+                    layoutId="pricing-period-pill"
+                    transition={INDICATOR_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-brand shadow-panel"
+                  />
+                ) : null}
+                <span className="relative">Monthly</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsAnnual(true)}
                 aria-pressed={isAnnual}
-                className={`rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`landing-press relative rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isAnnual
-                    ? 'bg-brand text-content-inverse shadow-panel'
+                    ? 'text-content-inverse'
                     : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
-                Annual
-                <span className="ml-2 rounded-md border border-status-profit/20 bg-status-profit-wash px-2 py-0.5 text-xs font-semibold text-status-profit">
-                  2 months free
+                {isAnnual ? (
+                  <motion.span
+                    layoutId="pricing-period-pill"
+                    transition={INDICATOR_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-brand shadow-panel"
+                  />
+                ) : null}
+                <span className="relative">
+                  Annual
+                  <span className={`ml-2 rounded-md border px-2 py-0.5 text-xs font-semibold ${
+                    isAnnual
+                      ? 'border-content-inverse/20 bg-content-inverse/15 text-content-inverse'
+                      : 'border-status-profit/20 bg-status-profit-wash text-status-profit'
+                  }`}>
+                    2 months free
+                  </span>
                 </span>
               </button>
 
@@ -699,7 +723,7 @@ export default function Pricing() {
                   }`}
                 >
                   {isRecommended ? (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-content-inverse shadow-panel">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-content-inverse shadow-panel">
                       Most Popular
                     </div>
                   ) : null}
