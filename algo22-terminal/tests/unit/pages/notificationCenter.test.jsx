@@ -43,11 +43,12 @@
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import NotificationCenter from '../../../src/components/NotificationCenter';
 import { api } from '../../../src/api';
+import { token } from '../../../src/design/tokens';
 
 vi.mock('../../../src/api', () => ({
   api: {
@@ -182,5 +183,85 @@ describe('Notification Center: the route renders, and says what the read returne
     mount();
 
     await waitFor(() => expect(screen.getByText('No Notifications')).toBeDefined());
+  });
+});
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/notifications.md). NT-1 fonts, NT-2 text contrast,
+  NT-3 no buttons nested inside the row's open button. No wording or logic changes.
+*/
+describe('Notification Center, Phase 4: fonts, contrast and no nested buttons', () => {
+  // Compared through the browser's own normalisation, so a change to the font stacks or
+  // variable names in design/tokens.js does not break these.
+  const norm = (prop, value) => {
+    const el = document.createElement('span');
+    el.style[prop] = value;
+    return el.style[prop];
+  };
+  const SANS = norm('fontFamily', token.font.sans);
+  const MONO = norm('fontFamily', token.font.mono);
+  const PRIMARY = norm('color', token.content.primary);
+  const SECONDARY = norm('color', token.content.secondary);
+  // Old enough that the row shows a date, not "3d ago".
+  const CREATED = '2020-01-15T10:00:00Z';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.notifications.markRead.mockResolvedValue({});
+    api.notifications.list.mockResolvedValue({
+      items: [
+        notification({ created_at: CREATED, exchange: 'binance' }),
+        notification({ id: 'n-2', title: 'Key rotated', message: 'The old key was revoked.', read: true, created_at: CREATED }),
+      ],
+      unread_count: 1,
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('NT-1: sets the category filters in sans, and the time and details in mono', async () => {
+    mount();
+    await screen.findByText('Drawdown stop armed on BTCUSDT');
+    expect(screen.getByRole('button', { name: 'Trade' }).style.fontFamily).toBe(SANS);
+    const [time] = screen.getAllByText(new Date(CREATED).toLocaleDateString());
+    expect(time.style.fontFamily).toBe(MONO);
+    expect(screen.getByText(/Venue: BINANCE/).style.fontFamily).toBe(MONO);
+  });
+
+  it('NT-2: sets the time and details in the readable secondary colour', async () => {
+    mount();
+    await screen.findByText('Drawdown stop armed on BTCUSDT');
+    const [time] = screen.getAllByText(new Date(CREATED).toLocaleDateString());
+    expect(time.style.color).toBe(SECONDARY);
+    expect(screen.getByText(/Venue: BINANCE/).parentElement.style.color).toBe(SECONDARY);
+  });
+
+  it('NT-2: keeps read and unread messages apart without the non-text muted colour', async () => {
+    mount();
+    const unread = await screen.findByText('The position cap was reached and the strategy was halted.');
+    expect(unread.style.color).toBe(PRIMARY);
+    expect(screen.getByText('The old key was revoked.').style.color).toBe(SECONDARY);
+  });
+
+  it('NT-3: opens from the text block, with Mark as read and Dismiss beside it, not inside it', async () => {
+    mount();
+    const title = await screen.findByText('Drawdown stop armed on BTCUSDT');
+    const open = title.closest('[role="button"]');
+    expect(open).not.toBeNull();
+    expect(within(open).queryAllByRole('button')).toHaveLength(0);
+    const markRead = screen.getByTitle('Mark as read');
+    expect(open.contains(markRead)).toBe(false);
+    fireEvent.click(open);
+    await waitFor(() => expect(api.notifications.markRead).toHaveBeenCalledWith('n-1'));
+  });
+
+  it('NT-3: names the open button by the title and describes it by the message, and opens on Enter', async () => {
+    mount();
+    const open = await screen.findByRole('button', { name: 'Drawdown stop armed on BTCUSDT' });
+    expect(open.getAttribute('aria-describedby')).toMatch(/-message .*-details$/);
+    fireEvent.keyDown(open, { key: 'Enter' });
+    await waitFor(() => expect(api.notifications.markRead).toHaveBeenCalledWith('n-1'));
   });
 });
