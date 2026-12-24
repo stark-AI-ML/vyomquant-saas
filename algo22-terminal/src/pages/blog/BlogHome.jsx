@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 
 import { activeCategories, publishedArticles } from '../../lib/blog/index.js';
 import { categoryBySlug, topicPath } from '../../lib/blog/categories.js';
-import { ArticleCard, BlogFooter, BlogNav, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import { ArticleCard, BlogFooter, BlogNav, Cover, SkipLink } from '../../components/blog/BlogChrome.jsx';
 import { blogHomeMetadata } from '../../seo/blogMetadata.js';
 import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import ArticleSearch from '../../components/blog/ArticleSearch.jsx';
@@ -39,6 +39,7 @@ function Featured({ article }) {
   return (
     <div className="vq-blog__featured">
       <div>
+        <Cover article={article} />
         <h2 className="vq-blog__featured-title">
           <Link to={`/blog/${article.slug}`}>{article.title}</Link>
         </h2>

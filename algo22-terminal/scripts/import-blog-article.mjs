@@ -46,13 +46,18 @@ if (!args.includes('--feed') || !feedSource) {
 }
 
 const files = fs.readdirSync(CONTENT_DIR).filter((name) => ARTICLE_FILE.test(name));
+const known = files.map((name) => [name, parseFrontmatter(fs.readFileSync(path.join(CONTENT_DIR, name), 'utf-8'), name)])
+  .filter(([, article]) => article !== null);
 const { article, refused } = nextArticle(await readFeed(feedSource), {
   today: new Date().toISOString().slice(0, 10),
   slugs: files.map(articleStem),
-  titles: files
-    .map((name) => parseFrontmatter(fs.readFileSync(path.join(CONTENT_DIR, name), 'utf-8'), name)?.title)
-    .filter(Boolean),
-  publicSlugs: publishedArticles().articles.map((known) => known.slug),
+  titles: known.map(([, article]) => article.title).filter(Boolean),
+  // Only a published article that came from the feed can be replaced from the feed. One that was
+  // written here, or withdrawn here with `draft: true`, stays as it is.
+  imported: Object.fromEntries(known
+    .filter(([name, article]) => name.endsWith('.md') && article.revision && article.draft === false)
+    .map(([, { slug, revision, publishedAt, title }]) => [slug, { revision: Number(revision), publishedAt, title }])),
+  publicSlugs: publishedArticles().articles.map(({ slug }) => slug),
 });
 
 for (const { slug, problems } of refused) {
@@ -63,9 +68,9 @@ for (const { slug, problems } of refused) {
 if (article === null) console.log('Nothing new to publish.');
 else if (args.includes('--dry-run')) console.log(article.source);
 else {
-  // `wx` fails if the file exists, so an article can never be overwritten.
-  fs.writeFileSync(path.join(CONTENT_DIR, article.filename), article.source, { flag: 'wx' });
-  console.log(`Wrote src/content/blog/${article.filename}`);
+  // `wx` fails if the file exists, so only an update can replace an article.
+  fs.writeFileSync(path.join(CONTENT_DIR, article.filename), article.source, { flag: article.updated ? 'w' : 'wx' });
+  console.log(`${article.updated ? 'Updated' : 'Wrote'} src/content/blog/${article.filename}`);
 }
 
 if (process.env.GITHUB_OUTPUT) {

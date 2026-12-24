@@ -24,13 +24,14 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 
 import { articleBySlug, relatedArticles } from '../../lib/blog/index.js';
 import { categoryBySlug, topicPath } from '../../lib/blog/categories.js';
+import { NEWS_CATEGORY } from '../../lib/blog/schema.js';
 import { authorByName } from '../../lib/blog/authors.js';
 import { blogArticleMetadata } from '../../seo/blogMetadata.js';
 import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import { activeTocId, extractToc, readingProgress } from '../../lib/blog/toc.js';
-import { ArticleCard, BlogFooter, BlogNav, Breadcrumbs, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import { ArticleCard, BlogFooter, BlogNav, Breadcrumbs, Cover, SkipLink } from '../../components/blog/BlogChrome.jsx';
 import ArticleSlides from '../../components/blog/ArticleSlides.jsx';
-import { mdxComponents } from '../../components/blog/mdxComponents.jsx';
+import { componentsFor } from '../../components/blog/mdxComponents.jsx';
 import '../../components/blog/blog.css';
 import 'katex/dist/katex.min.css';
 
@@ -55,12 +56,16 @@ function TocList({ entries, activeId, idPrefix }) {
   );
 }
 
-/** The reports a news article is based on. The only links to other sites an article can carry. */
-function Sources({ sources }) {
+/** What the article is based on. The only links to other sites an article can carry. */
+function Sources({ sources, news }) {
   return (
     <section className="vq-blog__sources" aria-labelledby="sources-heading">
       <h2 id="sources-heading">Sources</h2>
-      <p>This article summarises these reports. Follow the links for the original wording.</p>
+      <p>
+        {news
+          ? 'This article summarises these reports. Follow the links for the original wording.'
+          : 'Facts in this article were checked against these pages.'}
+      </p>
       <ul>
         {sources.map((source) => (
           <li key={source.url}>
@@ -124,6 +129,7 @@ export default function BlogArticle() {
     };
   }, [toc]);
 
+  const components = useMemo(() => (article === null ? {} : componentsFor(article)), [article]);
   const related = useMemo(() => (article === null ? [] : relatedArticles(article.slug, 3)), [article]);
 
   // An unknown or unpublished slug is not an error page of its own: it hands over to the
@@ -163,6 +169,7 @@ export default function BlogArticle() {
             </p>
             <h1>{article.title}</h1>
             <p className="vq-blog__excerpt">{article.excerpt}</p>
+            <Cover article={article} />
           </header>
 
           <div className="vq-blog__article-body">
@@ -195,11 +202,11 @@ export default function BlogArticle() {
 
               {article.slides && <ArticleSlides key={article.slug} slides={article.slides} />}
 
-              <article id="article-content" className="vq-blog__prose" ref={bodyRef}>
-                <Body components={mdxComponents} />
+              <article id="article-content" className="vq-blog__prose" ref={bodyRef} data-revision={article.revision}>
+                <Body components={components} />
               </article>
 
-              {article.sources && <Sources sources={article.sources} />}
+              {article.sources && <Sources sources={article.sources} news={article.category === NEWS_CATEGORY} />}
 
               <p className="vq-blog__card-meta" style={{ marginTop: '2rem' }}>
                 <a

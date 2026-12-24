@@ -133,7 +133,13 @@ jobs:
           # The output of the other job is checked again here, where it is about to be used.
           [[ "$SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "::error::invalid slug"; exit 1; }
           ARTICLE="src/content/blog/$SLUG.md"
-          [ ! -e "algo22-terminal/$ARTICLE" ] || { echo "::error::$ARTICLE already exists"; exit 1; }
+          # Only an article that came from Growth OS carries a revision, and only that kind is replaced.
+          DID=publish
+          if [ -e "algo22-terminal/$ARTICLE" ]; then
+            grep -qE '^revision: "[0-9]+"$' "algo22-terminal/$ARTICLE" \
+              || { echo "::error::$ARTICLE was not published from Growth OS"; exit 1; }
+            DID=update
+          fi
 
           gh run download "$GITHUB_RUN_ID" --name article --dir "$RUNNER_TEMP/article"
           # upload-artifact stores paths relative to the folder all of them share.
@@ -146,7 +152,7 @@ jobs:
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "content(blog): publish $SLUG" \
+          git commit -m "content(blog): $DID $SLUG" \
             -m "Approved in Growth OS and imported by 16 Publish Article."
           # Refused if main moved in the meantime. The next run starts again from the new main.
           git push origin HEAD:main

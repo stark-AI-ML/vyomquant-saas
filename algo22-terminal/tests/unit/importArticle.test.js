@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MIN_WORDS, nextArticle, prepareArticle } from '../../scripts/lib/importArticle.mjs';
 import { parseFrontmatter } from '../../scripts/lib/publishedArticles.mjs';
+import { drawFigure } from '../../src/lib/blog/figures.js';
 import { mdxPlugin } from '../../mdx.config.mjs';
 
 const PROSE = Array.from({ length: MIN_WORDS / 2 }, () => 'word').join(' ');
@@ -165,9 +166,93 @@ describe('slides and sources', () => {
     expect(problemsOf({ ...NEWS, sources })).toContain('source');
   });
 
-  it('are the only outside links: other categories carry none', () => {
-    expect(problemsOf({ sources: SOURCES })).toContain("'sources' is only for");
+  it('may support a guide too, where one is enough', () => {
+    expect(problemsOf({ sources: SOURCES.slice(1) })).toBe('');
+    expect(problemsOf({ sources: [] })).toContain('source');
+    expect(prepareArticle(entry({ sources: SOURCES }), context()).source).toContain('sources: [');
+  });
+
+  it('are the only outside links', () => {
     expect(problemsOf({ ...NEWS, body: `${BODY}\n[x](${SOURCES[1].url})\n` })).toContain('not a public page');
+  });
+});
+
+const FIGURES = [
+  { id: 'costs', kind: 'bars', title: 'What costs take', alt: 'Bars: $40 at [maker] fees and $100 at taker_fees', caption: 'More trades, more cost.', unit: '$', rows: [{ label: 'Maker', value: 40 }, { label: 'Taker', value: 100 }] },
+  { id: 'over-time', kind: 'line', title: 'Before and after costs', alt: 'Two lines that start together and separate', caption: 'The gap widens.', x: ['Jan', 'Feb'], rows: [{ label: 'Before', values: [0, 2] }, { label: 'After', values: [0, -1] }] },
+  { id: 'steps', kind: 'flow', title: 'Alert to order', alt: 'Three steps from an alert to an order', caption: 'In this order.', rows: [{ label: 'Alert' }, { label: 'Check', text: 'Limits' }, { label: 'Order' }] },
+  { id: 'ready', kind: 'decision', title: 'Is it ready?', alt: 'Two questions with what to do after a no', caption: 'Stop at a no.', end: 'Run it on paper', rows: [{ label: 'Costs in?', text: 'Add them' }, { label: 'Unseen data?', text: 'Split it' }] },
+];
+const WITH_FIGURES = `It costs $5.\n\n[[figure:costs]]\n\n${BODY}\n[[figure:over-time]]\n\n[[figure:steps]]\n\nThen $6.\n\n[[figure:ready]]\n`;
+const change = (i, over) => FIGURES.map((figure, n) => (n === i ? { ...figure, ...over } : figure));
+
+describe('figures', () => {
+  it('are placed where the body asks, beside escaped amounts, and read back unchanged', async () => {
+    const { problems, source } = prepareArticle(entry({ figures: FIGURES, body: WITH_FIGURES }), context());
+    expect(problems).toEqual([]);
+    expect(parseFrontmatter(source, 'x.md').figures).toEqual(FIGURES);
+    expect(source).toContain('It costs \\$5.\n\n![Bars: \\$40 at \\[maker\\] fees and \\$100 at taker\\_fees](#figure-costs)');
+    expect(source).toContain('Then \\$6.\n\n![Two questions with what to do after a no](#figure-ready)');
+    const { code } = await mdxPlugin().transform(source, '/x/fees-and-slippage.md');
+    expect(code).toContain('alt: "Bars: $40 at [maker] fees and $100 at taker_fees"');
+  });
+
+  it.each([
+    ['none', []],
+    ['an unknown kind', change(0, { kind: 'photo' })],
+    ['an address', change(0, { src: 'https://example.com/x.png' })],
+    ['no description', change(0, { alt: '' })],
+    ['markup', change(0, { title: 'Costs <script>' })],
+    ['a path as its name', change(0, { id: '../x' })],
+    ['a repeated name', change(1, { id: 'costs' })],
+    ['a negative bar', change(0, { rows: [{ label: 'a', value: -1 }, { label: 'b', value: 2 }] })],
+    ['a number as text', change(0, { rows: [{ label: 'a', value: '1' }, { label: 'b', value: 2 }] })],
+    ['only zeros', change(0, { rows: [{ label: 'a', value: 0 }, { label: 'b', value: 0 }] })],
+    ['a series of another length', change(1, { rows: [{ label: 'a', values: [1] }] })],
+    ['a source the article does not have', change(0, { source: 'CoinDesk' })],
+    ['a field of another kind', change(2, { unit: '$' })],
+    ['no last step', change(3, { end: undefined })],
+  ])('are refused with %s', (_, figures) => {
+    expect(problemsOf({ figures, body: WITH_FIGURES })).toMatch(/figure/);
+  });
+
+  it.each([
+    ['missing from the body', WITH_FIGURES.replace('[[figure:steps]]', '')],
+    ['placed twice', `${WITH_FIGURES}\n[[figure:steps]]\n`],
+    ['inside a sentence', WITH_FIGURES.replace('[[figure:steps]]', 'See [[figure:steps]] here.')],
+    ['unknown', `${WITH_FIGURES}\n[[figure:other]]\n`],
+  ])('are refused when %s', (_, body) => {
+    expect(problemsOf({ figures: FIGURES, body })).toMatch(/figure/);
+  });
+
+  it('say in the picture whether the numbers are examples', () => {
+    expect(drawFigure(FIGURES[0]).svg).toContain('Example figures');
+    expect(drawFigure({ ...FIGURES[0], source: 'CoinDesk' }).svg).toContain('Source: CoinDesk');
+    for (const figure of FIGURES) {
+      const { svg } = drawFigure({ ...figure, title: 'A & B "quoted"' });
+      const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      expect(parsed.querySelector('parsererror')).toBeNull();
+      expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+    }
+    expect(drawFigure(change(1, { rows: [{ label: 'Flat', values: [5, 5] }] })[1]).svg).not.toMatch(/NaN|Infinity/);
+  });
+});
+
+describe('a newer version of an article', () => {
+  const here = { slugs: ['fees-and-slippage'], titles: ['How fees and slippage add up'],
+    imported: { 'fees-and-slippage': { revision: 1, publishedAt: '2026-11-02', title: 'How fees and slippage add up' } } };
+
+  it('replaces it, keeps its first date and says when it changed', () => {
+    const { article } = nextArticle({ version: 1, articles: [entry({ revision: 2 })] }, context(here));
+    expect(article.updated).toBe(true);
+    expect(parseFrontmatter(article.source, 'x.md')).toMatchObject({ publishedAt: '2026-11-02', updatedAt: '2026-12-24', revision: '2' });
+  });
+
+  it('is ignored when it is not newer, or when the article was not published from the feed', () => {
+    const feed = (revision) => ({ version: 1, articles: [entry({ revision })] });
+    expect(nextArticle(feed(1), context(here)).article).toBeNull();
+    expect(nextArticle(feed(2), context({ ...here, imported: {} })).article).toBeNull();
+    expect(nextArticle(feed('2'), context({ slugs: [] })).refused).toHaveLength(1);
   });
 });
 

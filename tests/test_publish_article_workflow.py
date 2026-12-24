@@ -93,3 +93,7 @@ def test_an_article_commit_does_not_make_the_backend_look_stale(tmp_path, monkey
     assert freshness.latest_backend_commit("main") == site
     backend = commit("backend_app/main.py")
     assert freshness.latest_backend_commit("main") == backend
+
+
+def test_only_an_article_that_came_from_the_feed_is_replaced():
+    assert "was not published from Growth OS" in RUNS and '^revision: "[0-9]+"$' in RUNS

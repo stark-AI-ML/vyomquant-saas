@@ -178,6 +178,20 @@
   margin: 0; font-size: var(--blog-small); line-height: 1.55;
   color: var(--color-content-secondary);
 }
+/* The cover drawing, cropped to a strip so that it never pushes the text away. */
+.vq-blog__cover {
+  display: block; width: 100%; height: auto; aspect-ratio: 20 / 7; object-fit: cover; border-radius: 4px;
+}
+.vq-blog__card .vq-blog__cover { margin-bottom: .5rem; }
+.vq-blog__featured .vq-blog__cover { margin-bottom: 1.5rem; }
+.vq-blog__article-head .vq-blog__cover { margin-top: 1.5rem; }
+@media (min-width: 768px) {
+  .vq-blog__article-head .vq-blog__cover, .vq-blog__featured .vq-blog__cover { aspect-ratio: 4 / 1; }
+  .vq-blog__card--lead:has(> .vq-blog__cover) {
+    display: grid; grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr)); column-gap: 2rem;
+  }
+  .vq-blog__card--lead > .vq-blog__cover { grid-row: 1 / span 3; margin: 0; }
+}
 /* Metadata: category then reading time, separated by space and colour. No middle dots. */
 .vq-blog__card-meta { font-size: var(--blog-meta); display: flex; gap: .75rem; }
 .vq-blog__cat { color: var(--color-brand); text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }
@@ -350,6 +364,11 @@
 .vq-blog__prose figcaption {
   font-family: var(--font-sans); font-size: var(--blog-meta);
   color: var(--color-content-secondary); margin-top: .625rem;
+}
+
+/* A figure is drawn 520 wide. Larger than that, its labels would shout. */
+.vq-blog__prose figure img[src^='/assets/blog/'] {
+  width: 100%; max-width: 560px; border: 1px solid var(--color-line-default); border-radius: 4px;
 }
 
 /* Code: scrolls inside its own container so prose never does. */

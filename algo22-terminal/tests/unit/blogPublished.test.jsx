@@ -36,7 +36,16 @@ vi.mock('../../src/lib/blog/index.js', async (importOriginal) => {
     ],
   };
   const articles = [
-    make('fees', 'How fees add up', 'backtesting'), make('sizing', 'Sizing a position', 'risk-management'),
+    {
+      ...make('fees', 'How fees add up', 'backtesting'),
+      images: {
+        cover: { path: '/assets/blog/fees-cover.abc.svg', width: 1200, height: 420 },
+        figures: { costs: { path: '/assets/blog/fees-figure-costs.abc.svg', width: 520, height: 300, alt: 'Two bars, one twice the other', caption: 'Twice the trades, twice the cost.' } },
+      },
+      Component: ({ components: { p: P, img: Img } }) => (
+        <><h2 id="one">Section one</h2><P>Text around it.</P><P><Img src="#figure-costs" alt="short" /></P></>
+      ),
+    }, make('sizing', 'Sizing a position', 'risk-management'),
   ];
   return {
     ...real,
@@ -107,6 +116,18 @@ describe('the Blog link on the public pages', () => {
     status.published = false;
     show('/', <><Navbar /></>);
     expect(screen.queryByRole('link', { name: 'Blog' })).toBeNull();
+  });
+});
+
+describe('an article with figures', () => {
+  it('shows each picture with its size, description and caption, outside the paragraph', () => {
+    show('/blog/fees');
+    const picture = screen.getByRole('img', { name: 'Two bars, one twice the other' });
+    expect(picture.getAttribute('src')).toBe('/assets/blog/fees-figure-costs.abc.svg');
+    expect(picture.getAttribute('height')).toBe('300');
+    expect(picture.closest('figure').textContent).toBe('Twice the trades, twice the cost.');
+    expect(picture.closest('p')).toBeNull();
+    screen.getByText('Text around it.');
   });
 });
 
