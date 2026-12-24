@@ -279,3 +279,20 @@ describe('Support Center, Phase 4: fonts, contrast, card surface and one primary
     expect(primary.style.background).toBe(norm('background', token.brand.base));
   });
 });
+
+describe('Support Center, Phase 4 follow-up: the ticket row hover can show', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.support.getFaqs.mockResolvedValue({ faqs: [] });
+    api.support.getTickets.mockResolvedValue({ tickets: [ticket()] });
+  });
+  afterEach(() => cleanup());
+
+  it('draws the row border with classes, so the hover border is not outranked by inline style', async () => {
+    mount();
+    const row = await screen.findByRole('button', { name: 'Open ticket Binance key rejected on order routing' });
+    expect(row.style.border).toBe('');
+    expect(row.className).toContain('border-line-default');
+    expect(row.className).toContain('hover:border-brand/40');
+  });
+});

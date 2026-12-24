@@ -12,6 +12,7 @@ const admin = vi.hoisted(() => ({
 vi.mock('../../../src/api', () => ({ api: { payouts: { admin } }, isAuthenticated: () => false }));
 
 import AdminPayouts from '../../../src/pages/AdminPayouts';
+import { token } from '../../../src/design/tokens';
 
 const SETTINGS = {
   auto_enabled: false, hold_days: 14, min_payout_inr: 100, manual_approval_above_inr: 10000,
@@ -87,5 +88,35 @@ describe('AdminPayouts', () => {
     await waitFor(() => expect(admin.saveSettings).toHaveBeenCalledWith({
       hold_days: 21, min_payout_inr: 100, manual_approval_above_inr: 10000,
     }));
+  });
+});
+
+/** A style value as jsdom normalises it, so a token compares equal to what the page set. */
+const norm = (prop, value) => {
+  const el = document.createElement('span');
+  el.style[prop] = value;
+  return el.style[prop];
+};
+
+describe('AdminPayouts, Phase 4 follow-up: readable text and figures in mono', () => {
+  it('sets the date, user id, amount and bank reference in mono, the amount right-aligned', async () => {
+    admin.getQueue.mockResolvedValue({ payouts: [{ ...ROW, dispatch: { status: 'processed', utr: 'UTR77' } }] });
+    renderPage();
+    const row = await screen.findByTestId('payout-row-pay-1');
+    const [created, , user, amount, , , utr] = row.querySelectorAll('td');
+    for (const td of [created, user, amount, utr]) expect(td.style.fontFamily).toBe(norm('fontFamily', token.font.mono));
+    expect(amount.style.textAlign).toBe('right');
+    expect(utr.textContent).toBe('UTR77');
+  });
+
+  it('sets the header row and the FX line in the readable secondary colour, the FX line in sans', async () => {
+    admin.getQueue.mockResolvedValue({ payouts: [{ ...ROW, currency: 'USD', amount_minor: 1757, payout_status: 'completed',
+      dispatch: { status: 'processed', amount_minor: 147804, currency: 'INR', fx_rate: 84.12, utr: 'UTR1' } }] });
+    renderPage();
+    const table = await screen.findByTestId('admin-payout-queue');
+    expect(table.querySelector('thead tr').style.color).toBe('var(--color-content-secondary)');
+    const fx = screen.getByText(/^Sent /);
+    expect(fx.style.color).toBe('var(--color-content-secondary)');
+    expect(fx.style.fontFamily).toBe(norm('fontFamily', token.font.sans));
   });
 });

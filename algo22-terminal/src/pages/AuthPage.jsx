@@ -449,7 +449,7 @@ function StrengthRequirement({ met, children }) {
   return (
     <span
       className="inline-flex items-center gap-1"
-      style={{ color: met ? statusToken("ok").fg : token.content.muted }}
+      style={{ color: met ? statusToken("ok").fg : token.content.secondary }}
     >
       {met ? <Check size={10} aria-hidden="true" /> : <X size={10} aria-hidden="true" />}
       {children}
