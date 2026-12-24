@@ -13,8 +13,20 @@ the repository variable `BLOG_FEED_URL` is unset.
 
 ```json
 {"version": 1, "articles": [{"slug": "", "title": "", "description": "", "excerpt": "",
-  "category": "", "tags": [""], "body": "Markdown"}]}
+  "category": "", "tags": [""], "body": "Markdown",
+  "slides": [{"title": "", "text": ""}],
+  "sources": [{"publisher": "", "title": "", "url": "https://", "publishedAt": "2026-01-31"}]}]}
 ```
+
+`slides` is optional: three to eight cards of plain text, shown above the article. Each has a title
+and at least one of `text`, `value` (a large figure), `items` (a list) and `columns` (two short
+lists). They are part of the page's HTML, so nothing is hidden from a search engine or a screen reader.
+
+`sources` belongs to the category `market-news` and is required there: two to eight reports from at
+least two different sites. They are the only links to other sites an article can carry. The page
+lists them under the text and marks itself as a `NewsArticle` that cites them.
+
+`src/lib/blog/schema.js` holds the exact limits. Growth OS mirrors them, so change both together.
 
 The feed is untrusted. `algo22-terminal/scripts/lib/importArticle.mjs` holds the rules: 400 to 3000
 words, at least two `##` sections, no HTML, images or footnotes, and links only to our own public

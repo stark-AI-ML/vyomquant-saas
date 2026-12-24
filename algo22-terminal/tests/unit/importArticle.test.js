@@ -112,6 +112,65 @@ describe('a refused article', () => {
   });
 });
 
+const SLIDES = [
+  { title: 'Every trade has a price', text: 'A fee, plus the gap between the price you saw and the price you got.' },
+  { title: 'An example', value: '0.2%', text: 'Paid on the way in and on the way out: "small" adds up.' },
+  { title: 'What to check', items: ['The fee tier', 'The spread: at your size', 'Orders per week'] },
+  { title: 'Two tests', columns: [{ title: 'Without costs', items: ['Looks good'] }, { title: 'With costs', items: ['# Honest', 'true'] }] },
+];
+const SOURCES = [
+  { publisher: 'CoinDesk', title: 'Exchange "pauses" withdrawals: what we know', url: 'https://www.coindesk.com/markets/pause?a=1&b=[2]', publishedAt: '2026-12-23' },
+  { publisher: 'The Block', title: 'Exchange halts withdrawals', url: 'https://www.theblock.co/post/1' },
+];
+const NEWS = { category: 'market-news', sources: SOURCES };
+
+describe('slides and sources', () => {
+  it('reach the page exactly as sent, through both frontmatter readers', async () => {
+    const { problems, source } = prepareArticle(entry({ ...NEWS, slides: SLIDES }), context());
+    expect(problems).toEqual([]);
+    expect(parseFrontmatter(source, 'x.md')).toMatchObject({ slides: SLIDES, sources: SOURCES });
+    const { code } = await mdxPlugin().transform(source, '/x/fees-and-slippage.md');
+    // The other reader is the YAML parser of the build, whose result is an object literal.
+    const literal = code.slice(code.indexOf('frontmatter = ') + 14, code.indexOf('};\n', code.indexOf('frontmatter = ')) + 1);
+    expect(new Function(`return ${literal}`)()).toMatchObject({ slides: SLIDES, sources: SOURCES });
+  });
+
+  it.each([
+    ['too few slides', SLIDES.slice(0, 2)],
+    ['too many slides', Array.from({ length: 9 }, (_, i) => ({ title: `Slide ${i}`, text: 'x' }))],
+    ['a slide with only a title', [...SLIDES, { title: 'Nothing here' }]],
+    ['a repeated title', [...SLIDES, SLIDES[0]]],
+    ['an unknown field', [...SLIDES, { title: 'A picture', image: 'https://example.com/x.png' }]],
+    ['a field every object has', [...SLIDES, JSON.parse('{"title":"abc","__proto__":{"text":"x"}}')]],
+    ['markup', [...SLIDES, { title: 'Bold', text: '<b>x</b>' }]],
+    ['a line break', [...SLIDES, { title: 'Two lines', text: 'a\n---\ndraft: true' }]],
+    ['long text', [...SLIDES, { title: 'Long', text: 'x'.repeat(241) }]],
+    ['one column', [...SLIDES, { title: 'Half', columns: [{ title: 'a', items: ['b'] }] }]],
+    ['text instead of a list', 'slides'],
+    ['nothing', null],
+  ])('are refused for %s', (_, slides) => {
+    expect(problemsOf({ slides })).toContain('slide');
+  });
+
+  it.each([
+    ['no sources', undefined],
+    ['one source', SOURCES.slice(0, 1)],
+    ['two reports from one site', [SOURCES[0], { ...SOURCES[0], url: 'https://coindesk.com/other' }]],
+    ['a script address', [...SOURCES, { ...SOURCES[0], url: 'javascript:alert(1)' }]],
+    ['an unencrypted address', [...SOURCES, { ...SOURCES[0], url: 'http://example.com/' }]],
+    ['a sign-in in the address', [...SOURCES, { ...SOURCES[0], url: 'https://www.vyomquant.in@example.com/' }]],
+    ['a number for a host', [...SOURCES, { ...SOURCES[0], url: 'https://127.0.0.1/' }]],
+    ['an impossible date', [...SOURCES, { ...SOURCES[0], publishedAt: '2026-02-31' }]],
+  ])('make a news article refused for %s', (_, sources) => {
+    expect(problemsOf({ ...NEWS, sources })).toContain('source');
+  });
+
+  it('are the only outside links: other categories carry none', () => {
+    expect(problemsOf({ sources: SOURCES })).toContain("'sources' is only for");
+    expect(problemsOf({ ...NEWS, body: `${BODY}\n[x](${SOURCES[1].url})\n` })).toContain('not a public page');
+  });
+});
+
 describe('links it does accept', () => {
   it('are public pages, published articles and its own sections', () => {
     const body = `${BODY}\n[a](/features/backtesting) [b](https://www.vyomquant.in/security) [c](/blog/known) [d](#first)\n`;
