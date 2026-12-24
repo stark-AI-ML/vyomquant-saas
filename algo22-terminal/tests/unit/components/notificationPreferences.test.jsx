@@ -254,3 +254,22 @@ describe('PROFILE-REORG-01: notification preferences, in their new home', () => 
     await waitFor(() => expect(screen.queryByText('Email Notifications')).toBeNull());
   });
 });
+
+describe('Phase 4 (docs/redesign/inventory/notifications.md, NT-2): readable descriptions', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(userModule.userApi, 'getNotificationSettings').mockResolvedValue(storedSettings);
+  });
+  afterEach(() => cleanup());
+
+  it('sets the intro, the switch descriptions and the closing note in content-secondary, not muted', async () => {
+    render(<NotificationPreferences />);
+    const intro = await screen.findByText(/Notification Dispatch Preferences/i);
+    const description = screen.getByText('Real-time order fill alerts and position entries');
+    const note = screen.getByText(/Emergency halt, stop-loss/).closest('p');
+    for (const el of [intro, description, note]) {
+      expect(el.className).toContain('text-content-secondary');
+      expect(el.className).not.toContain('text-content-muted');
+    }
+  });
+});

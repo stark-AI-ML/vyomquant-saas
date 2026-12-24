@@ -37,7 +37,7 @@ Looked at and **not changed here**:
 |---|---|
 | NT-1 | The category filters move to `token.font.sans`. The category chip, the time (now with tabular figures) and the Strategy / Venue details use `token.font.mono`. |
 | NT-2 | The time, the details line and the empty-state sentence move to `content.secondary`. A notification's message is now `content.primary` when unread and `content.secondary` when read (was secondary and muted), so read and unread still differ. The three muted texts in the preferences panel move to `text-content-secondary`. |
-| NT-3 | The button role, tab stop and Enter/Space handling move from the whole row to its text block (title, message, details). "Mark as read" and "Dismiss" become its siblings. Clicking the text opens the notification as before; clicking the severity icon or the row's padding no longer does. The row loses its pointer cursor; the text block has it. |
+| NT-3 | The button role, tab stop and Enter/Space handling move from the whole row to its text block (title, message, details). "Mark as read" and "Dismiss" become its siblings. Clicking the text opens the notification as before; clicking the severity icon or the row's padding no longer does. The row loses its pointer cursor; the text block has it. The text block is named by the title (`aria-labelledby`) and described by the message and details (`aria-describedby`), so a screen reader announces the title, not every word in the block. No visible change. |
 
 ### Result of the mockup
 
