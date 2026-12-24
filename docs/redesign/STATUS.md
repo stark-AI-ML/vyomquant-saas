@@ -100,7 +100,12 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The selected Monthly/Annual toggle is outlined instead of brand-filled, with keyboard focus drawn outside it.
     - The receipt note no longer names an API endpoint (wording approved). Plan-card buttons are unchanged.
     - Audit: `inventory/billing.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: Profile, Support, Notifications, then download and blog. Profile uses a 20px inset (`p-5`), to look at there.
+  - [ ] Profile (PR open):
+    - Field labels, the @handle, access times and the payout panel's helper text are readable (were 2.77–3.2:1 in dark; access times 4.26:1 in light).
+    - Payout dates, amounts and bank references are mono, with amounts right-aligned; access times are mono.
+    - Audit: `inventory/profile.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+    - Follow-ups: Admin Payouts has the same muted text and sans figures (it does not use the panel); Security Logs sets its times in sans.
+  - Next, the brief's order: Support, Notifications, then download and blog.
 
 ## Decisions
 

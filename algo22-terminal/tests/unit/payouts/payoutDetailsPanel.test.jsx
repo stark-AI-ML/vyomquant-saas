@@ -1,6 +1,6 @@
 /** PAY-AUTO-01: the payout-details form sends only what the chosen method needs, and shows masked details back. */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 const payouts = vi.hoisted(() => ({
   getBeneficiary: vi.fn(),
@@ -119,5 +119,44 @@ describe('PayoutDetailsPanel', () => {
 
   it('formats minor units', () => {
     expect(formatMinor(175770, 'INR')).toMatch(/1,757\.70/);
+  });
+});
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/profile.md). Visual only: P-1 helper text and header
+  colour, P-2 figures in mono and amounts right-aligned. No payout logic or wording changes.
+*/
+describe('PayoutDetailsPanel, Phase 4: contrast and figures', () => {
+  const SECONDARY = 'var(--color-content-secondary)';
+
+  it('P-1: sets the helper text and the history header in the readable secondary colour', async () => {
+    payouts.getBeneficiary.mockResolvedValue(SAVED_BANK);
+    render(<PayoutDetailsPanel />);
+    const empty = await screen.findByText('No payouts yet.');
+    expect(empty.style.color).toBe(SECONDARY);
+    expect(screen.getByText(/paid here automatically each week/).style.color).toBe(SECONDARY);
+  });
+
+  it('P-2: sets dates, amounts and bank references in mono, amounts right-aligned, the FX line in sans', async () => {
+    payouts.getBeneficiary.mockResolvedValue(SAVED_BANK);
+    payouts.getHistory.mockResolvedValue({
+      payouts: [{ kind: 'referral', id: 'r1', amount_minor: 4000, currency: 'EUR', status: 'paid',
+        created_at: '2026-11-20T10:00:00Z', utr: 'UTR9', sent_amount_minor: 365000, sent_currency: 'INR',
+        fx_rate: 91.25, fx_rate_at: '2026-11-20T10:00:00Z' }],
+    });
+    render(<PayoutDetailsPanel />);
+    const table = await screen.findByTestId('payout-history');
+    expect(table.querySelector('thead tr').style.color).toBe(SECONDARY);
+    const header = within(table).getByText('Amount');
+    expect(header.style.textAlign).toBe('right');
+
+    const [date, , amount, , reference] = table.querySelectorAll('tbody td');
+    for (const cell of [date, amount, reference]) {
+      expect(cell.style.fontFamily).toMatch(/JetBrains Mono/);
+      expect(cell.style.fontVariantNumeric).toBe('tabular-nums');
+    }
+    expect(amount.style.textAlign).toBe('right');
+    expect(reference.textContent).toBe('UTR9');
+    expect(screen.getByTestId('payout-fx-r1').style.fontFamily).toMatch(/Inter/);
   });
 });
