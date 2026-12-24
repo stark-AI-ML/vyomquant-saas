@@ -19,7 +19,7 @@ import { Card } from '../ui/Card';
 import { token } from '../../design/tokens';
 
 const label = { color: token.content.secondary, fontSize: token.text.body, fontWeight: 600 };
-const muted = { color: token.content.muted, fontSize: token.text.body };
+const muted = { color: token.content.secondary, fontSize: token.text.body };
 const input = {
   background: token.surface.inset,
   color: token.content.primary,
@@ -30,6 +30,8 @@ const input = {
   width: '100%',
 };
 const cell = { padding: '6px 8px', borderTop: `1px solid ${token.line.default}`, textAlign: 'left' };
+// Dates, amounts and bank references are set in mono with tabular digits (Phase 4 plan Q4).
+const figure = { ...cell, fontFamily: token.font.mono, fontVariantNumeric: 'tabular-nums' };
 
 export const STATUS_TEXT = {
   scheduled: 'Scheduled',
@@ -241,27 +243,27 @@ export default function PayoutDetailsPanel() {
         <div style={{ overflowX: 'auto' }}>
           <table data-testid="payout-history" style={{ width: '100%', borderCollapse: 'collapse', fontSize: token.text.body }}>
             <thead>
-              <tr style={{ color: token.content.muted }}>
-                <th style={cell}>Date</th><th style={cell}>Type</th><th style={cell}>Amount</th>
+              <tr style={{ color: token.content.secondary }}>
+                <th style={cell}>Date</th><th style={cell}>Type</th><th style={{ ...cell, textAlign: 'right' }}>Amount</th>
                 <th style={cell}>Status</th><th style={cell}>Bank reference</th>
               </tr>
             </thead>
             <tbody>
               {history.items.map((p) => (
                 <tr key={`${p.kind}-${p.id}`}>
-                  <td style={cell}>{fmtDate(p.created_at)}</td>
+                  <td style={figure}>{fmtDate(p.created_at)}</td>
                   <td style={cell}>{KIND_TEXT[p.kind] ?? p.kind}</td>
-                  <td style={cell}>
+                  <td style={{ ...figure, textAlign: 'right' }}>
                     {formatMinor(p.amount_minor, p.currency)}
                     {p.sent_amount_minor != null && p.sent_currency && p.sent_currency !== p.currency && (
-                      <div style={muted} data-testid={`payout-fx-${p.id}`}>
+                      <div style={{ ...muted, fontFamily: token.font.sans }} data-testid={`payout-fx-${p.id}`}>
                         Sent {formatMinor(p.sent_amount_minor, p.sent_currency)}
                         {p.fx_rate ? ` at ${formatRate(p.fx_rate)} per ${p.currency}` : ''}
                       </div>
                     )}
                   </td>
                   <td style={cell}>{STATUS_TEXT[p.status] ?? p.status}</td>
-                  <td style={cell}>{p.utr || '—'}</td>
+                  <td style={figure}>{p.utr || '—'}</td>
                 </tr>
               ))}
             </tbody>
