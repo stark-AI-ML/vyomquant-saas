@@ -100,12 +100,23 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The selected Monthly/Annual toggle is outlined instead of brand-filled, with keyboard focus drawn outside it.
     - The receipt note no longer names an API endpoint (wording approved). Plan-card buttons are unchanged.
     - Audit: `inventory/billing.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Profile (PR open):
+  - [x] Profile (#662):
     - Field labels, the @handle, access times and the payout panel's helper text are readable (were 2.77–3.2:1 in dark; access times 4.26:1 in light).
     - Payout dates, amounts and bank references are mono, with amounts right-aligned; access times are mono.
     - Audit: `inventory/profile.md`. Checked with mock data shaped like the unit tests; real data is unverified.
     - Follow-ups: Admin Payouts has the same muted text and sans figures (it does not use the panel); Security Logs sets its times in sans.
-  - Next, the brief's order: Support, Notifications, then download and blog.
+  - [x] Support (#665):
+    - Prose (subjects, messages, buttons, labels) is in sans; ticket ids, times, codes and status chips use the mono token (was the browser's generic monospace throughout).
+    - Labels, times and counters are readable (were 3.01:1 in dark); cards sit on the panel surface, so the OPEN badge and Close Ticket pass.
+    - The empty state's Create New Ticket is outlined, leaving New Support Request as the one brand-filled action.
+    - Audit: `inventory/support.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+    - Follow-up: hovering a ticket row shows nothing (an existing bug).
+  - [ ] Notifications (PR open):
+    - Category filters are in sans; times, the category chip and the Strategy / Venue details use the mono token.
+    - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
+    - Each row's text block is its open button, with Mark as read and Dismiss beside it rather than nested inside (axe nested-interactive). Clicking the severity icon or the row's padding no longer opens a notification (approved).
+    - Audit: `inventory/notifications.md`. Checked with mock data shaped like the unit tests; real data is unverified.
+  - Next, the brief's order: download and blog.
 
 ## Decisions
 
@@ -115,6 +126,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 - 2026-12-23: Dashboard mockup approved as shown (D-1 to D-5). The light-theme status token change (D-3) was approved separately ("Include token change").
 - 2026-12-22: Legal pages mockup approved as shown (L-1 glow clip, L-2 review box on tokens, L-3 sans tabs).
 - 2026-12-24: Support mockup approved as shown (SP-1 prose in sans and IDs, times and chips in the mono token; SP-2 contrast on 11 text uses; SP-3 cards on the panel surface; SP-4 one brand-filled action in the empty state). Built in its own PR; audit in `inventory/support.md`. Follow-up: the ticket-row hover never shows (an existing bug). Real data is unverified.
+- 2026-12-24: Notifications mockup approved as shown (NT-1 filters in sans, times and IDs in the mono token; NT-2 contrast, unread messages brighter than read; NT-3 the row's text block is the open button, so Mark as read and Dismiss are no longer nested; clicking the icon or padding no longer opens). Built in its own PR; audit in `inventory/notifications.md`. Real data is unverified.
 - 2026-12-23: Billing mockup approved as shown (B-1 contrast on 15 text uses, B-2 outlined billing-cycle toggle). Receipt note reworded to the owner's chosen wording (B-3). Plan-card buttons stay as they are ("Leave as is"). Built in its own PR; audit in `inventory/billing.md`. Real data is unverified.
 - 2026-12-22: Sign-in pages mockup approved as shown (AU-1 to AU-6). The test edits were allowed: only the button-name lookups change. Also included: the reset page's button was `type="button"`, so a click did nothing; it now submits ("Include in auth PR").
 - 2026-12-22: Phase 4 plan approved. Q1: populated states come from a seeded account on a non-production environment (`TEST_BASE_URL` + `A11Y_STORAGE_STATE`), which the owner provides; until then populated states are reported unverified. Q2: keep the six phone read-only pages; no additions. Q3: group the small pages: Leaderboard + Copy Trading + TradingView alerts; reset/update password with auth; download + legal + blog. Q4: one brand-filled primary action per page, with selected filters and toggles using a selected style instead; prose in sans, monospace for figures, codes, IDs and timestamps. Q5: defects first (Paper Trading, then auth, then Legal's phone overflow), then the brief's order with Portfolio dropped and TradingView alerts grouped after Copy Trading.

@@ -434,7 +434,7 @@ function NotificationCenter() {
                   alignItems: 'center',
                   gap: 6,
                   fontSize: token.text.body /* was 11: control */,
-                  fontFamily: 'monospace',
+                  fontFamily: token.font.sans,
                   fontWeight: active ? 700 : 500,
                   transition: 'all 0.15s'
                 }}
@@ -526,7 +526,7 @@ function NotificationCenter() {
             <h3 style={{ color: token.content.primary, fontSize: token.text.title /* was 15: empty marker heading */, fontWeight: 700, marginBottom: 6 }}>
               {unreadOnly ? "No Unread Notifications" : "No Notifications"}
             </h3>
-            <p style={{ color: token.content.muted, fontSize: token.text.body /* was 13: sentence */, maxWidth: 380, margin: '0 auto' }}>
+            <p style={{ color: token.content.secondary, fontSize: token.text.body /* was 13: sentence */, maxWidth: 380, margin: '0 auto' }}>
               {searchQuery 
                 ? `No notifications matching "${searchQuery}".`
                 : selectedCategory === 'all'
@@ -540,29 +540,19 @@ function NotificationCenter() {
             const SeverityIcon = SEVERITY_ICONS[notification.severity] || SEVERITY_ICONS.info;
             const categoryConfig = CATEGORIES.find(c => c.id === notification.category);
             const isUnread = !notification.read;
+            // The open button is named by the title and described by the message and details,
+            // so a screen reader announces the title rather than every word in the block.
+            const domId = `notification-${String(notification.id).replace(/[^\w-]/g, '_')}`;
+            const hasDetails = Boolean(notification.strategy_id || notification.exchange || notification.metadata?.ticket_id);
             
             return (
               <div
                 key={notification.id}
-                // A pointer-only row cannot be opened without a mouse. It activates a
-                // notification, so it gets the button role, a tab stop and Enter/Space.
-                role="button"
-                tabIndex={0}
-                onClick={() => handleNotificationClick(notification)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-                    // Space scrolls the page by default, which would move the list out from
-                    // under the row just activated.
-                    event.preventDefault();
-                    handleNotificationClick(notification);
-                  }
-                }}
                 style={{
                   padding: '16px 20px',
                   borderBottom: idx < filteredNotifications.length - 1 ? `1px solid ${token.line.default}` : 'none',
                   background: isUnread ? `${alpha(token.brand.base, 3)}` : 'transparent',
                   borderLeft: `3px solid ${isUnread ? token.brand.base : 'transparent'}`,
-                  cursor: 'pointer',
                   transition: 'background 0.15s',
                 }}
               >
@@ -584,7 +574,27 @@ function NotificationCenter() {
                   </div>
 
                   {/* Content Area */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    // A pointer-only row cannot be opened without a mouse. Its text block opens
+                    // the notification, so it gets the button role, a tab stop and Enter/Space.
+                    // The role sits here, not on the whole row, so "Mark as read" and "Dismiss"
+                    // are its siblings rather than buttons nested inside a button (axe
+                    // nested-interactive), which screen readers cannot reach reliably.
+                    role="button"
+                    tabIndex={0}
+                    aria-labelledby={`${domId}-title`}
+                    aria-describedby={hasDetails ? `${domId}-message ${domId}-details` : `${domId}-message`}
+                    onClick={() => handleNotificationClick(notification)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+                        // Space scrolls the page by default, which would move the list out from
+                        // under the row just activated.
+                        event.preventDefault();
+                        handleNotificationClick(notification);
+                      }
+                    }}
+                    style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}
+                  >
                     <div style={{ 
                       display: 'flex', 
                       alignItems: 'center', 
@@ -593,7 +603,7 @@ function NotificationCenter() {
                       gap: 8
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ 
+                        <span id={`${domId}-title`} style={{ 
                           fontSize: 13.5, 
                           fontWeight: isUnread ? 700 : 600, 
                           color: isUnread ? token.content.primary : token.content.secondary,
@@ -607,7 +617,7 @@ function NotificationCenter() {
                           padding: '1px 6px',
                           borderRadius: 4,
                           fontWeight: 700,
-                          fontFamily: 'monospace',
+                          fontFamily: token.font.mono,
                           textTransform: 'uppercase'
                         }}>
                           {categoryConfig?.label || notification.category}
@@ -623,18 +633,18 @@ function NotificationCenter() {
                       </div>
                       <span style={{ 
                         fontSize: token.text.small /* was 11: row cell */, 
-                        color: token.content.muted, 
-                        fontFamily: 'monospace',
+                        color: token.content.secondary, 
+                        fontFamily: token.font.mono, fontVariantNumeric: 'tabular-nums',
                         flexShrink: 0
                       }}>
                         {formatTime(notification.created_at)}
                       </span>
                     </div>
                     
-                    <p style={{ 
+                    <p id={`${domId}-message`} style={{ 
                       margin: 0, 
                       fontSize: token.text.body /* was 13: sentence */, 
-                      color: isUnread ? token.content.secondary : token.content.muted,
+                      color: isUnread ? token.content.primary : token.content.secondary,
                       lineHeight: 1.45,
                       marginBottom: (notification.strategy_id || notification.exchange || notification.metadata?.ticket_id) ? 8 : 0
                     }}>
@@ -643,7 +653,7 @@ function NotificationCenter() {
 
                     {/* Metadata & Navigation Badges */}
                     {(notification.strategy_id || notification.exchange || notification.metadata?.ticket_id) && (
-                      <div style={{ display: 'flex', gap: 10, fontSize: token.text.small /* was 11: row cell */, color: token.content.muted, flexWrap: 'wrap' }}>
+                      <div id={`${domId}-details`} style={{ display: 'flex', gap: 10, fontSize: token.text.small /* was 11: row cell */, color: token.content.secondary, flexWrap: 'wrap' }}>
                         {notification.metadata?.ticket_id && (
                           <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: token.brand.base, fontWeight: 600 }}>
                             <HelpCircle size={11} />
@@ -651,12 +661,12 @@ function NotificationCenter() {
                           </span>
                         )}
                         {notification.strategy_id && (
-                          <span style={{ fontFamily: 'monospace' }}>
+                          <span style={{ fontFamily: token.font.mono }}>
                             Strategy: {notification.strategy_id.slice(0, 10)}...
                           </span>
                         )}
                         {notification.exchange && (
-                          <span style={{ fontFamily: 'monospace' }}>
+                          <span style={{ fontFamily: token.font.mono }}>
                             Venue: {notification.exchange.toUpperCase()}
                           </span>
                         )}

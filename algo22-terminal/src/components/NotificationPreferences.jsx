@@ -209,7 +209,7 @@ function NotificationSwitch({ label, description, icon: Icon, checked, onChange,
             />
           ) : null}
         </div>
-        <div className="text-body leading-snug text-content-muted">
+        <div className="text-body leading-snug text-content-secondary">
           {locked ? lockReason : description}
         </div>
       </div>
@@ -376,7 +376,7 @@ export function NotificationPreferences({ className }) {
       unavailable={{ reason: 'Your notification preferences cannot be read right now.' }}
       unauthorised={{ error: notif.error }}
     >
-      <p className="mb-3 text-body text-content-muted">
+      <p className="mb-3 text-body text-content-secondary">
         Notification Dispatch Preferences: trade execution, risk trigger, and account security
         alert dispatches
       </p>
@@ -519,7 +519,7 @@ export function NotificationPreferences({ className }) {
           say "global kill switch triggers" while the stop-loss and sign-in alerts are on the
           same floor. A sentence that under-claims is as misleading as one that over-claims:
           a customer reading it would reasonably conclude the other two were theirs to mute. */}
-      <p className="mt-3 flex items-start gap-1.5 text-body text-content-muted">
+      <p className="mt-3 flex items-start gap-1.5 text-body text-content-secondary">
         <Lock size={12} aria-hidden="true" className="mt-0.5 shrink-0" />
         <span>
           Emergency halt, stop-loss and new sign-in alerts cannot be disabled. The three
