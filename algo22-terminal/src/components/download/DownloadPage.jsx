@@ -160,7 +160,9 @@ export default function DownloadPage() {
                   <div className="text-xs text-content-secondary">No installation required. Run directly in your browser.</div>
                 </div>
               </div>
-              <Link to="/app" className="btn-ghost text-sm px-6 py-3 whitespace-nowrap">
+              {/* `border-line-strong`: `btn-ghost`'s own `line-default` border all but vanished
+                  on this tinted card (Phase 4 follow-up). This button only; `btn-ghost` is shared. */}
+              <Link to="/app" className="btn-ghost border-line-strong text-sm px-6 py-3 whitespace-nowrap">
                 Launch Web App <ArrowRight className="w-4 h-4 ml-1" />
               </Link>
             </div>

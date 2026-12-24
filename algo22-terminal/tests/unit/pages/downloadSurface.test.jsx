@@ -551,6 +551,12 @@ describe('Download page, Phase 4: one primary action and every installer line', 
     expect(launch.className).not.toContain('btn-primary');
   });
 
+  it('draws the Launch Web App outline in line-strong, so it shows on its tinted card (Phase 4 follow-up)', () => {
+    const { container } = renderPage();
+    const launch = [...container.querySelectorAll('a')].find((a) => a.textContent.includes('Launch Web App'));
+    expect(launch.className).toContain('border-line-strong');
+  });
+
   it('DL-2: carries the home band\'s same-account sentence word for word, with the same notes link', () => {
     const page = sentenceIn(renderPage().container);
     expect(page).toBeDefined();

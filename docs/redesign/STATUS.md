@@ -116,11 +116,12 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
     - Each row's text block is its open button, with Mark as read and Dismiss beside it rather than nested inside (axe nested-interactive). Clicking the severity icon or the row's padding no longer opens a notification (approved).
     - Audit: `inventory/notifications.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - [ ] Download and blog (PR open):
+  - [x] Download and blog (#669):
     - `/download`: Launch Web App is outlined, leaving the download as the one brand-filled action; the home band's same-account sentence and release-notes link are added word for word.
     - Blog: timestamps, counts and meta text are readable (were 4.46:1); a literal `\n` in `blog.css` that disabled the product band's padding rule is fixed.
     - Audit: `inventory/download-blog.md`. Static pages; the only article is the draft fixture, which only the dev server serves.
-  - Phase 4's page list is done once this merges. Open follow-ups are listed under each page above.
+  - Phase 4's page list is done. Open follow-ups are listed under each page above; the owner asked for all of them (2026-12-24), in follow-up batches A and B and this outline change.
+  - Follow-up: Launch Web App's outline on `/download` uses `line-strong` (that button only; `btn-ghost` is shared). It is still low contrast on the dark card (about 1.6:1, was 1.3:1), which WCAG accepts for a button border because the label identifies the control.
 
 ## Decisions
 
