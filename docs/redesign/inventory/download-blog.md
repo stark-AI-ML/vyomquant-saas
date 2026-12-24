@@ -22,6 +22,7 @@ No API calls, so no fixtures are needed. Wording is unchanged except where noted
 
 Looked at and **not changed here**:
 - **Both Linux tabs are badged "Recommended"** on a Linux machine. That comes from `tab.id.startsWith('linux')`, which is logic, not styling. A follow-up, if wanted.
+- **A wide formula on a phone.** At 320px a KaTeX display formula scrolls sideways but cannot take keyboard focus (axe `scrollable-region-focusable`). Only the draft fixture, served by the dev server alone, has one. A follow-up for the MDX renderer, which already handles code blocks this way.
 - **The search placeholder** keeps muted; placeholder text conventionally sits below body contrast.
 - **The blog's layout, type scale and serif**, which are documented and deliberate.
 - No overflow on any route; one h1 each. (One `/blog` probe row reported no h1. That was a page-load timing artifact and did not recur.)
@@ -32,7 +33,7 @@ Looked at and **not changed here**:
 |---|---|
 | DL-1 | "Launch Web App" moves from `btn-primary` to the existing `btn-ghost` (outlined). The download button stays the one brand-filled action. Same label and link. |
 | DL-2 | The band's sentence and link are added word for word below the download panel, in sans (`text-sm`, `content-secondary`). This closes the STATUS Q2 follow-up's last missing line. Shrinking the home page band remains a separate decision. |
-| BL-1 | The 11 text rules move to `--color-content-secondary`; the placeholder keeps muted. In the design-system doc, "Timestamps, counts" moves to `--color-content-secondary`, with a note on why. |
+| BL-1 | The 11 text rules move to `--color-content-secondary`, except the breadcrumb's current page, which moves to `--color-content-primary` so it still stands apart from the crumb links (which are secondary); the placeholder keeps muted. In the design-system doc, "Timestamps, counts" moves to `--color-content-secondary`, with a note on why. |
 | BL-2 | The literal `\n` becomes a real line break, so the product-band rule applies. |
 
 ### Result of the mockup

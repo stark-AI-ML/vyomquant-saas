@@ -22,7 +22,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 - [x] `inventory/landing.md` and `phase1-plan.md` written (2026-12-17).
 - [x] Plan questions answered (2026-12-17): Q1 by PR #573; Q2, Q3 and Q4 approved ("Accept your proposals").
 - [x] Phase 1a implemented: 11 bands, still D9 graph, F1 (footer mojibake), F2 (no trailing order), F3 (banner on phones), D2 (first visit dark). Verification is in the PR body.
-- [ ] Q2 follow-up: `/download` must carry every install warning and checksum line before the download band can shrink on `/`. Until then the band stays whole.
+- [x] Q2 follow-up: `/download` must carry every install warning and checksum line before the download band can shrink on `/`. Phase 4 (download and blog, DL-2) added the band's last missing line, the same-account sentence with the release-notes-and-checksums link, word for word. Shrinking the band on `/` is still a separate decision; until it is taken, the band stays whole.
 - [x] Phase 1a merged (PR #575, 2026-12-17).
 - [x] Phase 2, step 1: ADR-0008 and the steering exception merged (PR #576, 2026-12-17).
 - [x] Phase 2, step 2: the self-wiring graph merged (PR #577, 2026-12-17).
@@ -111,17 +111,22 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The empty state's Create New Ticket is outlined, leaving New Support Request as the one brand-filled action.
     - Audit: `inventory/support.md`. Checked with mock data shaped like the unit tests; real data is unverified.
     - Follow-up: hovering a ticket row shows nothing (an existing bug).
-  - [ ] Notifications (PR open):
+  - [x] Notifications (#667):
     - Category filters are in sans; times, the category chip and the Strategy / Venue details use the mono token.
     - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
     - Each row's text block is its open button, with Mark as read and Dismiss beside it rather than nested inside (axe nested-interactive). Clicking the severity icon or the row's padding no longer opens a notification (approved).
     - Audit: `inventory/notifications.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: download and blog.
+  - [ ] Download and blog (PR open):
+    - `/download`: Launch Web App is outlined, leaving the download as the one brand-filled action; the home band's same-account sentence and release-notes link are added word for word.
+    - Blog: timestamps, counts and meta text are readable (were 4.46:1); a literal `\n` in `blog.css` that disabled the product band's padding rule is fixed.
+    - Audit: `inventory/download-blog.md`. Static pages; the only article is the draft fixture, which only the dev server serves.
+  - Phase 4's page list is done once this merges. Open follow-ups are listed under each page above.
 
 ## Decisions
 
 - 2026-12-17: Phase 3 plan approved as proposed. Q1: Leaderboard and Copy Trading go under Practise & Discover after Marketplace; TradingView alerts go under Build & Test after Backtester. Q2: keep the 768px gate for now; lifting it for read-only pages is revisited in Phase 4. Q3: add keyboard "add block". Q4: keep the on-canvas zoom controls and remove the toolbar's duplicate zoom in, zoom out and fit. Q5: Paper Trading's chip becomes "PRICE STREAM DISCONNECTED". Q6: scroll fix first, then 3a, 3c, 3b, 3d, then the rest of 3e.
 - 2026-12-22: Phase 3e (rest) approved and built: twelve sidebar entries (Q1), a keyboard-focus label on the icon rail, Notifications on `ds/PageHeader`, one font for page titles, and the Paper Trading pill reads "PRICE STREAM DISCONNECTED" / "PRICE STREAM CONNECTED" (Q5). The nav-contract tables and `.kiro` design §6.3 / Requirement 2.1 now list the twelve ("Approve all four"). `/app/tradingview` is now gated below the 768px floor like other unlisted pages; it used to inherit read-only phone access through Strategies. Merged (PR #610).
+- 2026-12-24: Download and blog mockup approved as shown (DL-1 Launch Web App outlined, leaving the download as the one brand-filled action; DL-2 the home band's same-account sentence and notes link added to `/download` word for word; BL-1 the blog's timestamps, counts and meta text move from muted (4.46:1) to content-secondary, with the blog design system's colour table changed to match; BL-2 a literal `\n` in `blog.css` fixed, so the product band's padding rule applies). Built in its own PR; audit in `inventory/download-blog.md`. Follow-ups: both Linux tabs are badged Recommended on Linux; a wide KaTeX formula cannot take keyboard focus at 320px.
 - 2026-12-23: Strategies mockup approved as shown (S-1 to S-3, SD-1 to SD-5). The tab strip wraps at every width.
 - 2026-12-23: Dashboard mockup approved as shown (D-1 to D-5). The light-theme status token change (D-3) was approved separately ("Include token change").
 - 2026-12-22: Legal pages mockup approved as shown (L-1 glow clip, L-2 review box on tokens, L-3 sans tabs).

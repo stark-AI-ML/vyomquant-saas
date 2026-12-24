@@ -183,7 +183,7 @@ Semantic tokens only. A component never writes a hex value.
 | Subtle internal dividers | `--color-line-subtle` |
 | Body text, headlines | `--color-content-primary` |
 | Excerpts, captions, metadata | `--color-content-secondary` |
-| Timestamps, counts | `--color-content-muted` |
+| Timestamps, counts | `--color-content-secondary` (was `--color-content-muted`, which measures 4.46:1 on the blog's background, under AA; muted is kept for the search placeholder only) |
 | Links, active ToC, accent rule | `--color-brand` |
 | Link hover | `--color-brand-hover` |
 | Risk callout | `--color-status-warning` + `--color-status-warning-wash` |
