@@ -2243,7 +2243,7 @@ def _risk_inputs() -> Tuple[Port, ...]:
             required=False,
             description=(
                 "Optional per-bar stop-loss distance as a fraction of entry price "
-                "(0.02 = 2%). Can only tighten the strategy's configured stop."
+                "(0.02 = 2%). Can only tighten the strategy's configured stop." + _BACKTEST_ONLY
             ),
         ),
         _port(
@@ -2252,7 +2252,7 @@ def _risk_inputs() -> Tuple[Port, ...]:
             required=False,
             description=(
                 "Optional per-bar take-profit distance as a fraction of entry price "
-                "(0.04 = 4%). Capped at 1000%."
+                "(0.04 = 4%). Capped at 1000%." + _BACKTEST_ONLY
             ),
         ),
         _port(
@@ -2383,6 +2383,13 @@ def _market_actions() -> Tuple[BlockSpec, ...]:
     )
 
 
+#: LIVE-STOP-01: on every block whose order type a deployed strategy refuses, and on the two
+#: risk inputs only the backtester applies. Remove with the refusal in
+#: ``deployment_binding.assert_live_strategy_can_exit``.
+_NOT_PLACED = " Not available in deployed strategies yet: no order is placed, and live deployment is refused."
+_BACKTEST_ONLY = " Backtests only: a deployed strategy does not apply it, and live deployment is refused."
+
+
 def _limit_actions() -> Tuple[BlockSpec, ...]:
     common: Tuple[ParamSpec, ...] = (
         _quantity_type_param(),
@@ -2398,7 +2405,7 @@ def _limit_actions() -> Tuple[BlockSpec, ...]:
         _action_spec(
             "action_buy_limit",
             "Buy (limit)",
-            "Rest a buy order at your price when the signal fires.",
+            "Rest a buy order at your price when the signal fires." + _NOT_PLACED,
             "limit",
             common,
             side="buy",
@@ -2407,7 +2414,7 @@ def _limit_actions() -> Tuple[BlockSpec, ...]:
         _action_spec(
             "action_sell_limit",
             "Sell (limit)",
-            "Rest a sell order at your price when the signal fires.",
+            "Rest a sell order at your price when the signal fires." + _NOT_PLACED,
             "limit",
             common,
             side="sell",
@@ -2422,7 +2429,7 @@ def _stop_market_actions() -> Tuple[BlockSpec, ...]:
             "action_stop_market",
             "Stop (market)",
             "Exit at market once price reaches the trigger. Defaults to reduce-only so a "
-            "protective stop cannot open new exposure.",
+            "protective stop cannot open new exposure." + _NOT_PLACED,
             "stop_market",
             (
                 _quantity_type_param(),
@@ -2443,7 +2450,8 @@ def _stop_limit_actions() -> Tuple[BlockSpec, ...]:
         _action_spec(
             "action_stop_limit",
             "Stop (limit)",
-            "Place a limit order once price reaches the trigger. Defaults to reduce-only.",
+            "Place a limit order once price reaches the trigger. Defaults to reduce-only."
+            + _NOT_PLACED,
             "stop_limit",
             (
                 _quantity_type_param(),
@@ -2466,7 +2474,8 @@ def _take_profit_market_actions() -> Tuple[BlockSpec, ...]:
         _action_spec(
             "action_take_profit_market",
             "Take profit (market)",
-            "Exit at market once price reaches the profit trigger. Defaults to reduce-only.",
+            "Exit at market once price reaches the profit trigger. Defaults to reduce-only."
+            + _NOT_PLACED,
             "take_profit_market",
             (
                 _quantity_type_param(),
@@ -2488,7 +2497,7 @@ def _take_profit_limit_actions() -> Tuple[BlockSpec, ...]:
             "action_take_profit_limit",
             "Take profit (limit)",
             "Place a limit order once price reaches the profit trigger. Defaults to "
-            "reduce-only.",
+            "reduce-only." + _NOT_PLACED,
             "take_profit_limit",
             (
                 _quantity_type_param(),

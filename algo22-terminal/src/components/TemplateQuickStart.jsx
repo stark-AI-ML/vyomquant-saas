@@ -249,10 +249,12 @@ export function TemplateQuickStart({ onCreated, onOpenStrategy, className = "" }
                 />
               </div>
               <p className="text-small text-content-secondary">
-                Risk per trade: {Math.round((selected.risk?.position_size_pct ?? 0) * 100)}% of equity,
-                stop loss {Math.round((selected.risk?.stop_loss_pct ?? 0) * 1000) / 10}%, take profit{" "}
-                {Math.round((selected.risk?.take_profit_pct ?? 0) * 1000) / 10}%. You can change any of it
-                in the builder afterwards.
+                {/* LIVE-STOP-01: only the backtester reads the stop and target. */}
+                Each entry uses {Math.round((selected.risk?.position_size_pct ?? 0) * 100)}% of equity.
+                The backtest also applies a {Math.round((selected.risk?.stop_loss_pct ?? 0) * 1000) / 10}%
+                stop loss and a {Math.round((selected.risk?.take_profit_pct ?? 0) * 1000) / 10}% take
+                profit. Once deployed, on paper or live, the strategy has neither: it exits only on
+                the rule above, so its results can differ from the backtest.
               </p>
               <CommandButton
                 intent="primary"
