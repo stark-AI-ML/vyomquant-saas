@@ -23,7 +23,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 
 import { articleBySlug, relatedArticles } from '../../lib/blog/index.js';
-import { categoryBySlug } from '../../lib/blog/categories.js';
+import { categoryBySlug, topicPath } from '../../lib/blog/categories.js';
 import { authorByName } from '../../lib/blog/authors.js';
 import { blogArticleMetadata } from '../../seo/blogMetadata.js';
 import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
@@ -128,14 +128,14 @@ export default function BlogArticle() {
           <Breadcrumbs
             trail={[
               { label: 'Research', href: '/blog' },
-              { label: categoryName, href: `/blog/category/${article.category}` },
+              { label: categoryName, href: topicPath(article.category) },
               { label: article.title },
             ]}
           />
 
           <header className="vq-blog__article-head">
             <p className="vq-blog__card-meta">
-              <Link className="vq-blog__cat" to={`/blog/category/${article.category}`}>{categoryName}</Link>
+              <Link className="vq-blog__cat" to={topicPath(article.category)}>{categoryName}</Link>
               <span className="vq-blog__time">{article.readingTime} min read</span>
               {article.draft && <span className="vq-blog__time">Draft — not published</span>}
             </p>

@@ -293,10 +293,10 @@ describe('the category registry', () => {
     expect(categoryBySlug(undefined)).toBeNull();
   });
 
-  it('promotes no category while nothing is published', () => {
-    // The brief forbids promoting an empty category as a destination. With an archive of
-    // one draft, the correct active set is empty -- and that is asserted, not assumed.
-    expect(activeCategories()).toEqual([]);
+  it('promotes only categories that have something published', () => {
+    // The brief forbids promoting an empty category as a destination.
+    expect(activeCategories().map((c) => c.slug).sort())
+      .toEqual([...new Set(publishedArticles().map((a) => a.category))].sort());
   });
 });
 

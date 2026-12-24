@@ -12,6 +12,8 @@ on:
         value: ${{ jobs.build-push.outputs.image_digest }}
   push:
     branches: [main, master]
+  # `16 Publish Article` starts this for an article's commit, which a push event does not cover.
+  workflow_dispatch:
 
 # Serialise builds per ref so the downstream deploy workflows are also serialised.
 # cancel-in-progress is FALSE on purpose: 03-deploy.yml fails closed if no ECR

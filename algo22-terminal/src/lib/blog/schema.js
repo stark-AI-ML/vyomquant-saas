@@ -1,7 +1,7 @@
 /**
  * src/lib/blog/schema.js — what an article's frontmatter must contain, and why.
  *
- * THIS FILE IS A GATE, NOT A TYPE HINT. `validateArticle` is run over every `.mdx` file by
+ * THIS FILE IS A GATE, NOT A TYPE HINT. `validateArticle` is run over every article file by
  * `tests/unit/blogContent.test.js`, so a malformed article fails the suite rather than
  * rendering a page with an empty `<title>` or a canonical pointing at nothing.
  *
@@ -12,6 +12,18 @@
  * (sitemap, RSS, search index, related articles, prerender) reads `publishedArticles()`,
  * never the raw list.
  */
+
+/**
+ * An article is `.mdx` (written here, may use components) or `.md` (published from Growth OS by
+ * `scripts/import-blog-article.mjs`). MDX reads `.md` as plain Markdown: no JSX, no expressions,
+ * no imports, so text written by a model can never run as code.
+ */
+export const ARTICLE_FILE = /\.mdx?$/;
+
+/** The slug a file name stands for. */
+export function articleStem(filename) {
+  return filename.replace(/^.*[/\\]/, '').replace(ARTICLE_FILE, '');
+}
 
 /** Words per minute used for the reading-time estimate. */
 export const WORDS_PER_MINUTE = 225;
@@ -69,7 +81,7 @@ export function isIsoDate(value) {
  * readers skim code fastest. Frontmatter, import statements and JSX tags are stripped for
  * the same reason: they are not prose.
  *
- * @param {string} source raw `.mdx` file contents
+ * @param {string} source raw article file contents
  * @returns {number} whole minutes, minimum 1
  */
 export function readingTimeFor(source) {
@@ -147,7 +159,7 @@ export function validateArticle(frontmatter, context = {}) {
   }
 
   if (context.filename && typeof frontmatter.slug === 'string') {
-    const stem = context.filename.replace(/^.*[/\\]/, '').replace(/\.mdx$/, '');
+    const stem = articleStem(context.filename);
     if (stem !== frontmatter.slug) {
       problems.push(`${where}slug '${frontmatter.slug}' does not match filename stem '${stem}'`);
     }

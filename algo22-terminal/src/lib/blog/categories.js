@@ -99,4 +99,15 @@ export function categoryBySlug(slug) {
   return BY_SLUG.get(slug) ?? null;
 }
 
-export default { CATEGORIES, CATEGORY_SLUGS, categoryBySlug };
+/** The part of `/blog` that lists articles, and where a topic link lands. */
+export const TOPIC_SECTION_ID = 'find';
+
+/**
+ * Where a topic link goes: the blog page, filtered. Not `/blog/category/<slug>`, which the edge
+ * answers with a 404 on a direct visit, and which with one article in it is a thin page.
+ */
+export function topicPath(slug) {
+  return `/blog?topic=${slug}#${TOPIC_SECTION_ID}`;
+}
+
+export default { CATEGORIES, CATEGORY_SLUGS, categoryBySlug, topicPath };

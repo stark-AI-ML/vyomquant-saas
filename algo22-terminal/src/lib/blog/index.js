@@ -27,10 +27,10 @@
 
 import { CATEGORY_SLUGS, categoryBySlug } from './categories.js';
 import { AUTHOR_NAMES } from './authors.js';
-import { readingTimeFor, validateArticle } from './schema.js';
+import { articleStem, readingTimeFor, validateArticle } from './schema.js';
 
-const MODULES = import.meta.glob('../../content/blog/*.mdx', { eager: true });
-const SOURCES = import.meta.glob('../../content/blog/*.mdx', {
+const MODULES = import.meta.glob('../../content/blog/*.{md,mdx}', { eager: true });
+const SOURCES = import.meta.glob('../../content/blog/*.{md,mdx}', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -64,7 +64,7 @@ function build() {
       // Kept in the list with draft:true so the validator reports it instead of this file
       // throwing during a render. A broken article must fail a test, not a page.
       articles.push({
-        slug: filename.replace(/^.*[/\\]/, '').replace(/\.mdx$/, ''),
+        slug: articleStem(filename),
         filename,
         draft: true,
         malformed: true,

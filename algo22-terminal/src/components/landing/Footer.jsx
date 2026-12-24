@@ -52,6 +52,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { Globe, MonitorDown } from 'lucide-react'
+import { HAS_PUBLISHED_ARTICLES } from 'virtual:blog-status'
 
 // LEGAL-01: the risk paragraph is single-sourced rather than literal JSX here,
 // and the cookie control makes the Privacy Policy's withdrawal promise real.
@@ -108,6 +109,8 @@ const COLUMNS = [
     heading: 'Company',
     links: [
       { label: 'About', to: '/about' },
+      // Only once there is an article to read.
+      ...(HAS_PUBLISHED_ARTICLES ? [{ label: 'Blog', to: '/blog' }] : []),
       { label: 'Privacy Policy', to: '/legal/privacy' },
       { label: 'Terms of Service', to: '/legal/terms' },
       { label: 'Risk Disclosure', to: '/legal/risk' },

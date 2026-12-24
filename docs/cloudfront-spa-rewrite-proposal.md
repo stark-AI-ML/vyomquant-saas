@@ -171,14 +171,15 @@ change that satisfies the prerequisite.
 
 **Flip it only in the change that:**
 
-1. publishes at least one article. `prerender.mjs`, the sitemap and the deploy check then pick up
+1. follows the publication of at least one article. `prerender.mjs`, the sitemap and the deploy check then pick up
    `/blog` and the article by themselves,
 2. runs `npm run prerender` and confirms `dist/blog/index.html` and each
    `dist/blog/<slug>/index.html` exist and are non-empty,
 3. verifies those objects are present in `s3://vyomquant-frontend/` after the sync.
-4. gives `/blog/category/<slug>` a route too. `blogDocumentFor` handles articles only, so category
-   pages would be 404s. Until then `spaRewriteFunction.test.js` and `prerenderedHtml.test.js` fail as
-   soon as an article is published, and the second one stops the deploy.
+
+`/blog/category/<slug>` needs no route here. It stays a 404 and nothing links to it: topic links go
+to `/blog?topic=<slug>`, and the edge function never sees a query string as part of the address.
+The order of the steps for the first article is in `docs/seo/BLOG-PUBLISHING.md`.
 
 The prefix rule itself stays fully tested while the flag is off: the suite forces
 `BLOG_PRERENDERED` to true in an isolated evaluation and drives `blogDocumentFor` /

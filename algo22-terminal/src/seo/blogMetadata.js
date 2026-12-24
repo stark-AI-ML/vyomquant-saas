@@ -2,8 +2,8 @@
  * Head metadata for the blog, built from frontmatter. Applied by `usePageMetadata`.
  *
  * An empty blog, a draft and a topic page are all `noindex` with no canonical. Topic pages stay that
- * way after publication for now: they are not prerendered, and the edge function answers
- * `/blog/category/*` with a 404 once blog routing is on.
+ * way after publication: nothing links to them (`topicPath` filters `/blog` instead), they are not
+ * prerendered, and the edge function answers `/blog/category/*` with a 404.
  */
 
 import { authorByName } from '../lib/blog/authors.js';

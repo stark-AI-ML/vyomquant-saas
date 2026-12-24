@@ -13,18 +13,31 @@
  * `aria-live="polite"` on the result count is what makes this usable without sight: typing
  * changes a list the user cannot see, so the count has to be announced. `polite` rather than
  * `assertive` so it waits for a pause in typing instead of interrupting every keystroke.
+ *
+ * THE TOPIC IS IN THE ADDRESS (`/blog?topic=backtesting`), which is what every topic link on the
+ * blog points at. An unknown topic in the address is ignored.
  */
 
 import { useId, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { searchArticles, searchIndex } from '../../lib/blog/index.js';
-import { categoryBySlug } from '../../lib/blog/categories.js';
+import { categoryBySlug, TOPIC_SECTION_ID } from '../../lib/blog/categories.js';
+import { useHashScroll } from '../landing/sectionLinks.js';
 import { ArticleCard } from './BlogChrome.jsx';
 
 export default function ArticleSearch({ categories }) {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const topic = params.get('topic');
+  const category = categories.some((entry) => entry.slug === topic) ? topic : null;
+  const setCategory = (slug) => setParams(slug === null ? {} : { topic: slug }, {
+    replace: true, preventScrollReset: true,
+  });
   const inputId = useId();
+
+  // Topic links end in `#find`, which is this section, below the featured article.
+  useHashScroll();
 
   const index = useMemo(() => searchIndex(), []);
 
@@ -36,7 +49,11 @@ export default function ArticleSearch({ categories }) {
   const filtered = query.trim() !== '' || category !== null;
 
   return (
-    <section className="vq-blog__section" aria-labelledby="search-heading">
+    <section
+      id={TOPIC_SECTION_ID}
+      className="vq-blog__section"
+      aria-labelledby="search-heading"
+    >
       <div className="vq-blog__section-head">
         <h2 id="search-heading">Find research</h2>
       </div>
@@ -70,7 +87,7 @@ export default function ArticleSearch({ categories }) {
               type="button"
               className="vq-blog__btn"
               aria-pressed={category === entry.slug}
-              onClick={() => setCategory((current) => (current === entry.slug ? null : entry.slug))}
+              onClick={() => setCategory(category === entry.slug ? null : entry.slug)}
             >
               {entry.name}
             </button>

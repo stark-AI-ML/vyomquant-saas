@@ -1,0 +1,182 @@
+# 16-publish-article.yml: publish the next article approved in Growth OS.
+#
+# Growth OS lists its approved articles on a public, read-only feed. This workflow reads that feed,
+# so no key to this repository exists anywhere outside it. One article per run becomes one Markdown
+# file and one commit on main, and then goes through the same gates and the same deploy as a merge.
+# Set-up, the first article, and how to stop or withdraw: docs/seo/BLOG-PUBLISHING.md.
+#
+# OFF until the repository variable BLOG_FEED_URL is set. Deleting the variable turns it off again.
+#
+# TWO JOBS ON PURPOSE. `prepare` runs the build and the tests and can write nothing. `publish` can
+# write to main and runs no package code: it accepts only the files listed in it.
+
+name: 16 Publish Article
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check the next article and stop before publishing it.'
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-article
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Fetch and check the next article
+    if: ${{ vars.BLOG_FEED_URL != '' && github.ref == 'refs/heads/main' }}
+    # The same release as the other browser jobs. tests/test_browser_workflows_pin_the_runner.py.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      slug: ${{ steps.import.outputs.slug }}
+    defaults:
+      run:
+        working-directory: ./algo22-terminal
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'algo22-terminal/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Import the next article
+        id: import
+        env:
+          BLOG_FEED_URL: ${{ vars.BLOG_FEED_URL }}
+        run: node scripts/import-blog-article.mjs --feed "$BLOG_FEED_URL"
+
+      - name: Update the sitemap, the feeds and llms.txt
+        if: steps.import.outputs.slug != ''
+        run: |
+          node scripts/generate-sitemap.mjs
+          node scripts/generate-rss.mjs
+          node scripts/generate-llms.mjs
+
+      # What the gates will check, checked before the commit exists: an article that breaks main
+      # would hold up every other release.
+      - name: Build
+        if: steps.import.outputs.slug != ''
+        env:
+          NODE_ENV: production
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: placeholder
+          VITE_API_URL: http://localhost:9223
+        run: npm run build
+
+      - name: Unit tests
+        if: steps.import.outputs.slug != ''
+        run: npx vitest --run
+
+      - name: Install chromium for prerendering
+        if: steps.import.outputs.slug != ''
+        run: npx playwright install --with-deps chromium
+
+      - name: Prerender and check the documents
+        if: steps.import.outputs.slug != ''
+        run: |
+          npm run prerender
+          npx vitest --run tests/unit/prerenderedHtml.test.js tests/unit/htmlPayload.test.js
+          node scripts/validate-seo.mjs
+          for f in $(node scripts/list-blog-documents.mjs); do test -s "dist/$f"; done
+
+      - name: Hand the files to the publish job
+        if: steps.import.outputs.slug != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: article
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            algo22-terminal/src/content/blog/${{ steps.import.outputs.slug }}.md
+            algo22-terminal/public/sitemap.xml
+            algo22-terminal/public/feed.xml
+            algo22-terminal/public/atom.xml
+            algo22-terminal/public/llms.txt
+
+  publish:
+    name: Commit it and start the release
+    needs: prepare
+    if: ${{ needs.prepare.outputs.slug != '' && !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLUG: ${{ needs.prepare.outputs.slug }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Commit the article
+        run: |
+          set -euo pipefail
+          # The output of the other job is checked again here, where it is about to be used.
+          [[ "$SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "::error::invalid slug"; exit 1; }
+          ARTICLE="src/content/blog/$SLUG.md"
+          [ ! -e "algo22-terminal/$ARTICLE" ] || { echo "::error::$ARTICLE already exists"; exit 1; }
+
+          gh run download "$GITHUB_RUN_ID" --name article --dir "$RUNNER_TEMP/article"
+          # upload-artifact stores paths relative to the folder all of them share.
+          for f in "$ARTICLE" public/sitemap.xml public/feed.xml public/atom.xml public/llms.txt; do
+            from="$RUNNER_TEMP/article/$f"
+            if [ ! -f "$from" ] || [ -L "$from" ]; then echo "::error::$f is missing"; exit 1; fi
+            install -m 644 "$from" "algo22-terminal/$f"
+            git add "algo22-terminal/$f"
+          done
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "content(blog): publish $SLUG" \
+            -m "Approved in Growth OS and imported by 16 Publish Article."
+          # Refused if main moved in the meantime. The next run starts again from the new main.
+          git push origin HEAD:main
+
+      # A push made with this token starts no workflow, but a dispatch does. These are the five
+      # that scripts/require_tests_passed.py requires, on the commit just pushed.
+      - name: Start the gates and the deploy
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse HEAD)
+          GATES="01-pr-check 02-build 05-security 11-layout 14-a11y"
+          for gate in $GATES; do gh workflow run "$gate.yml" --ref main; done
+          # The deploy refuses a commit whose gates have no run yet, so wait until all five exist.
+          for _ in $(seq 1 30); do
+            sleep 10
+            READY=0
+            for gate in $GATES; do
+              N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$gate.yml/runs?head_sha=$SHA&per_page=1" --jq .total_count)
+              [ "$N" -gt 0 ] && READY=$((READY + 1))
+            done
+            [ "$READY" -eq 5 ] && break
+          done
+          if [ "$READY" -ne 5 ]; then
+            # Somebody merged first: their own push started the gates and the deploy.
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$SHA" ]; then
+              echo "main has moved on; the newer commit's release includes this article."
+              exit 0
+            fi
+            echo "::error::only $READY of 5 gates started for $SHA. Run 06 Frontend Deploy once they have."
+            exit 1
+          fi
+          gh workflow run 06-frontend-deploy.yml --ref main
+          echo "Published $SLUG as $SHA. 06 Frontend Deploy waits for the gates." >> "$GITHUB_STEP_SUMMARY"
