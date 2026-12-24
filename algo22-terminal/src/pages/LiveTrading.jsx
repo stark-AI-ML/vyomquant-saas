@@ -1319,11 +1319,11 @@ const LIVE_ENVIRONMENT = "live";
  * than being shown as an unordered string.
  */
 const DEPLOYMENT_COLUMNS = Object.freeze([
-  Object.freeze({ key: "deployment_id", header: "Deployment", format: "text", priority: 1 }),
+  Object.freeze({ key: "deployment_id", header: "Deployment", format: "text", priority: 1, mono: true }),
   Object.freeze({ key: "status", header: "Status", format: "text", priority: 1 }),
   Object.freeze({ key: "environment", header: "Environment", format: "text", priority: 1 }),
-  Object.freeze({ key: "worker", header: "Worker", format: "text", priority: 2 }),
-  Object.freeze({ key: "started_at", header: "Started", format: "timestamp", priority: 2 }),
+  Object.freeze({ key: "worker", header: "Worker", format: "text", priority: 2, mono: true }),
+  Object.freeze({ key: "started_at", header: "Started", format: "timestamp", priority: 2, mono: true }),
   Object.freeze({ key: "health", header: "Health", format: "text", priority: 2 }),
 ]);
 

@@ -174,8 +174,9 @@ Read from production on 2026-12-23, read-only.
 1. **Venues.** Orders can be routed to six: Binance, Bybit, OKX, Coinbase, Kraken and KuCoin. The
    first three have a test environment and a withdrawal-permission check. None has completed
    production certification.
-2. **Live trading** is on for the platform, places real orders, and is granted per account by an
-   operator. The pages say so.
+2. **Live trading** is on for the platform and places real orders. (Corrected 2026-12-24: this said it
+   is granted per account by an operator. The deploy policy `LIVE_TRADING_POLICY_ENV` opens it to
+   every account whose plan includes it, and production runs that way. The pages now say so.)
 3. **Screenshots:** still unanswered. The strategy builder page renders the builder's own cards and
    connection check instead (`BuilderShowcase`).
 4. **`/pricing`:** still unanswered, so not built.
@@ -198,7 +199,20 @@ and both documents now describe that.
 - The alert URL was built from the request's Host, which behind CloudFront is the load balancer's.
   TradingView could not have reached it. It now uses `FRONTEND_URL`.
 
-**Still to write:** `/features/automated-trading` and `/methodology`.
+**Automated trading, written.** What shaped the copy:
+
+- Only market-type signals place orders (`EXECUTABLE_ORDER_TYPES`). Stop, take-profit and limit blocks
+  are refused when they fire, although `assert_live_strategy_can_exit` accepts a stop as an exit. The
+  page tells the reader to write exits as conditions. On 2026-12-24 no deployment in production,
+  running or finished, used one of those blocks.
+- A strategy that stops after repeated errors is marked failed and nobody is notified. The error count
+  is never reset while it runs.
+- Pause and stop leave the position open, and pause blocks exits.
+
+**Open:** Terms §4 still says live trading must be enabled by us for each account. That is a legal
+document with its own version, so it is left for the owner.
+
+**Still to write:** `/methodology`.
 
 ## 8. `llms.txt`
 

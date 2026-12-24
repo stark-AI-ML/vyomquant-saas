@@ -160,7 +160,7 @@ export default function DownloadPage() {
                   <div className="text-xs text-content-secondary">No installation required. Run directly in your browser.</div>
                 </div>
               </div>
-              <Link to="/app" className="btn-primary text-sm px-6 py-3 whitespace-nowrap">
+              <Link to="/app" className="btn-ghost text-sm px-6 py-3 whitespace-nowrap">
                 Launch Web App <ArrowRight className="w-4 h-4 ml-1" />
               </Link>
             </div>
@@ -193,6 +193,21 @@ export default function DownloadPage() {
                 <PlatformArtifact key={platform} platform={platform} />
               ))}
             </div>
+
+            {/* The same sentence the home page's download band carries, word for word, so this
+                page holds every installer line the band does (STATUS: Q2 follow-up). */}
+            <p className="mb-8 text-sm leading-relaxed text-content-secondary">
+              The desktop terminals connect to the same account, strategies and history —
+              nothing you build in the browser needs rebuilding. Verify any download against
+              its SHA-256 above, or read the{' '}
+              <a
+                href={DESKTOP_RELEASE.notesUrl}
+                className="underline decoration-dotted hover:text-content-primary"
+              >
+                full release notes and checksums
+              </a>
+              .
+            </p>
 
             {/* Grid for Release Notes & System Requirements */}
             <div className="grid lg:grid-cols-2 gap-6">

@@ -1839,7 +1839,7 @@ export default function Billing() {
       : plans.state;
 
   return (
-    <div className="flex-1 overflow-y-auto p-5">
+    <div className="flex-1 overflow-y-auto p-6">
       {/* fontSize: the page <h1> and its subtitle are `ds/PageHeader`'s own steps
           (--text-page and --text-body) rather than this page's. */}
       <PageHeader

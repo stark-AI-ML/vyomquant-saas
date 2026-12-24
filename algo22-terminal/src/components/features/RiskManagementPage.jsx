@@ -122,7 +122,8 @@ export default function RiskManagementPage() {
       >
         <Statements items={PAPER_ONLY} />
         <p className="mt-10 leading-relaxed text-content-secondary">
-          For live trading, set the portfolio limits above yourself.
+          For live trading, set the portfolio limits above yourself, and see{' '}
+          <TextLink to="/features/automated-trading">what a live strategy does when something fails</TextLink>.
         </p>
       </Band>
 

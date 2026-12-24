@@ -880,3 +880,27 @@ describe('Phase 4 (trade history) — the expand column and header casing', () =
     }
   });
 });
+
+describe('DataTable `mono` column option (Phase 4 follow-up)', () => {
+  it('sets a mono text column in the mono face, left-aligned, and leaves its header and other columns alone', () => {
+    render(
+      <DataTable
+        caption="Mono test"
+        columns={[
+          { key: 'id', header: 'ID', format: 'text', mono: true },
+          { key: 'name', header: 'Name', format: 'text' },
+        ]}
+        rows={[{ id: 'dep-1', name: 'Alpha' }]}
+        getRowId={(row) => row.id}
+      />,
+    );
+    const [id] = cellsOf('id');
+    const [name] = cellsOf('name');
+    expect(id.className).toContain('font-mono');
+    expect(id.className).toContain('tabular-nums');
+    expect(id.className).toContain('text-left');
+    expect(name.className).not.toContain('font-mono');
+    const header = screen.getByRole('columnheader', { name: 'ID' });
+    expect(header.className).not.toContain('font-mono');
+  });
+});
