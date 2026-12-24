@@ -53,7 +53,9 @@ const PUBLIC_PAGES = [
   '/features/backtesting',
   '/features/strategy-builder',
   '/features/paper-trading',
+  '/features/risk-management',
   '/integrations/exchanges',
+  '/integrations/tradingview',
   '/security',
   '/about',
   '/legal/terms',
@@ -223,7 +225,7 @@ module.exports = {
         {
           // Everything else, bounded by the heaviest: `/download` at 214,944 bytes, 109,396 of
           // them script.
-          matchingUrlPattern: '/(download|legal/[a-z]+|features/(backtesting|paper-trading)|integrations/exchanges|security|about)$',
+          matchingUrlPattern: '/(download|legal/[a-z]+|features/(backtesting|paper-trading|risk-management)|integrations/(exchanges|tradingview)|security|about)$',
           aggregationMethod: 'median',
           assertions: {
             ...SHARED_ASSERTIONS,

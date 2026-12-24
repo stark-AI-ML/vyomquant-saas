@@ -15,8 +15,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import AboutPage from '../../src/components/features/AboutPage';
 import ExchangesPage from '../../src/components/features/ExchangesPage';
 import PaperTradingPage from '../../src/components/features/PaperTradingPage';
+import RiskManagementPage from '../../src/components/features/RiskManagementPage';
 import SecurityPage from '../../src/components/features/SecurityPage';
 import StrategyBuilderPage from '../../src/components/features/StrategyBuilderPage';
+import TradingViewPage from '../../src/components/features/TradingViewPage';
 import { EXCHANGES } from '../../src/components/features/exchangeFacts';
 import { SITEMAP_PAGES, canonicalPathFor } from '../../src/seo/canonical.js';
 
@@ -26,7 +28,9 @@ const backend = (file) => fs.readFileSync(path.join(ROOT, '../backend_app', file
 const PAGES = {
   '/features/strategy-builder': StrategyBuilderPage,
   '/features/paper-trading': PaperTradingPage,
+  '/features/risk-management': RiskManagementPage,
   '/integrations/exchanges': ExchangesPage,
+  '/integrations/tradingview': TradingViewPage,
   '/security': SecurityPage,
   '/about': AboutPage,
 };
@@ -108,6 +112,57 @@ describe('paper trading facts', () => {
     expect(container.textContent).toContain(`a ${percent(rate('FEE'))} fee`);
     expect(container.textContent).toContain(`${percent(rate('SLIPPAGE'))} slippage`);
     expect(container.textContent).toContain(`at most ${percent(rate('PARTICIPATION'))} of it`);
+  });
+});
+
+describe('TradingView facts', () => {
+  const source = backend('backend/tradingview.py');
+  const constant = (name) => Number(new RegExp(`^${name} = (\\d+)`, 'm').exec(source)[1]);
+  const text = () => mount(TradingViewPage).container.textContent;
+
+  it('quotes the limits the receiver applies', () => {
+    const page = text();
+    expect(page).toContain(`more than ${constant('MAX_ALERT_AGE_SECONDS')} seconds`);
+    expect(page).toContain(`within ${constant('SEEN_TTL_SECONDS') / 3600} hours`);
+    expect(page).toContain(`(${constant('DEFAULT_ENTRY_PCT')}% unless`);
+  });
+
+  it('shows a message the receiver accepts, and says sell closes the position', () => {
+    const { container } = mount(TradingViewPage);
+    const message = JSON.parse(container.querySelector('pre').textContent);
+    expect(Object.keys(message).sort()).toEqual(['action', 'id', 'symbol']);
+    for (const [word, decision] of [['buy', 'BUY'], ['sell', 'CLOSE'], ['exit', 'CLOSE']]) {
+      expect(source).toContain(`"${word}": "${decision}"`);
+    }
+    expect(container.textContent).toContain('closes the whole position');
+  });
+
+  it('claims no link with TradingView', () => {
+    expect(text()).toContain('not affiliated with or endorsed by TradingView');
+  });
+});
+
+describe('risk management facts', () => {
+  const text = () => mount(RiskManagementPage).container.textContent;
+
+  it('quotes the paper guards, and says they are paper only', () => {
+    const paper = backend('backend/paper_trading_service.py');
+    const number = (file, pattern) => Number(pattern.exec(file)[1]);
+    const page = text();
+    const drawdown = number(backend('core/risk_manager.py'), /^ {4}max_drawdown: float = ([\d.]+)/m);
+    expect(page).toContain(`more than ${drawdown * 100}% below its peak`);
+    expect(page).toContain(`after ${number(paper, /^CONSECUTIVE_LOSS_LIMIT = (\d+)/m)} losing trades`);
+    expect(page).toContain(`more than ${number(paper, /^CAPITAL_UTILIZATION_LIMIT_PCT = ([\d.]+)/m) * 100}% of the paper`);
+    expect(page).toContain('They do not protect a live account');
+  });
+
+  it('names every portfolio limit there is', () => {
+    const fields = backend('backend/portfolio_risk.py').match(/^LIMIT_FIELDS[^(]*\(([^)]*)\)/m)[1].match(/"\w+"/g);
+    expect(fields).toEqual(['"max_total_exposure_usd"', '"max_daily_loss_usd"', '"max_asset_concentration_pct"']);
+  });
+
+  it('says the emergency stop blocks exits and closes nothing', () => {
+    expect(text()).toContain('It does not close your positions, and it blocks exits too.');
   });
 });
 

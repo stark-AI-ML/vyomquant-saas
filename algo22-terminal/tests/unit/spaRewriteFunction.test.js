@@ -892,8 +892,7 @@ describe('product pages', () => {
   it('answers 404 for a well-formed slug that has not been written', () => {
     for (const uri of [
       '/features/automated-trading',
-      '/features/risk-management',
-      '/integrations/tradingview',
+      '/methodology',
       '/pricing',
     ]) {
       const out = route(uri);

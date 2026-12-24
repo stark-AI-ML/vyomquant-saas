@@ -66,7 +66,17 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.vyomquant.in/features/risk-management</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.vyomquant.in/integrations/exchanges</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.vyomquant.in/integrations/tradingview</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

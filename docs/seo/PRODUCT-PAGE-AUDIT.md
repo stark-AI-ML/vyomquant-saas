@@ -189,8 +189,16 @@ set, so keys for Coinbase, Kraken and KuCoin are stored with a warning, as is a 
 key whose check fails. The Exchange Manager shows that warning when the key is saved. `/security`
 and both documents now describe that.
 
-**Still to write:** `/features/automated-trading`, `/features/risk-management`,
-`/integrations/tradingview` and `/methodology`.
+**Risk management and TradingView, written.** Three facts shaped the copy:
+
+- The drawdown lock, losing-run and capital-use guards read paper tables only, so the page says they
+  do not protect a live account. The home page said a drawdown breach halts every strategy; it now
+  describes the portfolio limits, which do cover live.
+- The emergency stop refuses every order, exits included, and closes nothing. The page says so.
+- The alert URL was built from the request's Host, which behind CloudFront is the load balancer's.
+  TradingView could not have reached it. It now uses `FRONTEND_URL`.
+
+**Still to write:** `/features/automated-trading` and `/methodology`.
 
 ## 8. `llms.txt`
 
