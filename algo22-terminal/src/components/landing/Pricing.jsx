@@ -108,7 +108,7 @@ const PLANS = [
       'Everything in Free',
       'Automated strategy deployment',
       'Multi-exchange connectivity',
-      'Drawdown protection & risk controls',
+      'Portfolio risk limits',
       'Execution monitoring',
       'Subscribe to 3 marketplace strategies',
     ],
