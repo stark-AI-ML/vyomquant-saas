@@ -22,7 +22,7 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
 - [x] `inventory/landing.md` and `phase1-plan.md` written (2026-12-17).
 - [x] Plan questions answered (2026-12-17): Q1 by PR #573; Q2, Q3 and Q4 approved ("Accept your proposals").
 - [x] Phase 1a implemented: 11 bands, still D9 graph, F1 (footer mojibake), F2 (no trailing order), F3 (banner on phones), D2 (first visit dark). Verification is in the PR body.
-- [ ] Q2 follow-up: `/download` must carry every install warning and checksum line before the download band can shrink on `/`. Until then the band stays whole.
+- [x] Q2 follow-up: `/download` must carry every install warning and checksum line before the download band can shrink on `/`. Phase 4 (download and blog, DL-2) added the band's last missing line, the same-account sentence with the release-notes-and-checksums link, word for word. Shrinking the band on `/` is still a separate decision; until it is taken, the band stays whole.
 - [x] Phase 1a merged (PR #575, 2026-12-17).
 - [x] Phase 2, step 1: ADR-0008 and the steering exception merged (PR #576, 2026-12-17).
 - [x] Phase 2, step 2: the self-wiring graph merged (PR #577, 2026-12-17).
@@ -111,12 +111,16 @@ Read this first when resuming. Each phase gets one branch and one PR. The owner 
     - The empty state's Create New Ticket is outlined, leaving New Support Request as the one brand-filled action.
     - Audit: `inventory/support.md`. Checked with mock data shaped like the unit tests; real data is unverified.
     - Follow-up: hovering a ticket row shows nothing (an existing bug).
-  - [ ] Notifications (PR open):
+  - [x] Notifications (#667):
     - Category filters are in sans; times, the category chip and the Strategy / Venue details use the mono token.
     - Times, details, read messages, the empty-state line and the preferences panel's descriptions are readable (were 2.86–3.2:1 in dark); unread messages are brighter than read ones.
     - Each row's text block is its open button, with Mark as read and Dismiss beside it rather than nested inside (axe nested-interactive). Clicking the severity icon or the row's padding no longer opens a notification (approved).
     - Audit: `inventory/notifications.md`. Checked with mock data shaped like the unit tests; real data is unverified.
-  - Next, the brief's order: download and blog.
+  - [ ] Download and blog (PR open):
+    - `/download`: Launch Web App is outlined, leaving the download as the one brand-filled action; the home band's same-account sentence and release-notes link are added word for word.
+    - Blog: timestamps, counts and meta text are readable (were 4.46:1); a literal `\n` in `blog.css` that disabled the product band's padding rule is fixed.
+    - Audit: `inventory/download-blog.md`. Static pages; the only article is the draft fixture, which only the dev server serves.
+  - Phase 4's page list is done once this merges. Open follow-ups are listed under each page above.
 
 ## Decisions
 

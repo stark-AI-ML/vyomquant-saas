@@ -60,6 +60,11 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/CodeQL
           sudo docker image prune --all --force || true
 
+      # CI-DOCKER-02: pull the base image with retry first (public.ecr.aws throttles
+      # anonymous pulls per runner IP); see scripts/ci/pull_base_images.sh.
+      - name: Pull base images (retry on throttling)
+        run: scripts/ci/pull_base_images.sh Dockerfile
+
       - name: Build Docker image for scanning
         run: docker build -t trading-platform:scan -f Dockerfile .
 

@@ -118,7 +118,8 @@ export default function PaperTradingPage() {
         <p className="mt-10 leading-relaxed text-content-secondary">
           Paper trading comes after a{' '}
           <TextLink to="/features/backtesting">backtest with costs included</TextLink> and before any
-          decision about real money. Live trading is a separate step that we enable per account. See{' '}
+          decision about real money. Going live is a separate step with its own checks. See{' '}
+          <TextLink to="/features/automated-trading">how automated trading works</TextLink>,{' '}
           <TextLink to="/integrations/exchanges">supported exchanges</TextLink> and the{' '}
           <TextLink to="/legal/risk">risk disclosure</TextLink>.
         </p>

@@ -528,3 +528,38 @@ describe('a platform with no published artifact still reports its reason', () =>
     vi.doUnmock('../../../src/design/desktopReleases');
   });
 });
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/download-blog.md). DL-1: one brand-filled action.
+  DL-2: the page carries the home band's closing sentence, word for word (STATUS Q2 follow-up).
+*/
+describe('Download page, Phase 4: one primary action and every installer line', () => {
+  afterEach(() => cleanup());
+
+  const sentenceIn = (container) => {
+    const p = [...container.querySelectorAll('p')].find((el) =>
+      el.textContent.includes('connect to the same account'),
+    );
+    return p;
+  };
+  const words = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+
+  it('DL-1: draws Launch Web App outlined, so the download is the one brand-filled action', () => {
+    const { container } = renderPage();
+    const launch = [...container.querySelectorAll('a')].find((a) => a.textContent.includes('Launch Web App'));
+    expect(launch.className).toContain('btn-ghost');
+    expect(launch.className).not.toContain('btn-primary');
+  });
+
+  it('DL-2: carries the home band\'s same-account sentence word for word, with the same notes link', () => {
+    const page = sentenceIn(renderPage().container);
+    expect(page).toBeDefined();
+    const pageText = words(page);
+    const pageHref = page.querySelector('a').getAttribute('href');
+    cleanup();
+    const band = sentenceIn(renderSection().container);
+    expect(pageText).toBe(words(band));
+    expect(pageHref).toBe(DESKTOP_RELEASE.notesUrl);
+    expect(band.querySelector('a').getAttribute('href')).toBe(pageHref);
+  });
+});

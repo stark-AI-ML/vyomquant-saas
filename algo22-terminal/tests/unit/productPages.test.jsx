@@ -13,6 +13,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import AboutPage from '../../src/components/features/AboutPage';
+import AutomatedTradingPage from '../../src/components/features/AutomatedTradingPage';
 import ExchangesPage from '../../src/components/features/ExchangesPage';
 import PaperTradingPage from '../../src/components/features/PaperTradingPage';
 import RiskManagementPage from '../../src/components/features/RiskManagementPage';
@@ -28,6 +29,7 @@ const backend = (file) => fs.readFileSync(path.join(ROOT, '../backend_app', file
 const PAGES = {
   '/features/strategy-builder': StrategyBuilderPage,
   '/features/paper-trading': PaperTradingPage,
+  '/features/automated-trading': AutomatedTradingPage,
   '/features/risk-management': RiskManagementPage,
   '/integrations/exchanges': ExchangesPage,
   '/integrations/tradingview': TradingViewPage,
@@ -97,7 +99,7 @@ describe('exchange facts', () => {
 
   it('keeps live trading a separate step that uses real funds', () => {
     const { container } = mount(ExchangesPage);
-    expect(container.textContent).toContain('It is enabled by us for each account');
+    expect(container.textContent).toContain('Going live needs a plan that includes it');
     expect(container.textContent).toContain('Live orders use real funds.');
     expect(container.textContent).toContain('No exchange has completed our production certification.');
   });
@@ -139,6 +141,35 @@ describe('TradingView facts', () => {
 
   it('claims no link with TradingView', () => {
     expect(text()).toContain('not affiliated with or endorsed by TradingView');
+  });
+});
+
+describe('automated trading facts', () => {
+  const text = () => mount(AutomatedTradingPage).container.textContent;
+
+  it('says which blocks cannot place orders, for as long as that is so', () => {
+    expect(backend('backend/deployment_runtime.py')).toMatch(/^EXECUTABLE_ORDER_TYPES = \("market",\)$/m);
+    expect(text()).toContain('Stop, take-profit and limit blocks do not place orders yet.');
+  });
+
+  it('quotes the error limit', () => {
+    const limit = /getenv\("MAX_RECONNECT_ATTEMPTS", (\d+)\)/.exec(backend('backend/master_executor.py'))[1];
+    expect(text()).toContain(`After ${limit} errors in one run`);
+  });
+
+  it('says no control closes a position', () => {
+    expect(text()).toContain('None of these closes your position.');
+  });
+
+  it('describes live access as production grants it: by plan, not account by account', () => {
+    const deploy = fs.readFileSync(path.join(ROOT, '../scripts/ecs_deploy_and_diagnose.py'), 'utf-8');
+    expect(deploy).toContain('"VYOMQUANT_LIVE_TENANT_ALLOWLIST": "*"');
+    expect(deploy).toContain('"RESUME_LIVE_DEPLOYMENTS": "true"');
+    for (const Page of Object.values(PAGES)) {
+      const { container, unmount } = mount(Page);
+      expect(container.querySelector('main').textContent).not.toMatch(/enabled? (by us|per account|for each account)/i);
+      unmount();
+    }
   });
 });
 

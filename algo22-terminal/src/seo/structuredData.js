@@ -16,7 +16,8 @@ export const BLOG_URL = `${CANONICAL_ORIGIN}/blog`;
 /** Pages whose subject is the product itself. */
 const ABOUT_THE_PRODUCT = Object.freeze([
   '/', '/download', '/features/backtesting', '/features/strategy-builder',
-  '/features/paper-trading', '/features/risk-management', '/integrations/exchanges',
+  '/features/paper-trading', '/features/automated-trading', '/features/risk-management',
+  '/integrations/exchanges',
   '/integrations/tradingview', '/security',
 ]);
 
