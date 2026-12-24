@@ -600,13 +600,15 @@ export default function SupportCenter() {
                       }
                     }}
                     style={{
-                      background: token.surface.panel, border: `1px solid ${token.line.default}`, borderRadius: 10,
+                      background: token.surface.panel, borderRadius: 10,
                       padding: "14px 18px", display: "flex", alignItems: "center", gap: 14,
                       cursor: "pointer", transition: "all 0.15s"
                     }}
                     // `border-brand`, not Tailwind's default `cyan-500` (#06B6D4) ramp, which
-                    // had no token behind it and was a different cyan from the brand.
-                    className="hover:border-brand/40"
+                    // had no token behind it and was a different cyan from the brand. The
+                    // border is a class, not inline style: an inline `border` outranks every
+                    // class, so `hover:border-brand/40` never showed while it was inline.
+                    className="border border-line-default hover:border-brand/40"
                   >
                     <div style={{ background: status.bg, color: status.text, padding: 8, borderRadius: 8 }}>
                       <StatusIcon size={16} />

@@ -569,3 +569,20 @@ describe('Download page, Phase 4: one primary action and every installer line', 
     expect(band.querySelector('a').getAttribute('href')).toBe(pageHref);
   });
 });
+
+describe('Download page, Phase 4 follow-up: one recommended Linux package', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
+  });
+
+  it('badges only the AppImage tab on Linux (owner, 2026-12-24)', () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (X11; Linux x86_64)');
+    const { container } = renderPage();
+    const recommended = [...container.querySelectorAll('button[aria-pressed]')].filter((b) =>
+      b.textContent.includes('Recommended'),
+    );
+    expect(recommended).toHaveLength(1);
+    expect(recommended[0].textContent).toContain('Linux (AppImage)');
+  });
+});

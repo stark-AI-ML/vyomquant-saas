@@ -173,7 +173,9 @@ export default function DownloadPage() {
                 const isActive = activePlatform === tab.id
                 const isRecommended = (detectedOS === 'windows' && tab.id === 'windows') ||
                                       (detectedOS === 'macos' && tab.id === 'macos') ||
-                                      (detectedOS === 'linux' && tab.id.startsWith('linux'))
+                                      // AppImage, not DEB: it runs on any distribution without
+                                      // installing, so it is the one safe default (owner, 2026-12-24).
+                                      (detectedOS === 'linux' && tab.id === 'linuxAppImage')
                 return (
                   <button key={tab.id} type="button" aria-pressed={isActive} onClick={() => setActivePlatform(tab.id)}
                     className={`relative flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-brand-wash text-brand border border-brand/30' : 'text-content-secondary hover:text-content-primary hover:bg-surface-raised border border-transparent'}`}>

@@ -125,6 +125,12 @@ jobs:
       # script, a future workflow written without re-reading this one) gets whatever was
       # built most recently rather than a pinned, known commit. Only the immutable
       # SHA-tagged image is built and pushed now.
+      # CI-DOCKER-02: the base image is pulled first, with retry, because anonymous pulls
+      # from public.ecr.aws are rate limited per runner IP (429 on main, 2026-12-24).
+      # `docker build` below then uses the local copy. See the script's header.
+      - name: Pull base images (retry on throttling)
+        run: scripts/ci/pull_base_images.sh Dockerfile
+
       - name: Build and push API image to ECR
         id: build-image
         env:

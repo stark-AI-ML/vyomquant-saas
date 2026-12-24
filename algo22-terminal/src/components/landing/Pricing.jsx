@@ -941,8 +941,8 @@ export default function Pricing() {
                *
                * DISABLED HERE AND NOT IN `eslint.config.js`. Adding `region` to the rule's
                * `roles` option would license this pattern across ~200 files for one call site
-               * that needs it. This is the one place in `src/` with a horizontally scrolling
-               * region, so the exception belongs where it can be read next to the thing it
+               * that needs it. Each horizontally scrolling region in `src/` carries its own
+               * suppression instead, so every exception can be read next to the thing it
                * excuses.
                */
               // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex

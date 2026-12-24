@@ -271,6 +271,15 @@ export const PUBLIC_PAGES = Object.freeze([
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {
+    path: '/features/automated-trading',
+    breadcrumb: 'Automated trading',
+    title: 'Automated Crypto Trading, Paper to Live — VyomQuant',
+    description:
+      'Run a crypto strategy automatically, on paper or on your own exchange account. What going '
+      + 'live needs, how orders are placed, and what happens when it fails.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
     path: '/features/risk-management',
     breadcrumb: 'Risk management',
     title: 'Risk Limits for Crypto Trading Bots — VyomQuant',

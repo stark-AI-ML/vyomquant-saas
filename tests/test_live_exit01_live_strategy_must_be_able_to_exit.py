@@ -40,17 +40,14 @@ def test_the_vyom_shape_is_allowed_on_paper():
 
 @pytest.mark.parametrize("blocks", [
     ("action_buy_market", "action_sell_market"),
-    ("action_buy_limit", "action_sell_limit"),
     ("action_buy_market", "action_close_position"),
-    ("action_buy_market", "action_stop_market"),
-    ("action_buy_market", "action_take_profit_limit"),
     (),  # trades nothing, so there is nothing to exit
 ])
 def test_a_strategy_with_an_exit_path_deploys_live(blocks):
     assert db.assert_live_strategy_can_exit(_plan(*blocks), "live")["checked"] is True
 
 
-@pytest.mark.parametrize("blocks", [("action_sell_market",), ("action_buy_market", "action_buy_limit")])
+@pytest.mark.parametrize("blocks", [("action_sell_market",), ("action_buy_market", "action_buy_market")])
 def test_one_sided_strategies_are_refused_live(blocks):
     with pytest.raises(db.DeployRejected):
         db.assert_live_strategy_can_exit(_plan(*blocks), "live")

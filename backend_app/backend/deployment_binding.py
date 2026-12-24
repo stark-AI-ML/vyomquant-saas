@@ -1608,14 +1608,46 @@ async def assert_models_verified(
     return report.warnings
 
 
-#: LIVE-EXIT-01: action blocks that can close or reduce an open position on their own.
-EXIT_ACTION_BLOCKS = frozenset({
-    "action_close_position",
-    "action_stop_market", "action_stop_limit",
-    "action_take_profit_market", "action_take_profit_limit",
-})
-_BUY_ACTION_BLOCKS = frozenset({"action_buy_market", "action_buy_limit"})
-_SELL_ACTION_BLOCKS = frozenset({"action_sell_market", "action_sell_limit"})
+#: LIVE-EXIT-01: the action blocks a running strategy can close, open or reduce with. Only
+#: market-type blocks are here: see :func:`_blocks_a_running_strategy_ignores`.
+EXIT_ACTION_BLOCKS = frozenset({"action_close_position"})
+_BUY_ACTION_BLOCKS = frozenset({"action_buy_market"})
+_SELL_ACTION_BLOCKS = frozenset({"action_sell_market"})
+
+#: LIVE-STOP-01: entry-block inputs only the backtester applies. ``size_pct`` is not one of
+#: them: ``deployment_runtime._to_order`` caps the live quantity with it.
+_BACKTEST_ONLY_RISK_PORTS: Tuple[str, ...] = ("stop_loss_pct", "take_profit_pct")
+
+
+def _blocks_a_running_strategy_ignores(plan: Any) -> List[str]:
+    """LIVE-STOP-01: what this plan declares that a deployed strategy would never act on.
+
+    ``deployment_runtime`` refuses any signal whose order type is not in
+    ``EXECUTABLE_ORDER_TYPES``, and logs it. So a stop, take-profit or limit block compiles,
+    deploys and then never places an order. A stop or target wired into an entry block has the
+    same end: the backtester applies it and the runtime does not read it. The order types come
+    from the runtime's own constant, so a type it learns to place is allowed here with no edit.
+
+    Named in plan order, by the label the builder shows.
+    """
+    from backend_app.backend.deployment_runtime import EXECUTABLE_ORDER_TYPES
+    from backend_app.backend.strategy_dag.block_specs import action_specs
+
+    specs = {spec.block_id: spec for spec in action_specs()}
+    inbound = getattr(plan, "inbound", None) or {}
+    ignored: List[str] = []
+    for nid in getattr(plan, "action_nodes", ()) or ():
+        spec = specs.get(str(getattr(plan.node_index.get(nid), "block_id", "") or ""))
+        if spec is None:
+            continue
+        if spec.metadata.get("order_type") not in EXECUTABLE_ORDER_TYPES:
+            ignored.append(spec.display_name)
+        ignored.extend(
+            f"{port.replace('_pct', '').replace('_', ' ')} input on {spec.display_name}"
+            for port in _BACKTEST_ONLY_RISK_PORTS
+            if (inbound.get(nid) or {}).get(port)
+        )
+    return list(dict.fromkeys(ignored))
 
 
 def assert_live_strategy_can_exit(plan: Any, mode: str) -> Dict[str, Any]:
@@ -1626,9 +1658,13 @@ def assert_live_strategy_can_exit(plan: Any, mode: str) -> Dict[str, Any]:
     so it bought 43 times and had no rule that could ever sell. On a live account that is an
     ever-growing position with real money and no exit.
 
-    A strategy can exit when its plan has an exit action (close / stop / take-profit), or
-    actions on BOTH sides (a buy and a sell). Paper is never refused: experimenting with a
-    one-sided strategy risks nothing.
+    A strategy can exit when its plan has a close action, or market actions on BOTH sides (a
+    buy and a sell). Paper is never refused: experimenting with a one-sided strategy risks
+    nothing.
+
+    LIVE-STOP-01: a plan holding anything the runtime ignores is refused first, even when it
+    can also exit another way. A stop that never fires is worse than no stop, because the
+    trader sized the position believing it was there.
     """
     blocks = sorted({
         str(getattr(plan.node_index.get(nid), "block_id", "") or "")
@@ -1637,6 +1673,18 @@ def assert_live_strategy_can_exit(plan: Any, mode: str) -> Dict[str, Any]:
     detail = {"mode": mode, "actions": blocks}
     if str(mode).lower() != MODE_LIVE:
         return {**detail, "checked": False}
+    ignored = _blocks_a_running_strategy_ignores(plan)
+    if ignored:
+        raise DeployRejected(
+            "LIVE_BLOCK_NOT_SUPPORTED",
+            f"This strategy uses {', '.join(ignored)}. A running strategy does not act on "
+            f"{'it' if len(ignored) == 1 else 'these'} yet, so your position would not be "
+            "protected or filled the way the strategy says. Before deploying it live, remove "
+            f"{'it' if len(ignored) == 1 else 'them'} and use a condition that leads to a "
+            "Buy (market), Sell (market) or Close position block instead.",
+            {**detail, "ignored": ignored},
+            http_status=422,
+        )
     opens = bool((_BUY_ACTION_BLOCKS | _SELL_ACTION_BLOCKS).intersection(blocks))
     has_exit = not opens or bool(EXIT_ACTION_BLOCKS.intersection(blocks)) or (
         bool(_BUY_ACTION_BLOCKS.intersection(blocks))
@@ -1646,7 +1694,7 @@ def assert_live_strategy_can_exit(plan: Any, mode: str) -> Dict[str, Any]:
         raise DeployRejected(
             "LIVE_STRATEGY_HAS_NO_EXIT",
             "This strategy can open positions but has no rule that closes them: add a "
-            "Sell, Close position, Stop or Take-profit action before deploying it live. "
+            "Sell (market) or Close position action before deploying it live. "
             "It can still be deployed to paper trading.",
             detail,
             http_status=422,
@@ -1673,7 +1721,20 @@ async def assert_version_can_exit_live(svc: Any, version_id: str) -> None:
             {"version_id": version_id},
             http_status=409,
         )
-    assert_live_strategy_can_exit(load_binding_plan(rows[0]), MODE_LIVE)
+    try:
+        assert_live_strategy_can_exit(load_binding_plan(rows[0]), MODE_LIVE)
+    except DeployRejected as exc:
+        if exc.code != "LIVE_BLOCK_NOT_SUPPORTED":
+            raise
+        # The first-party message names the blocks, which would tell a subscriber what the
+        # owner's strategy is made of. They could not change them anyway.
+        raise DeployRejected(
+            exc.code,
+            "This strategy uses a stop, take-profit or limit order that a running strategy "
+            "does not act on yet, so it cannot be deployed live. Its author has to change it.",
+            {"mode": MODE_LIVE},
+            http_status=exc.http_status,
+        ) from None
 
 
 async def evaluate_binding(

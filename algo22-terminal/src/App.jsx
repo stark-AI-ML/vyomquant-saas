@@ -18,6 +18,7 @@ const DownloadPage   = lazyRoute(() => import('./components/download/DownloadPag
 const BacktestingPage = lazyRoute(() => import('./components/features/BacktestingPage'));
 const StrategyBuilderPage = lazyRoute(() => import('./components/features/StrategyBuilderPage'));
 const PaperTradingPage = lazyRoute(() => import('./components/features/PaperTradingPage'));
+const AutomatedTradingPage = lazyRoute(() => import('./components/features/AutomatedTradingPage'));
 const RiskManagementPage = lazyRoute(() => import('./components/features/RiskManagementPage'));
 const TradingViewPage = lazyRoute(() => import('./components/features/TradingViewPage'));
 const ExchangesPage = lazyRoute(() => import('./components/features/ExchangesPage'));
@@ -70,6 +71,7 @@ const PRERENDERED_ROUTES = {
   '/features/backtesting': BacktestingPage,
   '/features/strategy-builder': StrategyBuilderPage,
   '/features/paper-trading': PaperTradingPage,
+  '/features/automated-trading': AutomatedTradingPage,
   '/features/risk-management': RiskManagementPage,
   '/integrations/exchanges': ExchangesPage,
   '/integrations/tradingview': TradingViewPage,
@@ -479,6 +481,7 @@ export default function AppWrapper() {
         <Route path="/features/backtesting" element={<Suspense fallback={PUBLIC_FALLBACK}><BacktestingPage /></Suspense>} />
         <Route path="/features/strategy-builder" element={<Suspense fallback={PUBLIC_FALLBACK}><StrategyBuilderPage /></Suspense>} />
         <Route path="/features/paper-trading" element={<Suspense fallback={PUBLIC_FALLBACK}><PaperTradingPage /></Suspense>} />
+        <Route path="/features/automated-trading" element={<Suspense fallback={PUBLIC_FALLBACK}><AutomatedTradingPage /></Suspense>} />
         <Route path="/features/risk-management" element={<Suspense fallback={PUBLIC_FALLBACK}><RiskManagementPage /></Suspense>} />
         <Route path="/integrations/exchanges" element={<Suspense fallback={PUBLIC_FALLBACK}><ExchangesPage /></Suspense>} />
         <Route path="/integrations/tradingview" element={<Suspense fallback={PUBLIC_FALLBACK}><TradingViewPage /></Suspense>} />

@@ -72,6 +72,14 @@ describe('TemplateQuickStart', () => {
     expect(api.strategyTemplates.list).toHaveBeenCalledTimes(1);
   });
 
+  it('says the stop loss and take profit belong to the backtest only', async () => {
+    renderIt();
+    fireEvent.click(await screen.findByTestId('template-ema_crossover'));
+    const text = document.body.textContent.replace(/\s+/g, ' ');
+    expect(text).toContain('The backtest also applies a 3% stop loss and a 6% take profit.');
+    expect(text).toContain('Once deployed, on paper or live, the strategy has neither');
+  });
+
   it('prefills the template defaults when one is chosen', async () => {
     renderIt();
     fireEvent.click(await screen.findByTestId('template-ema_crossover'));
