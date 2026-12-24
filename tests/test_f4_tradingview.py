@@ -365,6 +365,16 @@ class TestRoutes:
         assert "url" not in json.dumps(client.get("/api/tradingview/webhooks").json())
         assert client.get("/api/tradingview/webhooks").json()["webhooks"][0]["strategy_name"] == "TV BTC"
 
+    def test_the_url_uses_the_public_origin_not_the_load_balancer(self, client, monkeypatch):
+        monkeypatch.setenv("FRONTEND_URL", "https://app.example.test/")
+        created = client.post(
+            "/api/tradingview/webhooks", json={"strategy_id": STRAT}, headers={"Host": "internal-alb.example"}
+        ).json()
+        assert created["url"].startswith("https://app.example.test/api/tradingview/hook/")
+        rotated = client.post(f"/api/tradingview/webhooks/{created['webhook']['id']}/rotate").json()
+        assert rotated["url"].startswith("https://app.example.test/api/tradingview/hook/")
+        assert client.post(_path(rotated["url"]), content=b"buy").status_code == 202
+
     def test_only_a_tradingview_strategy_you_own(self, client):
         assert _create(client, PLAIN).status_code == 422
         client.sb.rows["strategies"][0]["user_id"] = "someone-else"

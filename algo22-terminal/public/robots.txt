@@ -23,7 +23,9 @@ Allow: /marketplace
 Allow: /features/backtesting
 Allow: /features/strategy-builder
 Allow: /features/paper-trading
+Allow: /features/risk-management
 Allow: /integrations/exchanges
+Allow: /integrations/tradingview
 Allow: /security
 Allow: /about
 Allow: /signin

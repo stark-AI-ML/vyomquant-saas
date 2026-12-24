@@ -14,7 +14,7 @@ var PAGES = [
   '/download', '/marketplace', '/security', '/about',
   '/legal/terms', '/legal/privacy', '/legal/risk', '/legal/refund',
   '/features/backtesting', '/features/strategy-builder', '/features/paper-trading',
-  '/integrations/exchanges'
+  '/features/risk-management', '/integrations/exchanges', '/integrations/tradingview'
 ];
 
 // Route -> document. The homepage is the exception: its document is not the shell.

@@ -111,7 +111,7 @@ const platformAndRisk = [
   {
     question: 'What happens when a strategy breaches its risk limit?',
     answer:
-      'It is stopped, not logged. Account drawdown ceilings, per-trade position caps and leverage limits are evaluated in the execution path before an order is sized, so a breach prevents the order rather than appearing in a report afterwards.',
+      'New entries are refused before they reach the exchange. You can limit total exposure, daily loss and the share in one asset across all your running strategies, and exits still go through. A limit does not close positions you already hold, so they can keep losing after it is reached.',
   },
   {
     question: 'Are my exchange API keys safe?',
