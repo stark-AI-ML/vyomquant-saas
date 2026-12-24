@@ -118,9 +118,26 @@ const TEXT_TREATMENT = Object.freeze({
   tabular: false,
 });
 
-/** The treatment a declaration asks for. The whole of the property's right-hand side. */
-const treatmentFor = (declaredAlign) =>
-  (declaredAlign === 'numeric' ? NUMERIC_TREATMENT : TEXT_TREATMENT);
+/**
+ * A text column declared `mono` (an id, a code, a timestamp): still left-ranged, but in the
+ * mono face with tabular digits. Its HEADER is a word and keeps TEXT_TREATMENT.
+ */
+const MONO_TEXT_TREATMENT = Object.freeze({
+  align: 'text',
+  right: false,
+  left: true,
+  mono: true,
+  tabular: true,
+});
+
+/**
+ * The treatment a declaration asks for. The whole of the property's right-hand side.
+ * `align` still decides the range; `mono` only changes the face of a text column's cells.
+ */
+const treatmentFor = (declaredAlign, declaredMono = false) => {
+  if (declaredAlign === 'numeric') return NUMERIC_TREATMENT;
+  return declaredMono === true ? MONO_TEXT_TREATMENT : TEXT_TREATMENT;
+};
 
 /* ══════════════════════════════════════════════════════════════════════════
  * GENERATORS
@@ -196,7 +213,8 @@ const columnArb = (key) =>
     // Around and across `DROPPED_PRIORITY`, so some runs render the per-row expand.
     priority: fc.integer({ min: 1, max: DROPPED_PRIORITY + 1 }),
     rendered: fc.boolean(),
-  }).map(({ align, format, sortable, priority, rendered }) => ({
+    mono: fc.boolean(),
+  }).map(({ align, format, sortable, priority, rendered, mono }) => ({
     key,
     // Non-empty, because the component will not render a column without one — and the
     // header is not what this property is about.
@@ -205,6 +223,7 @@ const columnArb = (key) =>
     format,
     sortable,
     priority,
+    ...(mono ? { mono: true } : null),
     ...(rendered ? { render: Marker } : null),
   }));
 
@@ -298,7 +317,7 @@ describe('Property 19: column alignment is determined solely by the column decla
         const view = mount(columns, rows);
         try {
           columns.forEach((column) => {
-            const expected = treatmentFor(column.align);
+            const expected = treatmentFor(column.align, column.mono);
             const cells = cellsOf(column.key);
 
             // Every row contributed a cell to this column. Without this the clause below
@@ -360,7 +379,7 @@ describe('Property 19: column alignment is determined solely by the column decla
         second.unmount();
 
         columns.forEach((column) => {
-          const expected = treatmentFor(column.align);
+          const expected = treatmentFor(column.align, column.mono);
           // Same treatment in both, for as many cells as each row set has rows.
           expect(mapA[column.key]).toEqual(rowsA.map(() => expected));
           expect(mapB[column.key]).toEqual(rowsB.map(() => expected));
@@ -411,7 +430,7 @@ describe('Property 19: column alignment is determined solely by the column decla
         // Keyed by column, so the maps are equal even though the DOM order changed.
         expect(after).toEqual(before);
         columns.forEach((column) => {
-          expect(after[column.key]).toEqual(rows.map(() => treatmentFor(column.align)));
+          expect(after[column.key]).toEqual(rows.map(() => treatmentFor(column.align, column.mono)));
         });
         rotatedRuns += 1;
       }),
@@ -452,14 +471,14 @@ describe('Property 19: column alignment is determined solely by the column decla
             expect(
               treatmentOf(cell),
               `column ${column.key} aligns differently in the expand than in the row`,
-            ).toEqual(treatmentFor(column.align));
+            ).toEqual(treatmentFor(column.align, column.mono));
             expandedCells += 1;
           });
 
           // And the `<td>` copy of the same column still carries it too.
           dropped.forEach((column) => {
             treatmentsOf(column.key).forEach((treatment) => {
-              expect(treatment).toEqual(treatmentFor(column.align));
+              expect(treatment).toEqual(treatmentFor(column.align, column.mono));
             });
           });
           expandedRuns += 1;

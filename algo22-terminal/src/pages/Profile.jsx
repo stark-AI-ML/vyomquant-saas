@@ -709,7 +709,7 @@ export default function Profile() {
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-5">
+    <div className="flex-1 overflow-y-auto p-6">
       {/* fontSize: 20 → --text-page (heading — Q8, the page <h1>) and fontSize: 11 →
           --text-body (sentence — Q1, the subtitle), both set by `ds/PageHeader` rather than
           by this page. */}

@@ -200,6 +200,9 @@ describe('EXCH-STATE-01 ConnectionCard renders the recorded verdict', () => {
     expect(stateOf('bybit')).toBe('connected');
     expect(screen.getByText('Last verified')).toBeDefined();
     expect(screen.queryByText('Connection not reported')).toBeNull();
+    // Phase 4 follow-up: the timestamp is set in the mono face (plan Q4).
+    const verified = screen.getByText('Last verified').closest('[data-metric-tier]');
+    expect(verified.querySelector('.font-mono')).not.toBeNull();
   });
 
   it('a key the exchange rejected reads Rejected and Cannot trade', async () => {

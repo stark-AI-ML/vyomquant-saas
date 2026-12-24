@@ -53,7 +53,7 @@
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -253,6 +253,15 @@ describe('Marketplace: a card is a control, not a div with a handler', () => {
     for (const card of [catalogue, featured]) {
       expect(card.tabIndex).toBe(0);
     }
+  });
+
+  it('sets a card price in the mono face, as the figures beside it are (Phase 4 follow-up)', async () => {
+    mount();
+    const card = await screen.findByRole('button', { name: /Helios Reversion/i });
+    const price = within(card).getByText('Price').closest('[data-metric-tier]');
+    const figure = price.querySelector('.font-mono');
+    expect(figure).not.toBeNull();
+    expect(figure.textContent).toMatch(/₹199/);
   });
 
   it('opens the listing on Enter, with no pointer involved', async () => {
