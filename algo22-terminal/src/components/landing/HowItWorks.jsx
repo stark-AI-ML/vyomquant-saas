@@ -58,7 +58,7 @@ const STEPS = [
     icon: Rocket,
     title: 'Go live when ready',
     description:
-      'Connect your own exchange keys and promote the strategy. Live orders are real orders, placed with real funds on your exchange account, and position caps and drawdown stops stay armed the whole time.',
+      'Connect your own exchange keys and promote the strategy. Live orders are real orders, placed with real funds on your exchange account, and every new entry is checked against the limits you set.',
     tone: TONES.profit,
   },
 ]
@@ -76,14 +76,14 @@ const STAGES = [
 
 const ORDER_STATES = [
   { state: 'Signal', note: 'Graph evaluated on bar close' },
-  { state: 'Risk preflight', note: 'Caps and drawdown checked' },
+  { state: 'Risk preflight', note: 'Your limits checked' },
   { state: 'Submitted', note: 'Routed to the venue' },
   { state: 'Partially filled', note: 'Cumulative average tracked' },
   { state: 'Filled', note: 'Position and equity updated' },
 ]
 
 const RISK_CONTROLS = [
-  { control: 'Account drawdown killswitch', effect: 'Halts every strategy on breach' },
+  { control: 'Daily loss limit', effect: 'Stops new entries across all your bots' },
   { control: 'Per-trade position cap', effect: 'Rejects oversized intents' },
   { control: 'Leverage ceiling', effect: 'Caps notional exposure' },
   { control: 'Slippage tolerance', effect: 'Abandons a fill that drifts too far' },
@@ -203,8 +203,8 @@ export default function HowItWorks() {
         <Pillar
           icon={SlidersHorizontal}
           title="Risk gates run before the order"
-          body="Account drawdown stops, per-trade position caps and leverage ceilings are evaluated in the execution path, not reported after the fact. A strategy that breaches its own limit is halted rather than logged."
-          points={['Drawdown circuit breaker', 'Position size ceilings', 'Pre-trade preflight']}
+          body="Your limits on total exposure, daily loss and single-asset share are checked against every running strategy before an entry is sent. An entry that would break one is refused, and exits still go through."
+          points={['Daily loss limit', 'Total exposure limit', 'Pre-trade preflight']}
           tone={TONES.profit}
         />
         <div className="space-y-6">
@@ -221,14 +221,15 @@ export default function HowItWorks() {
                 measured 4.07:1 in the light theme. The border and wash keep the warning reading,
                 as `DownloadSection`'s badge does (A11Y-03). */}
             <p className="mt-4 rounded-lg border border-status-warning/25 bg-status-warning-wash p-3 text-sm leading-relaxed text-content-primary">
-              Limits are evaluated in the execution path. A breach stops the strategy rather than
-              appearing in a report afterwards.
+              A limit refuses new entries. It does not close positions you already hold, and those can
+              keep losing.
             </p>
           </Panel>
           <Aside
             title="Limits that act, not limits that log"
-            body="Set an account drawdown ceiling and a per-trade cap once, and they apply to every strategy you deploy. The check happens before the order is sized, which is the only point at which it can still prevent something."
+            body="Set your portfolio limits once, and they apply to every strategy you deploy. The check happens before the order is sent, which is the last point at which it can still prevent something."
             cta="Configure limits"
+            more={{ label: 'What each limit does', to: '/features/risk-management' }}
           />
         </div>
       </div>

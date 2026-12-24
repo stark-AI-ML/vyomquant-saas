@@ -271,12 +271,30 @@ export const PUBLIC_PAGES = Object.freeze([
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {
+    path: '/features/risk-management',
+    breadcrumb: 'Risk management',
+    title: 'Risk Limits for Crypto Trading Bots — VyomQuant',
+    description:
+      'Cap total exposure, daily loss and the share in one coin across all your crypto bots. What '
+      + 'each limit does, what it cannot do, and which guards are paper only.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
     path: '/integrations/exchanges',
     breadcrumb: 'Exchanges',
     title: 'Supported Crypto Exchanges — VyomQuant',
     description:
       'Connect Binance, Bybit, OKX, Coinbase, Kraken or KuCoin with your own API key. What we '
       + 'verify for each exchange, and what to check yourself.',
+    sitemap: { changefreq: 'monthly', priority: '0.7' },
+  },
+  {
+    path: '/integrations/tradingview',
+    breadcrumb: 'TradingView alerts',
+    title: 'TradingView Alerts to Crypto Orders — VyomQuant',
+    description:
+      'Send TradingView webhook alerts to a crypto strategy, on paper or live. The message format, '
+      + 'how late and repeated alerts are handled, and what can go wrong.',
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
@@ -57,7 +58,9 @@ def _uid(user: dict) -> str:
 
 
 def _hook_url(request: Request, token: str) -> str:
-    base = str(request.base_url).rstrip("/")
+    # NOT `request.base_url` in production: CloudFront does not forward Host, so that is the load
+    # balancer's own http:// address, which only CloudFront can reach.
+    base = (os.getenv("FRONTEND_URL") or str(request.base_url)).rstrip("/")
     return f"{base}{PUBLIC_BASE_PATH}{token}"
 
 
