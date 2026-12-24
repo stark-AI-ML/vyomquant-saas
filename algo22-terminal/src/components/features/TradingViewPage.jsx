@@ -121,6 +121,9 @@ export default function TradingViewPage() {
           the wrong chart is refused.
         </p>
         <pre
+          // A scrollable code block must be reachable by keyboard (axe scrollable-region-focusable),
+          // so it keeps tabIndex, as the Pricing comparison table and the blog's code blocks do.
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
           tabIndex={0}
           aria-label="Example alert message"
           className="mt-5 overflow-x-auto rounded-xl border border-line-default bg-surface-inset p-4 font-mono text-sm text-content-primary"
