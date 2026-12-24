@@ -5,12 +5,11 @@
  * component is not complete merely because its file exists. Each assertion is about what a
  * reader or a screen reader would encounter.
  *
- * THE ARCHIVE IS EMPTY OF PUBLISHED ARTICLES while these run -- the only `.mdx` is the
- * permanent `draft: true` fixture. That is the state production will ship in, so it is the
- * state most worth testing: the empty path is the one a visitor will actually hit.
+ * THE ARCHIVE IS HELD TO ITS DRAFTS while these run, so that the empty state stays tested however
+ * much is published. `blogPublished.test.jsx` renders the same pages with an article.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, within, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -20,6 +19,22 @@ import BlogCategory from '../../src/pages/blog/BlogCategory.jsx';
 import BlogArticle from '../../src/pages/blog/BlogArticle.jsx';
 import { publishedArticles, allArticles, activeCategories } from '../../src/lib/blog/index.js';
 import { extractToc, activeTocId, readingProgress } from '../../src/lib/blog/toc.js';
+
+vi.mock('../../src/lib/blog/index.js', async (importOriginal) => {
+  const real = await importOriginal();
+  const drafts = real.allArticles().filter((a) => a.draft !== false);
+  return {
+    ...real,
+    allArticles: () => drafts,
+    publishedArticles: () => [],
+    articleBySlug: (slug, { includeDrafts = false } = {}) => (
+      (includeDrafts && drafts.find((a) => a.slug === slug)) || null),
+    articlesInCategory: () => [],
+    activeCategories: () => [],
+    relatedArticles: () => [],
+    searchIndex: () => [],
+  };
+});
 
 function renderAt(path) {
   return render(
@@ -40,8 +55,6 @@ beforeEach(cleanup);
 
 describe('the fixture state these tests run against', () => {
   it('has no published articles and one draft', () => {
-    // Stated as an assertion so a future published article makes the expectations below
-    // fail loudly rather than silently testing a different situation.
     expect(publishedArticles()).toEqual([]);
     expect(allArticles().length).toBeGreaterThanOrEqual(1);
     expect(activeCategories()).toEqual([]);

@@ -976,6 +976,9 @@ export const IN_SCOPE_COLOUR_LITERAL_BUDGET = Object.freeze({
  * belong to did not change when their file did.
  */
 export const OUT_OF_SCOPE_COLOUR_LITERAL_BUDGET = Object.freeze({
+  // Not a component: it draws the pictures in blog articles as SVG files, which stand outside
+  // the page and cannot read its CSS variables. Growth OS draws its preview with a copy of it.
+  'lib/blog/figures.js': 18,
   // -- Shared primitives, retokened in M3 -----------------------------------
   // BOTH ARE NOW `0`, and this is the change the two entries were waiting for.
   //

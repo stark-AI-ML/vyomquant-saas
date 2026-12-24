@@ -25,8 +25,10 @@ so after a backend-only commit the frontend legitimately serves an older SHA. Re
 that as stale would cry wolf on every backend-only merge, and a check that cries wolf
 gets ignored -- which is how the real outage went unnoticed.
 
-  backend   expected = `main` head. `02`/`03` run on every push to main, so any gap is
-            real: either a deploy is in flight or it is refusing.
+  backend   expected = `main` head, leaving out commits that only publish an article. `02`/`03`
+            run on every push to main, so any gap is real: either a deploy is in flight or it
+            is refusing. An article's commit is made by `16 Publish Article`, changes nothing
+            the backend image contains, and may not start `03`.
 
   frontend  expected = the most recent commit that TOUCHES one of `06`'s trigger paths
             (`algo22-terminal/**` or the workflow file). That is precisely the newest
@@ -70,6 +72,17 @@ FRONTEND_RELEASE = "/release.json"
 FRONTEND_TRIGGER_PATHS = (
     "algo22-terminal/",
     ".github/workflows/06-frontend-deploy.yml",
+)
+
+
+#: All that `16 Publish Article` ever commits. `tests/test_publish_article_workflow.py` compares
+#: the two.
+ARTICLE_PATHS = (
+    "algo22-terminal/src/content/blog",
+    "algo22-terminal/public/sitemap.xml",
+    "algo22-terminal/public/feed.xml",
+    "algo22-terminal/public/atom.xml",
+    "algo22-terminal/public/llms.txt",
 )
 
 
@@ -123,6 +136,18 @@ def latest_commit_touching(ref: str, paths: Tuple[str, ...]) -> str:
         # No commit in history touched those paths -- cannot happen for a real checkout
         # of this repo, but treat it as undetermined rather than inventing an answer.
         raise Undetermined(f"no commit on {ref} touches {paths}")
+    return out
+
+
+def latest_backend_commit(ref: str) -> str:
+    """The newest commit on `ref` that did more than publish an article.
+
+    `--first-parent` so that a merged pull request is its merge commit, which is what `03` deploys.
+    """
+    out = _git("log", "-1", "--first-parent", "--format=%H", ref, "--", ".",
+               *(f":(exclude){path}" for path in ARTICLE_PATHS))
+    if not out:
+        raise Undetermined(f"no commit on {ref} changes anything but articles")
     return out
 
 
@@ -254,8 +279,8 @@ def main(argv: Optional[list] = None) -> int:
         try:
             sha, built = fetch_release(base + BACKEND_RELEASE, args.timeout)
             verdicts.append(assess(
-                "backend", sha, built, head,
-                f"{args.ref} head -- 02/03 run on every push", grace,
+                "backend", sha, built, latest_backend_commit(args.ref),
+                f"{args.ref} head, leaving out article commits", grace,
             ))
         except Undetermined as exc:
             undetermined.append(f"backend: {exc}")

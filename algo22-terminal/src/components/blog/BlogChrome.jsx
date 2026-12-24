@@ -14,6 +14,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { topicPath } from '../../lib/blog/categories.js';
 import { activeCategories } from '../../lib/blog/index.js';
 
 /** Verified external channels only. linkedin.com/company/vyomquant returned 404 and is absent. */
@@ -25,7 +26,8 @@ export function SkipLink({ target = '#article-content' }) {
 
 export function BlogNav() {
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const topic = pathname === '/blog' ? new URLSearchParams(search).get('topic') : null;
   const categories = activeCategories();
 
   // At most five topics in the bar. Beyond that the row wraps and the navigation becomes a
@@ -45,8 +47,8 @@ export function BlogNav() {
               <Link
                 key={category.slug}
                 className="vq-blog__nav-link"
-                to={`/blog/category/${category.slug}`}
-                aria-current={pathname === `/blog/category/${category.slug}` ? 'page' : undefined}
+                to={topicPath(category.slug)}
+                aria-current={topic === category.slug ? 'page' : undefined}
               >
                 {category.name}
               </Link>
@@ -72,7 +74,7 @@ export function BlogNav() {
           {categories.map((category) => (
             <Link
               key={category.slug}
-              to={`/blog/category/${category.slug}`}
+              to={topicPath(category.slug)}
               onClick={() => setOpen(false)}
             >
               {category.name}
@@ -113,9 +115,21 @@ export function Breadcrumbs({ trail }) {
 export function CardMeta({ article, categoryName }) {
   return (
     <p className="vq-blog__card-meta">
-      <Link className="vq-blog__cat" to={`/blog/category/${article.category}`}>{categoryName}</Link>
+      <Link className="vq-blog__cat" to={topicPath(article.category)}>{categoryName}</Link>
       <span className="vq-blog__time">{article.readingTime} min read</span>
     </p>
+  );
+}
+
+/** The cover drawing. It is decoration, so it has no description. */
+export function Cover({ article, lazy = false }) {
+  const cover = article.images?.cover;
+  if (!cover) return null;
+  return (
+    <img
+      className="vq-blog__cover" src={cover.path} alt="" width={cover.width} height={cover.height}
+      loading={lazy ? 'lazy' : undefined} decoding="async"
+    />
   );
 }
 
@@ -129,6 +143,7 @@ export function CardMeta({ article, categoryName }) {
 export function ArticleCard({ article, categoryName, lead = false }) {
   return (
     <article className={`vq-blog__card${lead ? ' vq-blog__card--lead' : ''}`}>
+      <Cover article={article} lazy />
       <CardMeta article={article} categoryName={categoryName} />
       <h3><Link to={`/blog/${article.slug}`}>{article.title}</Link></h3>
       <p>{article.excerpt}</p>
@@ -156,7 +171,7 @@ export function BlogFooter() {
                 ? <li><span className="vq-blog__count">No topics published yet</span></li>
                 : categories.map((c) => (
                   <li key={c.slug}>
-                    <Link to={`/blog/category/${c.slug}`}>{c.name}</Link>
+                    <Link to={topicPath(c.slug)}>{c.name}</Link>
                   </li>
                 ))}
             </ul>

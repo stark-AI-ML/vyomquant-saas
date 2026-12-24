@@ -92,6 +92,30 @@ export function Figure({ src, alt, caption }) {
   );
 }
 
+/**
+ * The elements of one article, with its figures. The body names a figure as `![…](#figure-id)`, and
+ * its address, size and caption come from the build. The size keeps the text from jumping while the
+ * picture loads.
+ */
+export function componentsFor(article) {
+  const figures = article.images?.figures ?? {};
+  function Image({ src = '', alt = '', ...rest }) {
+    const figure = figures[src.replace('#figure-', '')];
+    if (!figure) return <img src={src} alt={alt} loading="lazy" {...rest} />;
+    return (
+      <figure>
+        <img src={figure.path} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />
+        <figcaption>{figure.caption}</figcaption>
+      </figure>
+    );
+  }
+  /** Markdown puts a picture inside a paragraph, where a `<figure>` is not allowed. */
+  function Paragraph({ children, ...rest }) {
+    return children?.type === Image ? children : <p {...rest}>{children}</p>;
+  }
+  return { ...mdxComponents, img: Image, p: Paragraph };
+}
+
 /** A references list, rendered as real markup so citations are machine-readable. */
 export function References({ items = [] }) {
   if (items.length === 0) return null;

@@ -84,6 +84,13 @@ describe('blog metadata', () => {
     });
   });
 
+  it('marks news up as news and cites its sources', () => {
+    const urls = ['https://www.coindesk.com/a', 'https://www.theblock.co/b'];
+    const data = blogArticleMetadata({ ...article, category: 'market-news', sources: urls.map((url) => ({ url })) });
+    expect(checkStructuredData(wrap(data.structuredData), 'https://www.vyomquant.in/blog/an-example')).toEqual([]);
+    expect(data.structuredData['@graph'].find((entity) => entity['@type'] === 'NewsArticle').citation).toEqual(urls);
+  });
+
   it('gives a draft, an empty blog and a topic page no canonical and noindex', () => {
     for (const data of [
       blogArticleMetadata({ ...article, draft: true }),
@@ -157,8 +164,8 @@ describe('RouteMetadata with a page that describes itself', () => {
 });
 
 describe('blog documents', () => {
-  it('are none today, and one per article plus the index once published', () => {
-    expect(blogRoutes()).toEqual([]);
+  it('are none for an empty archive, and one per article plus the index once published', () => {
+    expect(blogRoutes([])).toEqual([]);
     expect(blogRoutes([article]).map(({ path: route }) => documentPathFor(route)))
       .toEqual(['blog/index.html', 'blog/an-example/index.html']);
     expect(documentPathFor('/')).toBe('home/index.html');

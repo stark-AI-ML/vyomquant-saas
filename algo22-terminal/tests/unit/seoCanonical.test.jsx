@@ -29,6 +29,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { blogRoutes } from '../../scripts/lib/prerenderRoutes.mjs';
 
 import {
   CRAWLERS,
@@ -184,6 +185,10 @@ describe('canonical host', () => {
  * 2. Sitemap validity and contents
  * ──────────────────────────────────────────────────────────────────────────── */
 
+/** The public pages, then the blog's own once there is an article. */
+const BLOG_ROUTES = blogRoutes();
+const EXPECTED_URLS = [...SITEMAP_PAGES, ...BLOG_ROUTES].map((page) => page.url);
+
 describe('sitemap.xml', () => {
   it('is well-formed XML with a urlset root', () => {
     // jsdom's DOMParser reports XML errors as a <parsererror> element rather than throwing.
@@ -195,14 +200,14 @@ describe('sitemap.xml', () => {
     );
   });
 
-  it('matches SITEMAP_PAGES exactly, in order', () => {
-    expect(sitemapLocs()).toEqual(SITEMAP_PAGES.map((p) => p.url));
+  it('matches SITEMAP_PAGES and the published articles exactly, in order', () => {
+    expect(sitemapLocs()).toEqual(EXPECTED_URLS);
   });
 
   it('every entry carries a changefreq and a priority', () => {
     const doc = new DOMParser().parseFromString(SITEMAP, 'application/xml');
     const urls = [...doc.querySelectorAll('url')];
-    expect(urls.length).toBe(SITEMAP_PAGES.length);
+    expect(urls.length).toBe(EXPECTED_URLS.length);
     for (const url of urls) {
       expect(url.querySelector('loc')).not.toBeNull();
       expect(url.querySelector('changefreq').textContent).toMatch(
@@ -238,7 +243,7 @@ describe('sitemap.xml', () => {
   });
 
   it('lists only paths the public route table knows about', () => {
-    const publicPaths = new Set(PUBLIC_PAGES.map((p) => p.path));
+    const publicPaths = new Set([...PUBLIC_PAGES, ...BLOG_ROUTES].map((p) => p.path));
     for (const loc of sitemapLocs()) {
       const pathname = loc.slice(CANONICAL_ORIGIN.length) || '/';
       const normalised = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');

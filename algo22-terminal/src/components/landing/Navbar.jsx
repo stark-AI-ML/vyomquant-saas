@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
+import { HAS_PUBLISHED_ARTICLES } from 'virtual:blog-status'
 
 import SocialMediaLinks from '../brand/SocialMediaLinks'
 import { sectionPath } from './sectionLinks'
@@ -26,6 +27,9 @@ const SECTIONS = [
 
 const DOWNLOAD = { label: 'Download', to: '/download' }
 const LOGO_SVG = '/assets/branding/vyomquant-logo.svg'
+
+/** Shown once an article is published: until then the page behind it is empty. */
+const BLOG = { label: 'Blog', to: '/blog' }
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -124,6 +128,20 @@ export default function Navbar() {
                 </Link>
               ))}
               <Link
+                to={BACKTESTING.to}
+                className="hidden text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary xl:inline"
+              >
+                {BACKTESTING.label}
+              </Link>
+              {HAS_PUBLISHED_ARTICLES && (
+                <Link
+                  to={BLOG.to}
+                  className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
+                >
+                  {BLOG.label}
+                </Link>
+              )}
+              <Link
                 to={DOWNLOAD.to}
                 className="whitespace-nowrap text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
               >
@@ -140,6 +158,15 @@ export default function Navbar() {
             >
               Sign In
             </Link>
+            {HAS_PUBLISHED_ARTICLES && (
+              <Link
+                to={BLOG.to}
+                onClick={() => setMenuOpen(false)}
+                className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
+              >
+                {BLOG.label}
+              </Link>
+            )}
             <Link
               to="/signup"
               className="landing-press landing-btn-ghost inline-flex items-center whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-semibold"

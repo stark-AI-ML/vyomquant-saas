@@ -58,11 +58,11 @@ beforeAll(() => {
   });
 });
 
-/** Frontmatter of every `.mdx`, read the same way the generator reads it. */
+/** Frontmatter of every article, read the same way the generator reads it. */
 function articles() {
   if (!fs.existsSync(CONTENT_DIR)) return [];
   return fs.readdirSync(CONTENT_DIR)
-    .filter((n) => n.endsWith('.mdx'))
+    .filter((n) => /\.mdx?$/.test(n))
     .map((name) => {
       const text = fs.readFileSync(path.join(CONTENT_DIR, name), 'utf-8')
         .replace(/\r\n/g, '\n');
