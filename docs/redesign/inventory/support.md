@@ -33,6 +33,8 @@ The empty state has no tickets. Real data is **unverified** until the seeded acc
 Looked at and **not changed here**:
 - **The file's inline-style structure.** Moving it onto `ds/` components (Tabs, Panel, Field, StatusBadge) would be a rewrite. The brief says to improve, not rewrite, so this pass changes token values only.
 - **The page inset.** It has its own 24px padding; unchanged.
+- **Cards now match the page.** The page container is itself `surface.panel`, so after SP-3 the cards are outlined by their borders rather than lifted (raised on panel was 1.06:1 in dark before, so little is lost). Approved as shown.
+- **Ticket-row hover (an existing bug, a follow-up).** The row's inline `border` overrides its `hover:border-brand/40` class, so hovering a row shows nothing. This change didn't cause it.
 - **The disabled "Send Reply" button.** Its muted fill is a disabled state, which contrast rules exempt.
 - No overflow, and one h1.
 - Console errors: 22, the same before and after.
@@ -41,7 +43,7 @@ Looked at and **not changed here**:
 
 | # | Change |
 |---|---|
-| SP-1 | 52 declarations move to `token.font.sans`: tabs, buttons, filters, form labels and inputs, headings, subjects, descriptions, messages and empty-state text. The other 17 use `token.font.mono` in place of the generic `monospace`: ticket ids, timestamps, the Strategy ID / Order ID line and its inputs, the character counters, and the status, priority, STAFF and FAQ-category chips (as in `ds/StatusBadge`). |
+| SP-1 | 52 declarations move to `token.font.sans`: tabs, buttons, filters, form labels and inputs, headings, subjects, descriptions, messages and empty-state text. The other 17 use `token.font.mono` in place of the generic `monospace`: ticket ids, timestamps, the Strategy ID / Order ID line and its inputs, the character counters, and the status, priority, NEW REPLY, STAFF and FAQ-category chips (as in `ds/StatusBadge`). |
 | SP-2 | The 11 text uses of `token.content.muted` become `token.content.secondary`. Icons and the disabled-button fill keep muted. |
 | SP-3 | The 12 cards move from `surface.raised` to `surface.panel` (the token file's "cards, panels") and keep their borders. Inputs inside them keep `surface.inset`. |
 | SP-4 | "Create New Ticket" in the empty state becomes outlined (brand wash, brand border, brand text). The header's "New Support Request" stays the one brand-filled button. Same label and action. |

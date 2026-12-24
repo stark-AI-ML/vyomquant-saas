@@ -55,11 +55,12 @@
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import SupportCenter from '../../../src/components/SupportCenter';
 import { api } from '../../../src/api';
+import { token } from '../../../src/design/tokens';
 
 vi.mock('../../../src/api', () => ({
   api: {
@@ -204,5 +205,77 @@ describe('Support Center: the route renders, and says what the read returned', (
     mount();
 
     await waitFor(() => expect(screen.getByText(/No Support Tickets Found/i)).toBeDefined());
+  });
+});
+
+/*
+  Phase 4 redesign (docs/redesign/inventory/support.md). Visual only: SP-1 fonts, SP-2 text
+  contrast, SP-3 card surface, SP-4 one brand-filled action. No wording or ticket logic changes.
+*/
+describe('Support Center, Phase 4: fonts, contrast, card surface and one primary action', () => {
+  // Compared through the browser's own normalisation, so a change to the font stacks or
+  // variable names in design/tokens.js does not break these.
+  const norm = (prop, value) => {
+    const el = document.createElement('span');
+    el.style[prop] = value;
+    return el.style[prop];
+  };
+  const SANS = norm('fontFamily', token.font.sans);
+  const MONO = norm('fontFamily', token.font.mono);
+  const SECONDARY = norm('color', token.content.secondary);
+  const SUBJECT = 'Binance key rejected on order routing';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.support.getFaqs.mockResolvedValue({ faqs: [] });
+    api.support.getTickets.mockResolvedValue({ tickets: [ticket()] });
+    api.support.getTicket.mockResolvedValue({
+      ...ticket(),
+      description: 'Orders on BTCUSDT are rejected with code -2015.',
+      comments: [
+        { id: 'c1', message: 'We are checking the key permissions.', is_staff: true, created_at: '2026-11-20T11:00:00Z' },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('SP-1 / SP-2: sets the subject in sans, and the ticket id in mono and the readable secondary colour', async () => {
+    mount();
+    const subject = await screen.findByText(SUBJECT);
+    expect(subject.style.fontFamily).toBe(SANS);
+    const id = screen.getByText('#tkt_1');
+    expect(id.style.fontFamily).toBe(MONO);
+    expect(id.style.color).toBe(SECONDARY);
+    expect(screen.getByRole('button', { name: /Knowledge Base/ }).style.fontFamily).toBe(SANS);
+  });
+
+  it('SP-3: puts each ticket row on the panel surface, not the raised one', async () => {
+    mount();
+    const row = await screen.findByRole('button', { name: `Open ticket ${SUBJECT}` });
+    expect(row.style.background).toBe(norm('background', token.surface.panel));
+  });
+
+  it('SP-1 / SP-2: sets a thread message in sans and its time in mono, secondary', async () => {
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: `Open ticket ${SUBJECT}` }));
+    const message = await screen.findByText('We are checking the key permissions.');
+    expect(message.style.fontFamily).toBe(SANS);
+    const time = screen.getByText(new Date('2026-11-20T11:00:00Z').toLocaleString());
+    expect(time.style.fontFamily).toBe(MONO);
+    expect(time.style.color).toBe(SECONDARY);
+  });
+
+  it('SP-4: outlines the empty state\'s "Create New Ticket", leaving one brand-filled action', async () => {
+    api.support.getTickets.mockResolvedValue({ tickets: [] });
+    mount();
+    const create = await screen.findByRole('button', { name: /Create New Ticket/ });
+    expect(create.style.background).toBe(norm('background', token.brand.wash));
+    expect(create.style.color).toBe(norm('color', token.brand.base));
+    // The header's "New Support Request" stays the page's one brand-filled action.
+    const primary = screen.getByRole('button', { name: /New Support Request/ });
+    expect(primary.style.background).toBe(norm('background', token.brand.base));
   });
 });
