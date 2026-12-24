@@ -2,8 +2,8 @@
 // above it rather than by a second copy of that heading's words in an `aria-label`.
 import React, { useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Globe, Minus } from 'lucide-react'
-import { motion } from 'motion/react'
+import { Check, ChevronDown, Globe, Minus } from 'lucide-react'
+import { MotionConfig, motion } from 'motion/react'
 
 import { publicBillingApi } from '../../api/modules/publicBilling'
 import { planOffersTrial, trialOfferCopy } from '../../lib/trialState'
@@ -322,6 +322,7 @@ function ComparisonCell({ value }) {
 
 export default function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false)
+  const [showLimits, setShowLimits] = useState(false)
 
   /**
    * MOBILE-OVF-01. The capacity table's scroll region is a `role="region"` and therefore needs
@@ -546,6 +547,7 @@ export default function Pricing() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <section
       id="pricing"
       className="border-t border-line-default/80 py-16 lg:py-24"
@@ -867,19 +869,47 @@ export default function Pricing() {
             })}
           </div>
 
-          {/* ── The capacity table ──────────────────────────────────────── */}
-          <div className="mx-auto mt-20 max-w-7xl">
-            <h3
-              id={capacityHeadingId}
-              className="mb-2 text-center text-section font-bold text-content-primary"
+          {/* Always-visible real-funds disclosure + compact expandable capacity table */}
+          <div className="mx-auto mt-10 max-w-7xl">
+            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line-default bg-surface-panel/60 px-5 py-4 sm:flex-row sm:items-center">
+              <p className="max-w-3xl text-xs leading-relaxed text-content-secondary sm:text-sm">
+                Live execution places real orders, with real funds, on the exchange account you
+                connect. No venue has completed production certification yet — check each
+                exchange&rsquo;s certification level in the Exchange Manager before routing orders.
+              </p>
+              <button
+                type="button"
+                aria-expanded={showLimits}
+                aria-controls={`${capacityHeadingId}-drawer`}
+                onClick={() => setShowLimits((open) => !open)}
+                className="landing-press inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface-raised px-4 py-2 text-xs font-bold text-content-primary hover:border-brand/50 sm:text-sm"
+              >
+                {showLimits ? 'Hide plan limits' : 'Compare all plan limits'}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 text-content-secondary transition-transform duration-200 ${
+                    showLimits ? 'rotate-180 text-brand' : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div
+              id={`${capacityHeadingId}-drawer`}
+              data-open={showLimits ? 'true' : 'false'}
+              className="landing-disclosure"
             >
-              Capacity by plan
-            </h3>
-            {/* `mb-3 sm:mb-8`: the gap below this paragraph shrinks on phones to make room for
-                the scroll hint, and is the original 32px from `sm` up, where the hint is gone. */}
-            <p className="mb-3 text-center text-sm text-content-secondary sm:mb-8">
-              Every figure below is enforced by the platform, not just advertised.
-            </p>
+              <div className="landing-disclosure-inner">
+                <div className="pt-10">
+                  <h3
+                    id={capacityHeadingId}
+                    className="mb-2 text-center text-section font-bold text-content-primary"
+                  >
+                    Capacity by plan
+                  </h3>
+                  <p className="mb-3 text-center text-sm text-content-secondary sm:mb-8">
+                    Every figure below is enforced by the platform, not just advertised.
+                  </p>
 
             {/* The pointer affordance, phones only. A 736px table inside a 288px window with no
                 hint reads as a table with five columns and nothing to suggest there are nine.
@@ -1080,16 +1110,17 @@ export default function Pricing() {
                   page, whereas the decision to pay is taken here. A disclosure a buyer has to go
                   looking for is not a disclosure. */}
               <p className="mt-3 text-body text-content-secondary">
-                Live execution places real orders, with real funds, on the exchange account you
-                connect. No venue has completed production certification yet, so check each
-                exchange&rsquo;s certification level in the Exchange Manager before you connect
-                it, and run every strategy on paper first. Binance, Bybit and OKX also have
-                measured sandbox routing you can practise against.
+                Binance, Bybit and OKX also have measured sandbox routing you can practise against.
+                Run every strategy on paper first.
               </p>
+                </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+    </MotionConfig>
   )
 }

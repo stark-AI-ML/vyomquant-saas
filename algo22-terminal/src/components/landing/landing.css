@@ -1,6 +1,7 @@
 /*
  * Landing page stylesheet — scoped strictly to `/` and landing components.
- * Uses VyomQuant tokens only (no colour literals). Works in both dark and light themes.
+ * Uses VyomQuant tokens only (zero colour literals).
+ * Zero noisy full-page grids — atmosphere lives exclusively in the Hero and FinalCTA.
  */
 
 .landing-root {
@@ -8,19 +9,20 @@
   --landing-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --landing-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --landing-fast: 140ms;
-  --landing-base: 220ms;
+  --landing-base: 240ms;
   position: relative;
   isolation: isolate;
   overflow-x: clip;
 }
 
-/* Tactile press feedback shared across landing CTAs & interactive controls. */
+/* Crisp tactile button press */
 .landing-press {
   transition:
     transform var(--landing-fast) var(--landing-ease-out),
     background-color var(--landing-fast) ease,
     border-color var(--landing-fast) ease,
-    color var(--landing-fast) ease;
+    color var(--landing-fast) ease,
+    opacity var(--landing-fast) ease;
 }
 
 .landing-press:active {
@@ -28,11 +30,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .landing-arrow-link:hover .landing-arrow-glyph {
-    transform: translateX(3px);
-  }
   .landing-arrow-glyph {
     transition: transform var(--landing-fast) var(--landing-ease-out);
+  }
+  .landing-arrow-link:hover .landing-arrow-glyph {
+    transform: translateX(3px);
   }
   .landing-row-hover {
     transition:
@@ -40,17 +42,112 @@
       border-color var(--landing-fast) ease;
   }
   .landing-row-hover:hover {
-    background-color: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface-raised) 78%, transparent);
   }
 }
 
-/* Keep sticky/scroll-linked sections outside aggressive content-visibility skipping
-   so scroll measurements, anchor jumps, and sticky positioning stay accurate. */
-.landing-bands > section {
-  position: relative;
+/* Pure-CSS mobile navigation drawer (keeps motion library off Navbar critical path) */
+.landing-nav-drawer {
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 260ms var(--landing-ease-drawer),
+    opacity 200ms ease,
+    visibility 0ms linear 260ms;
 }
 
-/* Subtle horizontal scrollbar hiding for compact mobile pill rails. */
+.landing-nav-drawer[data-open='true'] {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 260ms var(--landing-ease-drawer),
+    opacity 200ms ease,
+    visibility 0ms linear 0ms;
+}
+
+/* Smooth FAQ & Pricing capacity table grid-row disclosure (no height thrashing) */
+.landing-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--landing-ease-out),
+    opacity 200ms ease;
+}
+
+.landing-disclosure[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.landing-disclosure-inner {
+  overflow: hidden;
+}
+
+/* Hero scroll cue bounce */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-scroll-cue {
+    animation: landing-cue-bob 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+  @keyframes landing-cue-bob {
+    0%, 100% { transform: translateY(0); opacity: 0.65; }
+    50% { transform: translateY(5px); opacity: 1; }
+  }
+  .landing-dot-pulse {
+    animation: landing-dot-breathe 3s ease-in-out infinite;
+  }
+  @keyframes landing-dot-breathe {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.88); }
+  }
+}
+
+/* Clean horizon fade at bottom of hero field into next section */
+.hero-field-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--color-surface-canvas) 0%,
+    var(--color-surface-canvas) 74%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-surface-canvas) 0%,
+    var(--color-surface-canvas) 74%,
+    transparent 100%
+  );
+}
+
+/* Static fallback aurora when reduced motion or no canvas */
+.hero-fallback-aurora {
+  background:
+    radial-gradient(
+      ellipse 70% 52% at 50% 42%,
+      color-mix(in srgb, var(--color-brand) 22%, transparent) 0%,
+      color-mix(in srgb, var(--color-env-paper) 12%, transparent) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 40% at 22% 72%,
+      color-mix(in srgb, var(--color-status-live) 14%, transparent) 0%,
+      transparent 70%
+    );
+}
+
+/* FinalCTA calm wave echo backdrop */
+.final-cta-glow {
+  background:
+    radial-gradient(
+      ellipse 68% 60% at 50% 100%,
+      color-mix(in srgb, var(--color-brand) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-env-paper) 10%, transparent) 45%,
+      transparent 74%
+    );
+}
+
+/* Hide scrollbars on horizontal pill rails */
 .landing-rail-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -59,226 +156,83 @@
   display: none;
 }
 
-/* ── Ambient Order-Flow Field (background behind the whole landing page) ───────── */
-
-.ambient-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-line-strong) 38%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-line-strong) 38%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 52% 28%, var(--color-surface-canvas) 22%, transparent 92%);
-  mask-image: radial-gradient(ellipse 88% 72% at 52% 28%, var(--color-surface-canvas) 22%, transparent 92%);
-}
-
-/* Secondary finer crosshair grid fading behind the lower half */
-.ambient-subgrid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-brand) 6%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-brand) 6%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 256px 256px;
-  opacity: 0.7;
-}
-
-/* Two restrained atmospheric washes — no animated blur filter, transform-only drift. */
-.ambient-wash-cyan {
-  background: radial-gradient(
-    ellipse 52% 48% at 72% 24%,
-    color-mix(in srgb, var(--color-brand) 12%, transparent) 0%,
-    color-mix(in srgb, var(--color-brand) 4%, transparent) 42%,
-    transparent 74%
-  );
-}
-
-.ambient-wash-paper {
-  background: radial-gradient(
-    ellipse 46% 42% at 18% 68%,
-    color-mix(in srgb, var(--color-env-paper) 9%, transparent) 0%,
-    color-mix(in srgb, var(--color-env-paper) 2%, transparent) 46%,
-    transparent 76%
-  );
-}
-
-.ambient-wash-live {
-  background: radial-gradient(
-    ellipse 42% 38% at 80% 82%,
-    color-mix(in srgb, var(--color-status-profit) 7%, transparent) 0%,
-    transparent 70%
-  );
-}
-
-[data-theme='light'] .ambient-wash-cyan {
-  background: radial-gradient(
-    ellipse 52% 48% at 72% 24%,
-    color-mix(in srgb, var(--color-brand) 9%, transparent) 0%,
-    transparent 68%
-  );
-}
-
-[data-theme='light'] .ambient-wash-paper {
-  background: radial-gradient(
-    ellipse 46% 42% at 18% 68%,
-    color-mix(in srgb, var(--color-env-paper) 7%, transparent) 0%,
-    transparent 70%
-  );
-}
-
-[data-theme='light'] .ambient-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-line-strong) 45%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-line-strong) 45%, transparent) 1px,
-      transparent 1px
-    );
-}
-
+/* Hero initial entrance — 100% readable at Frame 0 (instant LCP, zero invisible flash) */
 @media (prefers-reduced-motion: no-preference) {
-  .ambient-wash-drift-a {
-    animation: ambient-drift-a 26s ease-in-out infinite alternate;
+  .hero-enter {
+    animation: hero-rise 480ms var(--landing-ease-out) both;
+    animation-delay: var(--hero-delay, 0ms);
   }
-
-  .ambient-wash-drift-b {
-    animation: ambient-drift-b 32s ease-in-out infinite alternate;
-  }
-
-  .ambient-trace-pulse {
-    stroke-dasharray: 0.14 0.86;
-    animation-name: ambient-trace-flow;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-duration: var(--trace-dur, 20s);
-    animation-delay: var(--trace-delay, 0s);
-  }
-
-  .ambient-node-ping {
-    animation-name: ambient-node-blink;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-    animation-duration: var(--ping-dur, 7s);
-    animation-delay: var(--ping-delay, 0s);
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .ambient-paused .ambient-wash-drift-a,
-  .ambient-paused .ambient-wash-drift-b,
-  .ambient-paused .ambient-trace-pulse,
-  .ambient-paused .ambient-node-ping {
-    animation-play-state: paused;
-  }
-
-  @keyframes ambient-drift-a {
-    0% {
-      transform: translate3d(0%, 0%, 0) scale(1);
+  @keyframes hero-rise {
+    from {
+      transform: translateY(10px);
     }
-    100% {
-      transform: translate3d(-4%, 5%, 0) scale(1.06);
+    to {
+      transform: translateY(0);
     }
   }
-
-  @keyframes ambient-drift-b {
-    0% {
-      transform: translate3d(0%, 0%, 0) scale(1);
-    }
-    100% {
-      transform: translate3d(5%, -4%, 0) scale(1.05);
-    }
+  .hero-fade {
+    animation: hero-opacity 360ms var(--landing-ease-out) both;
   }
-
-  @keyframes ambient-trace-flow {
-    0% {
-      stroke-dashoffset: 1.14;
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.85;
-    }
-    82% {
-      opacity: 0.85;
-    }
-    100% {
-      stroke-dashoffset: -0.14;
-      opacity: 0;
-    }
-  }
-
-  @keyframes ambient-node-blink {
-    0%, 100% {
-      opacity: 0.18;
-      transform: scale(0.92);
-    }
-    45% {
-      opacity: 0.72;
-      transform: scale(1.22);
-    }
-    60% {
-      opacity: 0.35;
-      transform: scale(1);
-    }
+  @keyframes hero-opacity {
+    from { transform: translateY(4px); }
+    to { transform: translateY(0); }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ambient-trace-pulse {
-    display: none;
-  }
-  .ambient-node-ping {
-    opacity: 0.28;
+/* Navbar adaptive surface when over the crisp light story band */
+.landing-nav[data-nav-surface='light'] {
+  background-color: color-mix(in srgb, var(--color-surface-canvas) 88%, transparent);
+  border-color: var(--color-line-default);
+}
+
+/* Story band light-to-dark smooth rounded transition edges */
+.story-band-shell {
+  position: relative;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  .story-band-shell {
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
   }
 }
 
-/* Smooth disclosure row for landing FAQ accordion — zero layout jitter via grid rows. */
-.landing-faq-body {
+/* StoryShowcase sticky visual panels — stacked via CSS grid for instant, zero-blank transitions */
+.story-stage-grid {
   display: grid;
-  grid-template-rows: 0fr;
+}
+
+.story-stage-panel {
+  grid-area: 1 / 1;
   opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  pointer-events: none;
+  visibility: hidden;
   transition:
-    grid-template-rows 220ms var(--landing-ease-out),
-    opacity 180ms ease;
+    opacity 260ms var(--landing-ease-out),
+    transform 320ms var(--landing-ease-out),
+    visibility 0ms linear 260ms;
 }
 
-.landing-faq-body[data-open='true'] {
-  grid-template-rows: 1fr;
+.story-stage-panel[data-active='true'] {
   opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 280ms var(--landing-ease-out),
+    transform 340ms var(--landing-ease-out),
+    visibility 0ms linear 0ms;
 }
 
-.landing-faq-inner {
-  overflow: hidden;
-}
-
-/* Subtle dot shimmer for the PAPER chip inside the living graph header. */
-@media (prefers-reduced-motion: no-preference) {
-  .landing-paper-dot {
-    animation: landing-paper-breathe 3.6s ease-in-out infinite;
+/* Subtle interactive spotlight border for cards on fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .landing-card-spotlight {
+    position: relative;
+    transition: border-color 180ms ease, box-shadow 220ms ease;
   }
-  @keyframes landing-paper-breathe {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.5;
-      transform: scale(0.9);
-    }
+  .landing-card-spotlight:hover {
+    border-color: color-mix(in srgb, var(--color-brand) 45%, var(--color-line-default));
   }
 }

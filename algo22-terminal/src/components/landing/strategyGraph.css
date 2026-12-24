@@ -1,303 +1,71 @@
 /*
- * Living StrategyGraph stylesheet — continuous compile → evaluate → refuse loop.
- * Uses VyomQuant tokens only (no colour literals). Every animation pauses cleanly
- * when offscreen or user-paused, and resolves to the complete static diagram
- * under prefers-reduced-motion: reduce.
- *
- * Cycle length: 9.6s (CSS keyframes run smoothly on the compositor, zero JS per frame).
+ * Frameless living StrategyGraph stylesheet.
+ * Smooth CSS-compositor signal pulses + clean interactive path highlight.
+ * Uses VyomQuant CSS tokens only (zero colour literals).
  */
 
 @media (prefers-reduced-motion: no-preference) {
   .sg-live-svg {
-    --sg-cycle: 9.6s;
+    --sg-cycle: 6.4s;
   }
 
   .sg-live-svg[data-sg-paused='true'] [data-sg-anim] {
     animation-play-state: paused;
   }
 
-  /* Wires draw in smoothly during compile (0-26%), stay solid, fade slightly at reset (92-100%) */
-  .sg-edge-draw {
-    stroke-dasharray: 1;
-    animation-duration: var(--sg-cycle);
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-    animation-iteration-count: infinite;
-    animation-fill-mode: both;
-  }
-
-  .sg-edge-d1 { animation-name: sg-draw-d1; }
-  .sg-edge-d2 { animation-name: sg-draw-d2; }
-  .sg-edge-d3 { animation-name: sg-draw-d3; }
-  .sg-edge-d4 { animation-name: sg-draw-d4; }
-
-  /* Signal packets travelling down each valid wire during evaluation (26-54%) */
-  .sg-packet {
-    stroke-dasharray: 0.16 0.84;
+  /* Travelling luminous signal pulses along valid strategy wires */
+  .sg-flow-pulse {
+    stroke-dasharray: 0.18 0.82;
+    animation-name: sg-pulse-move;
     animation-duration: var(--sg-cycle);
     animation-timing-function: linear;
     animation-iteration-count: infinite;
-    animation-fill-mode: both;
-    opacity: 0;
+    animation-delay: var(--sg-delay, 0s);
   }
 
-  .sg-packet-d1 { animation-name: sg-packet-d1; }
-  .sg-packet-d2 { animation-name: sg-packet-d2; }
-  .sg-packet-d3 { animation-name: sg-packet-d3; }
-  .sg-packet-d4 { animation-name: sg-packet-d4; }
-
-  /* Subtle node border/highlight ring pulse as evaluation signal hits each node */
-  .sg-node-ring {
-    opacity: 0;
-    animation-duration: var(--sg-cycle);
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-    animation-iteration-count: infinite;
-    animation-fill-mode: both;
+  @keyframes sg-pulse-move {
+    0% { stroke-dashoffset: 1.18; opacity: 0; }
+    12% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { stroke-dashoffset: -0.18; opacity: 0; }
   }
 
-  .sg-ring-feed { animation-name: sg-ring-d0; }
-  .sg-ring-ind  { animation-name: sg-ring-d1; }
-  .sg-ring-cmp  { animation-name: sg-ring-d2; }
-  .sg-ring-and  { animation-name: sg-ring-d3; }
-  .sg-ring-buy  { animation-name: sg-ring-d4; }
-
-  /* Node subtle entrance on cycle start (staying readable through most of the loop) */
-  .sg-node-group {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation-duration: var(--sg-cycle);
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-    animation-iteration-count: infinite;
-    animation-fill-mode: both;
-  }
-
-  .sg-node-d0 { animation-name: sg-node-appear-d0; }
-  .sg-node-d1 { animation-name: sg-node-appear-d1; }
-  .sg-node-d2 { animation-name: sg-node-appear-d2; }
-  .sg-node-d3 { animation-name: sg-node-appear-d3; }
-  .sg-node-d4 { animation-name: sg-node-appear-d4; }
-
-  /* Refused wire attempts RSI 14 -> Buy (market) at 52%, stops short, reveals callout */
-  .sg-refused-mask {
+  /* Refused wire animated reveal when user clicks "Test invalid wire" */
+  .sg-invalid-stroke {
     stroke-dasharray: 1;
-    animation: sg-refused-draw var(--sg-cycle) cubic-bezier(0.23, 1, 0.32, 1) infinite both;
+    animation: sg-invalid-draw 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
   }
 
-  .sg-refusal-callout {
+  @keyframes sg-invalid-draw {
+    from { stroke-dashoffset: 1; opacity: 0.2; }
+    to { stroke-dashoffset: 0; opacity: 1; }
+  }
+
+  .sg-invalid-badge {
+    animation: sg-badge-in 320ms cubic-bezier(0.23, 1, 0.32, 1) 240ms both;
     transform-box: fill-box;
     transform-origin: center;
-    animation: sg-refusal-pop var(--sg-cycle) cubic-bezier(0.23, 1, 0.32, 1) infinite both;
   }
 
-  /* Active status indicator dot on each node (small green pass light during eval) */
-  .sg-pass-dot {
-    opacity: 0;
-    animation-duration: var(--sg-cycle);
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-    animation-iteration-count: infinite;
-    animation-fill-mode: both;
-  }
-  .sg-pass-d1 { animation-name: sg-pass-d1; }
-  .sg-pass-d2 { animation-name: sg-pass-d2; }
-  .sg-pass-d3 { animation-name: sg-pass-d3; }
-  .sg-pass-d4 { animation-name: sg-pass-d4; }
-
-  /* Dim highlight lane wash when evaluation passes through that lane */
-  .sg-lane-sweep {
-    opacity: 0;
-    animation-duration: var(--sg-cycle);
-    animation-timing-function: ease-out;
-    animation-iteration-count: infinite;
-    animation-fill-mode: both;
-  }
-  .sg-sweep-0 { animation-name: sg-sweep-d0; }
-  .sg-sweep-1 { animation-name: sg-sweep-d1; }
-  .sg-sweep-2 { animation-name: sg-sweep-d2; }
-  .sg-sweep-4 { animation-name: sg-sweep-d4; }
-
-  /* Subtle cycle progress bar under graph header */
-  .sg-cycle-bar {
-    transform-origin: left center;
-    animation: sg-progress var(--sg-cycle) linear infinite;
-  }
-
-  .sg-live-svg[data-sg-paused='true'] + .sg-cycle-track .sg-cycle-bar {
-    animation-play-state: paused;
-  }
-
-  /* ── Keyframes ── */
-
-  @keyframes sg-node-appear-d0 {
-    0% { opacity: 0.4; transform: translateY(4px); }
-    4%, 92% { opacity: 1; transform: translateY(0); }
-    97%, 100% { opacity: 0.4; transform: translateY(0); }
-  }
-  @keyframes sg-node-appear-d1 {
-    0%, 4% { opacity: 0.32; transform: translateY(4px); }
-    10%, 92% { opacity: 1; transform: translateY(0); }
-    97%, 100% { opacity: 0.32; transform: translateY(0); }
-  }
-  @keyframes sg-node-appear-d2 {
-    0%, 10% { opacity: 0.32; transform: translateY(4px); }
-    16%, 92% { opacity: 1; transform: translateY(0); }
-    97%, 100% { opacity: 0.32; transform: translateY(0); }
-  }
-  @keyframes sg-node-appear-d3 {
-    0%, 15% { opacity: 0.32; transform: translateY(4px); }
-    21%, 92% { opacity: 1; transform: translateY(0); }
-    97%, 100% { opacity: 0.32; transform: translateY(0); }
-  }
-  @keyframes sg-node-appear-d4 {
-    0%, 20% { opacity: 0.32; transform: translateY(4px); }
-    26%, 92% { opacity: 1; transform: translateY(0); }
-    97%, 100% { opacity: 0.32; transform: translateY(0); }
-  }
-
-  @keyframes sg-draw-d1 {
-    0%, 2% { stroke-dashoffset: 1; opacity: 0.25; }
-    10%, 92% { stroke-dashoffset: 0; opacity: 1; }
-    97%, 100% { stroke-dashoffset: 0; opacity: 0.25; }
-  }
-  @keyframes sg-draw-d2 {
-    0%, 8% { stroke-dashoffset: 1; opacity: 0.25; }
-    16%, 92% { stroke-dashoffset: 0; opacity: 1; }
-    97%, 100% { stroke-dashoffset: 0; opacity: 0.25; }
-  }
-  @keyframes sg-draw-d3 {
-    0%, 13% { stroke-dashoffset: 1; opacity: 0.25; }
-    21%, 92% { stroke-dashoffset: 0; opacity: 1; }
-    97%, 100% { stroke-dashoffset: 0; opacity: 0.25; }
-  }
-  @keyframes sg-draw-d4 {
-    0%, 18% { stroke-dashoffset: 1; opacity: 0.25; }
-    26%, 92% { stroke-dashoffset: 0; opacity: 1; }
-    97%, 100% { stroke-dashoffset: 0; opacity: 0.25; }
-  }
-
-  @keyframes sg-packet-d1 {
-    0%, 27% { stroke-dashoffset: 1.16; opacity: 0; }
-    29% { opacity: 1; }
-    36% { stroke-dashoffset: -0.16; opacity: 1; }
-    38%, 100% { stroke-dashoffset: -0.16; opacity: 0; }
-  }
-  @keyframes sg-packet-d2 {
-    0%, 34% { stroke-dashoffset: 1.16; opacity: 0; }
-    36% { opacity: 1; }
-    43% { stroke-dashoffset: -0.16; opacity: 1; }
-    45%, 100% { stroke-dashoffset: -0.16; opacity: 0; }
-  }
-  @keyframes sg-packet-d3 {
-    0%, 41% { stroke-dashoffset: 1.16; opacity: 0; }
-    43% { opacity: 1; }
-    49% { stroke-dashoffset: -0.16; opacity: 1; }
-    51%, 100% { stroke-dashoffset: -0.16; opacity: 0; }
-  }
-  @keyframes sg-packet-d4 {
-    0%, 47% { stroke-dashoffset: 1.16; opacity: 0; }
-    49% { opacity: 1; }
-    55% { stroke-dashoffset: -0.16; opacity: 1; }
-    57%, 100% { stroke-dashoffset: -0.16; opacity: 0; }
-  }
-
-  @keyframes sg-ring-d0 {
-    0%, 26% { opacity: 0; }
-    28%, 35% { opacity: 1; }
-    42%, 100% { opacity: 0; }
-  }
-  @keyframes sg-ring-d1 {
-    0%, 33% { opacity: 0; }
-    36%, 43% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-  @keyframes sg-ring-d2 {
-    0%, 40% { opacity: 0; }
-    43%, 50% { opacity: 1; }
-    57%, 100% { opacity: 0; }
-  }
-  @keyframes sg-ring-d3 {
-    0%, 46% { opacity: 0; }
-    49%, 57% { opacity: 1; }
-    64%, 100% { opacity: 0; }
-  }
-  @keyframes sg-ring-d4 {
-    0%, 52% { opacity: 0; }
-    55%, 86% { opacity: 1; }
-    93%, 100% { opacity: 0; }
-  }
-
-  @keyframes sg-pass-d1 {
-    0%, 35% { opacity: 0; }
-    38%, 88% { opacity: 1; }
-    94%, 100% { opacity: 0; }
-  }
-  @keyframes sg-pass-d2 {
-    0%, 42% { opacity: 0; }
-    45%, 88% { opacity: 1; }
-    94%, 100% { opacity: 0; }
-  }
-  @keyframes sg-pass-d3 {
-    0%, 48% { opacity: 0; }
-    51%, 88% { opacity: 1; }
-    94%, 100% { opacity: 0; }
-  }
-  @keyframes sg-pass-d4 {
-    0%, 54% { opacity: 0; }
-    57%, 88% { opacity: 1; }
-    94%, 100% { opacity: 0; }
-  }
-
-  @keyframes sg-sweep-d0 {
-    0%, 26% { opacity: 0; }
-    29%, 34% { opacity: 1; }
-    40%, 100% { opacity: 0; }
-  }
-  @keyframes sg-sweep-d1 {
-    0%, 33% { opacity: 0; }
-    36%, 41% { opacity: 1; }
-    48%, 100% { opacity: 0; }
-  }
-  @keyframes sg-sweep-d2 {
-    0%, 40% { opacity: 0; }
-    43%, 53% { opacity: 1; }
-    60%, 100% { opacity: 0; }
-  }
-  @keyframes sg-sweep-d4 {
-    0%, 52% { opacity: 0; }
-    55%, 64% { opacity: 1; }
-    72%, 100% { opacity: 0; }
-  }
-
-  @keyframes sg-refused-draw {
-    0%, 56% { stroke-dashoffset: 1; opacity: 0; }
-    57% { opacity: 1; }
-    66%, 89% { stroke-dashoffset: 0; opacity: 1; }
-    95%, 100% { stroke-dashoffset: 0; opacity: 0; }
-  }
-
-  @keyframes sg-refusal-pop {
-    0%, 63% { opacity: 0; transform: translateY(6px) scale(0.97); }
-    68%, 89% { opacity: 1; transform: translateY(0) scale(1); }
-    95%, 100% { opacity: 0; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes sg-progress {
-    0% { transform: scaleX(0); }
-    100% { transform: scaleX(1); }
+  @keyframes sg-badge-in {
+    from { opacity: 0; transform: translateY(5px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 }
 
-/* Under reduced motion, show the full finished diagram calmly with no moving packets. */
 @media (prefers-reduced-motion: reduce) {
-  .sg-packet,
-  .sg-node-ring,
-  .sg-pass-dot,
-  .sg-lane-sweep,
-  .sg-cycle-bar {
+  .sg-flow-pulse {
     display: none;
   }
-  .sg-refused-mask {
-    stroke-dashoffset: 0;
-  }
-  .sg-refusal-callout {
-    opacity: 1;
-  }
+}
+
+.sg-node-interactive {
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+  cursor: pointer;
+}
+
+.sg-edge-base {
+  transition: opacity 180ms ease, stroke-opacity 180ms ease;
 }

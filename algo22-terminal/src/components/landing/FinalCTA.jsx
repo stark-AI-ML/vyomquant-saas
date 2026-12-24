@@ -1,100 +1,63 @@
 /**
- * FinalCTA — calm typographic closing statement on the animated canvas.
- * Includes a crisp geometric graph-echo SVG backdrop (zero blur blobs).
+ * FinalCTA — calm obsidian wave-echo closing statement.
+ * Zero giant blur blobs, zero bloated copy — one clear action.
  */
 
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check } from 'lucide-react'
-
-import { Reveal } from './landingMotion'
-
-const REASSURANCES = [
-  'No card required',
-  'Paper trading by default',
-  'Your keys stay encrypted',
-]
+import { ArrowRight } from 'lucide-react'
 
 export default function FinalCTA() {
   return (
     <section
-      className="relative isolate overflow-hidden border-t border-line-default/80 py-20 lg:py-28"
+      className="relative isolate overflow-hidden border-t border-line-default/80 bg-surface-canvas py-24 lg:py-32"
       aria-label="Get started"
     >
-      {/* Crisp orthogonal DAG echo behind the closing headline — zero heavy blur */}
+      {/* Calm horizon glow echoing the hero silk field */}
+      <div className="final-cta-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
       <svg
+        viewBox="0 0 1200 180"
+        preserveAspectRatio="none"
         aria-hidden="true"
         focusable="false"
-        viewBox="0 0 1200 320"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full opacity-50"
       >
         <path
-          d="M-20 220 C220 220 240 120 460 120 S720 200 940 140 S1120 90 1220 90"
-          fill="none"
-          stroke="var(--color-brand)"
-          strokeOpacity="0.28"
-          strokeWidth="1.5"
+          d="M0 120 Q300 40 600 100 T1200 60 L1200 180 L0 180 Z"
+          fill="var(--color-brand-wash)"
         />
         <path
-          d="M-20 260 C200 260 280 180 500 180 S760 240 980 180 S1140 140 1220 140"
+          d="M0 120 Q300 40 600 100 T1200 60"
           fill="none"
-          stroke="var(--color-env-paper)"
-          strokeOpacity="0.22"
+          stroke="var(--color-brand)"
+          strokeOpacity="0.32"
           strokeWidth="1.25"
-          strokeDasharray="6 6"
         />
-        <circle cx="460" cy="120" r="3.5" fill="var(--color-brand)" fillOpacity="0.6" />
-        <circle cx="940" cy="140" r="3.5" fill="var(--color-status-live)" fillOpacity="0.6" />
       </svg>
 
       <div className="section-container">
-        <div className="section-inner">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand-wash px-4 py-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-              <span className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-brand">
-                Early access is open
-              </span>
-            </span>
+        <div className="section-inner flex flex-col items-center text-center">
+          <h2 className="max-w-3xl text-3xl font-black leading-[1.02] tracking-[-0.035em] text-content-primary sm:text-5xl lg:text-[3.5rem]">
+            Build your first strategy today.
+          </h2>
+          <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-content-secondary sm:text-lg">
+            Free to start. Paper trading by default. Connect an exchange only when you decide to.
+          </p>
 
-            <h2 className="text-3xl font-black leading-[1.05] tracking-[-0.03em] text-content-primary sm:text-4xl lg:text-5xl">
-              Build your first strategy today
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-content-secondary sm:text-lg">
-              Start on the free tier, build a strategy on the canvas, backtest it, and run it on
-              paper against live market data. Connect an exchange whenever you are ready — or
-              never.
-            </p>
-
-            <div className="mt-9">
-              <Link
-                to="/signup"
-                className="landing-press landing-arrow-link inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-8 py-4 text-base font-bold text-content-inverse shadow-raised hover:bg-brand-hover sm:w-auto"
-              >
-                Build your first strategy free
-                <ArrowRight className="landing-arrow-glyph h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
-              {REASSURANCES.map((item) => (
-                <li key={item} className="flex items-center gap-2 text-body text-content-secondary">
-                  <Check className="h-4 w-4 shrink-0 text-status-profit" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-7 font-mono text-micro leading-relaxed text-content-secondary">
-              Already have an account?{' '}
-              <Link
-                to="/signin"
-                className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
-              >
-                Sign in
-              </Link>
-            </p>
-          </Reveal>
+          <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
+            <Link
+              to="/signup"
+              className="landing-press landing-arrow-link inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-8 py-4 text-sm font-bold text-content-inverse shadow-raised hover:bg-brand-hover sm:text-base"
+            >
+              Build your first strategy free
+              <ArrowRight className="landing-arrow-glyph h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/signin"
+              className="landing-press inline-flex items-center justify-center whitespace-nowrap rounded-full border border-line-strong bg-surface-panel/70 px-6 py-4 text-sm font-semibold text-content-primary hover:border-brand/45 sm:text-base"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </div>
     </section>
