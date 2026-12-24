@@ -13,6 +13,8 @@
  * empty, so the first real article arrives into a system already known to handle drafts.
  */
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 import {
@@ -263,8 +265,10 @@ describe('reading time', () => {
 
   it('gives the fixture a plausible estimate', () => {
     const fixture = allArticles().find((a) => a.slug === FIXTURE_SLUG);
-    expect(fixture.readingTime).toBeGreaterThanOrEqual(1);
-    expect(fixture.readingTime).toBeLessThan(30);
+    // From the file. The compiled component is a few lines long and always gives 1.
+    const file = readFileSync(resolve(__dirname, '../../src/content/blog/pipeline-smoke-test.mdx'), 'utf8');
+    expect(fixture.readingTime).toBe(readingTimeFor(file));
+    expect(fixture.readingTime).toBeGreaterThan(1);
   });
 });
 

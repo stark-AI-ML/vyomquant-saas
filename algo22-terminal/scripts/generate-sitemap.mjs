@@ -54,6 +54,7 @@ import {
   SITEMAP_PAGES,
   isPrivatePath,
 } from '../src/seo/canonical.js';
+import { articleImages } from './lib/articleImages.mjs';
 import { publishedArticles } from './lib/publishedArticles.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,6 +87,7 @@ function buildEntries() {
         priority: '0.6',
         // A REAL maintained date, which is the only reason any entry here has one.
         lastmod: article.updatedAt || article.publishedAt,
+        images: articleImages(article).slice(1).map((image) => `${CANONICAL_ORIGIN}${image.path}`),
       });
     }
   }
@@ -153,7 +155,9 @@ function renderXml(entries) {
     '  ignores both; they are kept because they were already declared, and they are not a',
     '  ranking claim.',
     '-->',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    entries.some((entry) => entry.images?.length)
+      ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+      : '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ];
 
   for (const entry of entries) {
@@ -162,6 +166,9 @@ function renderXml(entries) {
     if (entry.lastmod !== null) lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
     lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
     lines.push(`    <priority>${entry.priority}</priority>`);
+    for (const image of entry.images ?? []) {
+      lines.push(`    <image:image><image:loc>${image}</image:loc></image:image>`);
+    }
     lines.push('  </url>');
   }
 

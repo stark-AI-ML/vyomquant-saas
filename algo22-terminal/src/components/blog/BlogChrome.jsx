@@ -121,6 +121,18 @@ export function CardMeta({ article, categoryName }) {
   );
 }
 
+/** The cover drawing. It is decoration, so it has no description. */
+export function Cover({ article, lazy = false }) {
+  const cover = article.images?.cover;
+  if (!cover) return null;
+  return (
+    <img
+      className="vq-blog__cover" src={cover.path} alt="" width={cover.width} height={cover.height}
+      loading={lazy ? 'lazy' : undefined} decoding="async"
+    />
+  );
+}
+
 /**
  * An article card.
  *
@@ -131,6 +143,7 @@ export function CardMeta({ article, categoryName }) {
 export function ArticleCard({ article, categoryName, lead = false }) {
   return (
     <article className={`vq-blog__card${lead ? ' vq-blog__card--lead' : ''}`}>
+      <Cover article={article} lazy />
       <CardMeta article={article} categoryName={categoryName} />
       <h3><Link to={`/blog/${article.slug}`}>{article.title}</Link></h3>
       <p>{article.excerpt}</p>

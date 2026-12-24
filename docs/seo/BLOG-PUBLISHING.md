@@ -15,21 +15,35 @@ the repository variable `BLOG_FEED_URL` is unset.
 {"version": 1, "articles": [{"slug": "", "title": "", "description": "", "excerpt": "",
   "category": "", "tags": [""], "body": "Markdown",
   "slides": [{"title": "", "text": ""}],
-  "sources": [{"publisher": "", "title": "", "url": "https://", "publishedAt": "2026-01-31"}]}]}
+  "figures": [{"id": "", "kind": "bars", "title": "", "alt": "", "caption": "", "rows": []}],
+  "sources": [{"publisher": "", "title": "", "url": "https://", "publishedAt": "2026-01-31"}],
+  "revision": 2}]}
 ```
 
 `slides` is optional: three to eight cards of plain text, shown above the article. Each has a title
 and at least one of `text`, `value` (a large figure), `items` (a list) and `columns` (two short
 lists). They are part of the page's HTML, so nothing is hidden from a search engine or a screen reader.
 
-`sources` belongs to the category `market-news` and is required there: two to eight reports from at
-least two different sites. They are the only links to other sites an article can carry. The page
-lists them under the text and marks itself as a `NewsArticle` that cites them.
+`figures` is optional: one to six pictures, supplied as data and never as image files. The kinds are
+`bars`, `line`, `flow` and `decision`. Each stands where the body has `[[figure:its-id]]` on a line of
+its own. `src/lib/blog/figures.js` draws them at build time as SVG files, together with a cover for
+every article and a PNG card for link previews. A chart that names no source is labelled "Example
+figures". The files go to `/assets/blog/` with a hash of their content in the name, and are listed in
+the sitemap. Growth OS draws its preview with a copy of `figures.js`
+(`growth_api/app/data/figures.js` there); copy the file again after changing it.
+
+`sources` are the only links to other sites an article can carry, listed under the text. A guide may
+have one to eight. In `market-news` two to eight are required, from at least two different sites, and
+the page is marked as a `NewsArticle` that cites them.
+
+`revision` is absent for the first version. A higher one replaces the article at the same address and
+sets `updatedAt`. Only a file that came from the feed and is still published can be replaced; one
+written here, or withdrawn here with `draft: true`, stays as it is.
 
 `src/lib/blog/schema.js` holds the exact limits. Growth OS mirrors them, so change both together.
 
-The feed is untrusted. `algo22-terminal/scripts/lib/importArticle.mjs` holds the rules: 400 to 3000
-words, at least two `##` sections, no HTML, images or footnotes, and links only to our own public
+The feed is untrusted. `algo22-terminal/scripts/lib/importArticle.mjs` holds the rules: 400 to 4000
+words, at least two `##` sections, no HTML, linked images or footnotes, and links only to our own public
 pages and published articles. The author, the date and the published state are set here, not by the
 feed. Imported articles are `.md`, which is read as plain Markdown, so nothing in one can run as
 code. Articles written by hand stay `.mdx`. A refused entry is listed in the run's log and skipped.
@@ -71,7 +85,9 @@ shows S3's 403 error instead of our not-found page.
 
 ## Correcting, withdrawing, stopping
 
-- **Correct** an article by editing its file. Add `updatedAt: "YYYY-MM-DD"`.
+- **Correct** an article with *Ask for a new version* or *Improve the article* in Growth OS, or by
+  editing its file here. Add `updatedAt: "YYYY-MM-DD"`. A later version from Growth OS replaces the
+  edit.
 - **Withdraw** one by setting `draft: true` and running `npm run sitemap`, `npm run feeds` and
   `npm run llms`. Keep the file, or
   the next run imports the article again while Growth OS still lists it.

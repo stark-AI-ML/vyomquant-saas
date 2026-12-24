@@ -13,6 +13,8 @@
  * never the raw list.
  */
 
+import { figureProblems, isLine, isRecord } from './figures.js';
+
 /**
  * An article is `.mdx` (written here, may use components) or `.md` (published from Growth OS by
  * `scripts/import-blog-article.mjs`). MDX reads `.md` as plain Markdown: no JSX, no expressions,
@@ -56,6 +58,8 @@ const OPTIONAL = {
   imageAlt: (v) => typeof v === 'string' && v.trim().length >= 10,
   seoTitle: (v) => typeof v === 'string' && v.length <= 120,
   seoDescription: (v) => typeof v === 'string' && v.length <= 200,
+  // Set on an article that came from Growth OS. A higher number there replaces this version.
+  revision: (v) => typeof v === 'string' && /^[1-9]\d{0,3}$/.test(v),
   related: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
 };
 
@@ -66,12 +70,6 @@ const MIN_SLIDES = 3;
 const MAX_SLIDES = 8;
 const MAX_SOURCES = 8;
 
-// eslint-disable-next-line no-control-regex -- matching control characters is the point
-const UNSAFE = /[<>\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
-
-const isLine = (value, low, high) => typeof value === 'string' && value.trim() === value
-  && value.length >= low && value.length <= high && !UNSAFE.test(value);
-const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isItems = (value, low, high) => Array.isArray(value) && value.length >= low
   && value.length <= high && value.every((item) => isLine(item, 1, 90));
 
@@ -110,7 +108,7 @@ export function slideProblems(slides) {
 
 /** The site a source belongs to, or null if the address is not a plain https web address. */
 function sourceHost(url) {
-  if (typeof url !== 'string' || url.length > 500 || !/^https:\/\/[\x21-\x7e]+$/.test(url) || UNSAFE.test(url)) return null;
+  if (!isLine(url, 9, 500) || !/^https:\/\/[\x21-\x7e]+$/.test(url)) return null;
   let parsed;
   try {
     parsed = new URL(url);
@@ -122,10 +120,11 @@ function sourceHost(url) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(host) ? host : null;
 }
 
-/** The reports a news article is based on: at least two, from different sites. */
-export function sourceProblems(sources) {
-  if (!Array.isArray(sources) || sources.length < 2 || sources.length > MAX_SOURCES) {
-    return [`sources must be a list of 2 to ${MAX_SOURCES}`];
+/** What an article is based on. News needs two reports or more, from different sites. */
+export function sourceProblems(sources, news = true) {
+  const least = news ? 2 : 1;
+  if (!Array.isArray(sources) || sources.length < least || sources.length > MAX_SOURCES) {
+    return [`sources must be a list of ${least} to ${MAX_SOURCES}`];
   }
   const checks = {
     publisher: (v) => isLine(v, 2, 60),
@@ -145,7 +144,7 @@ export function sourceProblems(sources) {
     ];
   });
   const hosts = new Set(sources.map((source) => sourceHost(source?.url)).filter(Boolean));
-  if (hosts.size < 2) problems.push('sources must come from at least two different sites');
+  if (hosts.size < least) problems.push(`sources must come from at least ${least} different sites`);
   return problems;
 }
 
@@ -224,12 +223,13 @@ export function validateArticle(frontmatter, context = {}) {
   if ('slides' in frontmatter) {
     problems.push(...slideProblems(frontmatter.slides).map((text) => `${where}${text}`));
   }
-  // News without its sources is an unsupported claim, and sources anywhere else are outside links
-  // that no rule here covers.
-  if (frontmatter.category === NEWS_CATEGORY) {
-    problems.push(...sourceProblems(frontmatter.sources).map((text) => `${where}${text}`));
-  } else if ('sources' in frontmatter) {
-    problems.push(`${where}'sources' is only for the ${NEWS_CATEGORY} category`);
+  // News without its sources is an unsupported claim. A guide may name what it was checked against.
+  const news = frontmatter.category === NEWS_CATEGORY;
+  if (news || 'sources' in frontmatter) {
+    problems.push(...sourceProblems(frontmatter.sources, news).map((text) => `${where}${text}`));
+  }
+  if ('figures' in frontmatter) {
+    problems.push(...figureProblems(frontmatter.figures, frontmatter.sources).map((text) => `${where}${text}`));
   }
 
   // An image without alt text is an accessibility failure that reaches production as a
