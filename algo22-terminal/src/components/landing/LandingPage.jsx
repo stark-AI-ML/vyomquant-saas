@@ -14,7 +14,7 @@
  *   -> Footer (shared across public routes)
  */
 
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 
 import { useTheme } from '../../design/theme'
 import { useHashScroll } from './sectionLinks'
@@ -31,36 +31,12 @@ const FAQ = lazy(() => import('./FAQ'))
 const FinalCTA = lazy(() => import('./FinalCTA'))
 const Footer = lazy(() => import('./Footer'))
 
-function LazySlot({ minHeight, rootMargin = '500px', children }) {
-  const ref = useRef(null)
-  const [mount, setMount] = useState(
-    () =>
-      typeof IntersectionObserver !== 'function' ||
-      Boolean(typeof window !== 'undefined' && window.location?.hash),
-  )
-
-  useEffect(() => {
-    if (mount) return undefined
-    const el = ref.current
-    if (!el) return undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setMount(true)
-          observer.disconnect()
-        }
-      },
-      { rootMargin },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [mount, rootMargin])
-
+function LazySlot({ minHeight, children }) {
   const placeholder = <div style={{ minHeight }} aria-hidden="true" className="w-full" />
 
   return (
-    <div ref={ref} className="w-full">
-      {mount ? <Suspense fallback={placeholder}>{children}</Suspense> : placeholder}
+    <div className="w-full">
+      <Suspense fallback={placeholder}>{children}</Suspense>
     </div>
   )
 }

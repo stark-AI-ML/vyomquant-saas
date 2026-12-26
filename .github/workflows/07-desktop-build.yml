@@ -602,9 +602,9 @@ jobs:
           fi
           echo "OK:   the window rendered after $((i * 2)) seconds."
 
-          xdotool mousemove --window "$WID" 640 260 click 1; sleep 0.5
+          xdotool mousemove --window "$WID" 640 225 click 1; sleep 0.5
           xdotool type --delay 15 'qa-cert-desktop-smoke@example.com'
-          xdotool mousemove --window "$WID" 640 336 click 1; sleep 0.3
+          xdotool key Tab; sleep 0.3
           xdotool type --delay 15 'QA-CERT-not-a-real-password-1'
           xdotool key Return
 
