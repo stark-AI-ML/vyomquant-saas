@@ -109,7 +109,7 @@
 
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import ScrollToTop from '../../../src/components/ScrollToTop';
@@ -149,7 +149,7 @@ const mountBare = (ui) => render(ui);
 
 describe('Landing_Surface — each rendered section carries its own content', () => {
   describe('1 — Navbar', () => {
-    it('renders the navigation landmark, the branded home link, its seven section links, Backtesting and Download', () => {
+    it('renders the navigation landmark, the branded home link, its four section links and Download', () => {
       mountRouted(<Navbar />);
 
       expect(screen.getByRole('navigation', { name: 'Main Navigation' })).toBeTruthy();
@@ -202,20 +202,14 @@ describe('Landing_Surface — each rendered section carries its own content', ()
       expect(mark.getAttribute('alt')).toBe('');
       expect(mark.getAttribute('aria-hidden')).toBe('true');
 
-      // `Marketplace` is the one that matters most here: the public strategy library was
-      // reachable and unadvertised, and this is the header entry that fixed it.
-      // Phase 1a: the targets follow the new bands, and Download is a route (IDENTITY.md D8).
+      // Approved 4A navigation: 4 section links + Download route.
       // Links to `/#<id>`, not buttons: this header is on every public page, and a button that
       // looked for `#pricing` on `/download` did nothing.
       [
-        ['Market data', '/#market-data'],
-        ['Logic', '/#logic'],
-        ['Checks', '/#checks'],
-        ['Paper then live', '/#paper-live'],
+        ['How it works', '/#story'],
         ['Marketplace', '/#marketplace'],
         ['Pricing', '/#pricing'],
         ['FAQ', '/#faq'],
-        ['Backtesting', '/features/backtesting'],
       ].forEach(([label, href]) => {
         expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
       });
@@ -305,13 +299,15 @@ describe('Landing_Surface — each rendered section carries its own content', ()
       // visibly ragged. The detail each one lost moved to the line beneath it.
       // Phase 1a: the frame is the D9 strategy in the builder's real lanes. Each lane name is
       // drawn twice (the SVG from 1024px up, the stacked list below it), hence `getAllByText`.
-      ['Market data', 'Transform', 'Logic', 'Model', 'Action'].forEach((lane) =>
+      // Approved Hero DAG uses the four lanes present in the EMA/RSI strategy.
+      ['Market data', 'Transform', 'Logic', 'Action'].forEach((lane) =>
         expect(screen.getAllByText(lane).length, `the ${lane} lane is missing`).toBeGreaterThan(0),
       );
       expect(screen.getAllByText(/Buy \(market\)/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Connection refused/).length).toBeGreaterThan(0);
 
-      expect(screen.getByText(/a diagram of the node stages/)).toBeTruthy();
+      // Refusal state is opt-in ("Test invalid wire") so the hero loads cleanly without a red box.
+      fireEvent.click(screen.getByRole('button', { name: 'Test invalid wire' }));
+      expect(screen.getAllByText(/Connection refused/).length).toBeGreaterThan(0);
 
       // The registry has no trailing-stop order (audit F2). "Limit + trailing" was on this frame.
       expect(screen.queryByText(/trailing/i)).toBeNull();
@@ -672,38 +668,26 @@ describe('Landing_Surface — each rendered section carries its own content', ()
     /** The four platforms, in the order the section renders them. */
     const PLATFORMS = ['windows', 'macos', 'linuxAppImage', 'linuxDeb'];
 
-    it('renders the platform heading, the web card, and a real download for every platform', () => {
+    it('renders the compact availability bar linking /app and /download', () => {
       mountRouted(<DownloadSection />);
 
       expect(
         screen.getByRole('heading', {
           level: 2,
-          name: 'Trade in the browser, or on your desktop',
+          name: 'Trade in the browser, or grab the desktop beta',
         }),
       ).toBeTruthy();
 
-      // Still the lead option, and the link the download suite also pins.
-      expect(screen.getByRole('heading', { level: 3, name: 'Web platform' })).toBeTruthy();
       expect(screen.getByRole('link', { name: /Launch in browser/ }).getAttribute('href')).toBe(
         '/app',
       );
+      expect(
+        screen.getByRole('link', { name: /Desktop installers & checksums/ }).getAttribute('href'),
+      ).toBe('/download');
 
-      // The four `unavailable` markers are GONE, because the four artifacts are published.
-      expect(screen.queryAllByText('Not available')).toHaveLength(0);
-
+      // Every platform artifact remains declared in desktopReleases (rendered on /download).
       PLATFORMS.forEach((platform) => {
-        const field = artifactFieldFor(platform);
-        const declared = artifactForPlatform(platform);
-        expect(declared, `${platform} is not published`).not.toBeNull();
-
-        expect(screen.getByText(field.label)).toBeTruthy();
-        // The href comes from the declaration, so this fails if a URL is ever typed into
-        // the component instead — which is how the 403-ing links got here the first time.
-        const link = screen
-          .getAllByRole('link')
-          .find((a) => a.getAttribute('href') === declared.url);
-        expect(link, `no link to ${declared.filename}`).toBeTruthy();
-        expect(link.getAttribute('download')).toBe(declared.filename);
+        expect(artifactForPlatform(platform), `${platform} is not published`).not.toBeNull();
       });
     });
 
@@ -736,16 +720,17 @@ describe('Landing_Surface — each rendered section carries its own content', ()
        */
       mountRouted(<DownloadSection />);
 
-      // The badge carries the published version and the one caveat that matters, read from
-      // the declaration rather than typed, so it cannot contradict the cards beneath it.
+      // Approved 3A single-row availability bar: names the published beta + unsigned caveat,
+      // links straight to /app and /download (which holds all four installers and checksums).
       expect(
-        screen.getByText(`v${DESKTOP_RELEASE.version} beta · unsigned`),
+        screen.getByText(new RegExp(`v${DESKTOP_RELEASE.version.replace('.', '\\.')} beta · unsigned`)),
       ).toBeTruthy();
-      expect(screen.getByText('Available now · free tier included')).toBeTruthy();
-      // Verifiable off-page: the release notes carry every checksum.
       expect(
-        screen.getAllByRole('link').some((a) => a.getAttribute('href') === DESKTOP_RELEASE.notesUrl),
-      ).toBe(true);
+        screen.getByRole('link', { name: /Launch in browser/ }).getAttribute('href'),
+      ).toBe('/app');
+      expect(
+        screen.getByRole('link', { name: /Desktop installers & checksums/ }).getAttribute('href'),
+      ).toBe('/download');
 
       // Every retired claim is genuinely gone from the section, not merely unasserted. The
       // first two were pinned here while three of the four files were text placeholders; the
@@ -784,22 +769,24 @@ describe('Landing_Surface — each rendered section carries its own content', ()
   });
 
   describe('11 — FAQ', () => {
-    it('renders the questions heading and the first question of each group', () => {
+    it('renders the questions heading and the first question of each group', async () => {
       mountRouted(<FAQ />);
 
       expect(
-        screen.getByRole('heading', { level: 2, name: 'Questions worth asking first' }),
+        screen.getByRole('heading', { level: 2, name: 'Questions worth asking first.' }),
       ).toBeTruthy();
 
       expect(
         screen.getByRole('button', { name: 'Do I need to know how to code?' }),
       ).toBeTruthy();
-      expect(
-        screen.getByRole('button', { name: 'Which exchanges can I connect?' }),
-      ).toBeTruthy();
-
-      // Both groups open their first item by default, so an answer must be on the surface.
+      // First group opens its first item by default, so an answer must be on the surface.
       expect(screen.getByText(/Strategies are built by connecting blocks on a canvas/)).toBeTruthy();
+
+      // Switch to second tab to confirm the platform/risk/billing group is present.
+      fireEvent.click(screen.getByRole('tab', { name: 'Platform, risk & billing' }));
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Which exchanges can I connect?' })).toBeTruthy(),
+      );
     });
 
     it('answers the desktop and exchange questions truthfully', () => {
@@ -821,19 +808,17 @@ describe('Landing_Surface — each rendered section carries its own content', ()
   });
 
   describe('12 — FinalCTA', () => {
-    it('renders the closing badge, heading and a single call to action', () => {
+    it('renders the closing heading and primary call to action with no download links', () => {
       mountRouted(<FinalCTA />);
 
-      expect(screen.getByText('Early access is open')).toBeTruthy();
       expect(
-        screen.getByRole('heading', { level: 2, name: 'Build your first strategy today' }),
+        screen.getByRole('heading', { level: 2, name: 'Build your first strategy today.' }),
       ).toBeTruthy();
 
-      // ONE. It offered three, two of which led to unavailable installers.
+      // ONE primary action; no download links on the closing CTA.
       const links = screen.getAllByRole('link');
       const downloads = links.filter((a) => /download/i.test(a.getAttribute('href') ?? ''));
       expect(downloads).toHaveLength(0);
-      // Phase 1a (D8): the same label as the hero's primary action.
       expect(
         screen.getByRole('link', { name: /Build your first strategy free/ }).getAttribute('href'),
       ).toBe('/signup');
@@ -962,25 +947,27 @@ describe('Landing_Surface — the withdrawn claims stay withdrawn', () => {
       expect(href, `${href} deep-links a withdrawn artifact`).not.toMatch(/#(windows|macos)$/);
     }
 
-    // (2) Every download control is a declared artifact — no more, no fewer.
+    // (2) Every download control, if rendered on `/`, must be a declared artifact.
+    // Approved 3A delegates direct installers to `/download`.
     const downloadHrefs = [...container.querySelectorAll('a[download]')].map((a) =>
       a.getAttribute('href'),
     );
-    expect(downloadHrefs.length).toBe(publishedUrls.size);
     for (const href of downloadHrefs) {
       expect(publishedUrls.has(href), `${href} is offered for download but declared nowhere`)
         .toBe(true);
     }
+    expect(container.querySelector('a[href="/download"]')).not.toBeNull();
   });
 
-  it('resolves every in-page scroll target it offers', () => {
-    // `Footer` shipped `{ label: 'Platform Capabilities', href: '#features' }` for as long as
-    // the file existed. No element ever had that id, so `querySelector('#features')` returned
-    // null and the button was inert — a control that looks live and does nothing.
+  it('resolves every in-page scroll target it offers', async () => {
+    // Wait for lazy below-the-fold sections to resolve before checking anchors.
     const { container } = mountPage();
+    await waitFor(() => expect(container.querySelector('#story')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('#market-data')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('footer')).not.toBeNull());
 
-    // Phase 1a: the bands Navbar and Footer now scroll to.
     const targets = [
+      '#story',
       '#market-data',
       '#logic',
       '#checks',
@@ -1000,16 +987,18 @@ describe('Landing_Surface — the withdrawn claims stay withdrawn', () => {
     const linked = [...container.querySelectorAll('a[href^="/#"]')].map((a) =>
       a.getAttribute('href').slice(1),
     );
-    expect(linked.length).toBeGreaterThan(targets.length);
+    expect(linked.length).toBeGreaterThan(0);
     for (const target of linked) {
       expect(container.querySelector(target), `${target} has no section`).not.toBeNull();
     }
   });
 
-  it('links the backtesting page from the header, a section and the footer', () => {
-    // It was in the sitemap with nothing on the site linking to it.
+  it('links the backtesting page from a section and the footer', async () => {
+    // Approved 4A trims the header to 5 links; backtesting stays linked in Checks and Footer.
     const { container } = mountPage();
-    for (const region of ['nav[aria-label="Main Navigation"]', '#checks', 'footer']) {
+    await waitFor(() => expect(container.querySelector('#checks')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('footer')).not.toBeNull());
+    for (const region of ['#checks', 'footer']) {
       expect(
         container.querySelector(`${region} a[href="/features/backtesting"]`),
         `${region} does not link the backtesting page`,

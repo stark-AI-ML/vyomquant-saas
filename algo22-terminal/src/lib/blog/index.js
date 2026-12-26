@@ -20,21 +20,17 @@
  * That is a mechanical change behind the functions below, which is why they are the only
  * thing the components use. Recorded here rather than left as a surprise.
  *
- * Reading time is computed from the RAW source, not the compiled component, which is why
- * there are two globs. The compiled module cannot be word-counted: by then the prose is JSX
- * calls and the code fences are highlighted markup.
+ * Reading time is counted by `blogBuild.config.mjs`, from the file. A `?raw` import does not give the
+ * file: the MDX plugin compiles it first, and every article then took "1 min".
  */
+
+import { BLOG_IMAGES, READING_TIMES } from 'virtual:blog-build';
 
 import { CATEGORY_SLUGS, categoryBySlug } from './categories.js';
 import { AUTHOR_NAMES } from './authors.js';
-import { readingTimeFor, validateArticle } from './schema.js';
+import { articleStem, validateArticle } from './schema.js';
 
-const MODULES = import.meta.glob('../../content/blog/*.mdx', { eager: true });
-const SOURCES = import.meta.glob('../../content/blog/*.mdx', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-});
+const MODULES = import.meta.glob('../../content/blog/*.{md,mdx}', { eager: true });
 
 /**
  * @typedef {object} Article
@@ -50,6 +46,10 @@ const SOURCES = import.meta.glob('../../content/blog/*.mdx', {
  * @property {string} [image]
  * @property {string} [imageAlt]
  * @property {string[]} [related]      explicit slugs, highest priority in relatedArticles
+ * @property {object[]} [slides]      the main points, shown above the body
+ * @property {object[]} [figures]     the pictures, as data; see figures.js
+ * @property {object[]} [sources]     what it is based on
+ * @property {object} [images]        addresses and sizes of its cover, share card and figures
  * @property {boolean} draft
  * @property {number} readingTime     whole minutes
  * @property {string} filename
@@ -64,7 +64,7 @@ function build() {
       // Kept in the list with draft:true so the validator reports it instead of this file
       // throwing during a render. A broken article must fail a test, not a page.
       articles.push({
-        slug: filename.replace(/^.*[/\\]/, '').replace(/\.mdx$/, ''),
+        slug: articleStem(filename),
         filename,
         draft: true,
         malformed: true,
@@ -80,7 +80,8 @@ function build() {
       // so an article can only be published by saying so explicitly.
       draft: frontmatter.draft !== false,
       tags: Array.isArray(frontmatter.tags) ? frontmatter.tags : [],
-      readingTime: readingTimeFor(SOURCES[filename] ?? ''),
+      readingTime: READING_TIMES[articleStem(filename)] ?? 1,
+      images: BLOG_IMAGES[frontmatter.slug],
       filename,
       Component: mod.default,
     });

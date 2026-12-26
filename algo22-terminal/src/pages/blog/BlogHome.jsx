@@ -20,8 +20,8 @@
 import { Link } from 'react-router-dom';
 
 import { activeCategories, publishedArticles } from '../../lib/blog/index.js';
-import { categoryBySlug } from '../../lib/blog/categories.js';
-import { ArticleCard, BlogFooter, BlogNav, SkipLink } from '../../components/blog/BlogChrome.jsx';
+import { categoryBySlug, topicPath } from '../../lib/blog/categories.js';
+import { ArticleCard, BlogFooter, BlogNav, Cover, SkipLink } from '../../components/blog/BlogChrome.jsx';
 import { blogHomeMetadata } from '../../seo/blogMetadata.js';
 import { usePageMetadata } from '../../seo/RouteMetadata.jsx';
 import ArticleSearch from '../../components/blog/ArticleSearch.jsx';
@@ -39,6 +39,7 @@ function Featured({ article }) {
   return (
     <div className="vq-blog__featured">
       <div>
+        <Cover article={article} />
         <h2 className="vq-blog__featured-title">
           <Link to={`/blog/${article.slug}`}>{article.title}</Link>
         </h2>
@@ -46,7 +47,7 @@ function Featured({ article }) {
       </div>
       <dl className="vq-blog__dl">
         <dt>Topic</dt>
-        <dd><Link className="vq-blog__cat" to={`/blog/category/${article.category}`}>{categoryName}</Link></dd>
+        <dd><Link className="vq-blog__cat" to={topicPath(article.category)}>{categoryName}</Link></dd>
         <dt>Published</dt>
         <dd><time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time></dd>
         <dt>Reading time</dt>
@@ -125,7 +126,7 @@ export default function BlogHome() {
               <ul className="vq-blog__cats">
                 {categories.map((category) => (
                   <li key={category.slug}>
-                    <h3><Link to={`/blog/category/${category.slug}`}>{category.name}</Link></h3>
+                    <h3><Link to={topicPath(category.slug)}>{category.name}</Link></h3>
                     <p>{category.description}</p>
                     <p className="vq-blog__count">
                       {category.count} {category.count === 1 ? 'article' : 'articles'}

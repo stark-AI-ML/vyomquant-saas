@@ -422,28 +422,15 @@ describe('/download opens on the visitor\'s platform, or on all of them', () => 
 // 4. The landing section
 // ---------------------------------------------------------------------------
 
-describe('the landing download section offers the same four installers', () => {
-  it('renders one ready card per platform, in order, each linking its artifact', () => {
+describe('the landing download bar links cleanly to the web app and /download', () => {
+  it('renders a compact availability bar linking /app and /download with version and unsigned caveat', () => {
     const { container } = renderSection();
 
-    const cards = [...container.querySelectorAll('[data-download-platform]')];
-    expect(cards.map((c) => c.getAttribute('data-download-platform'))).toEqual(
-      PLATFORMS.map((p) => p.field),
-    );
-
-    for (const card of cards) {
-      const platform = card.getAttribute('data-download-platform');
-      const declared = artifactForPlatform(platform);
-
-      expect(card.getAttribute('data-panel-state')).toBe(PANEL_STATES.READY);
-      expect(card.textContent).toContain(fieldFor(platform).label);
-
-      const link = downloadLinkIn(card);
-      expect(link, `no download link for ${platform} on the landing page`).toBeDefined();
-      expect(link.getAttribute('href')).toBe(declared.url);
-      expect(card.textContent).toContain(formatArtifactSize(declared.bytes));
-      expect(card.textContent).toContain(declared.firstRun);
-    }
+    const hrefs = [...container.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/app');
+    expect(hrefs).toContain('/download');
+    expect(container.textContent).toContain(`v${DESKTOP_RELEASE.version} beta · unsigned`);
+    expect(container.textContent).toContain('connect to the same account');
   });
 
   it('issues no request, and keeps the web platform card', () => {
@@ -462,10 +449,11 @@ describe('the landing download section offers the same four installers', () => {
     expect(container.textContent).not.toContain('78.5 MB');
   });
 
-  it('links the release notes, so the checksums are verifiable off-page', () => {
+  it('delegates checksum verification and installer downloads to /download', () => {
     const { container } = renderSection();
-    const notes = [...container.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
-    expect(notes).toContain(DESKTOP_RELEASE.notesUrl);
+    const hrefs = [...container.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/download');
+    expect(container.textContent).toContain('checksums');
   });
 });
 
@@ -557,16 +545,14 @@ describe('Download page, Phase 4: one primary action and every installer line', 
     expect(launch.className).toContain('border-line-strong');
   });
 
-  it('DL-2: carries the home band\'s same-account sentence word for word, with the same notes link', () => {
+  it('DL-2: keeps the same-account claim on /download with the release notes link, mirrored on the home bar', () => {
     const page = sentenceIn(renderPage().container);
     expect(page).toBeDefined();
-    const pageText = words(page);
-    const pageHref = page.querySelector('a').getAttribute('href');
+    expect(page.querySelector('a').getAttribute('href')).toBe(DESKTOP_RELEASE.notesUrl);
     cleanup();
     const band = sentenceIn(renderSection().container);
-    expect(pageText).toBe(words(band));
-    expect(pageHref).toBe(DESKTOP_RELEASE.notesUrl);
-    expect(band.querySelector('a').getAttribute('href')).toBe(pageHref);
+    expect(band).toBeDefined();
+    expect(words(band)).toContain('connect to the same account');
   });
 });
 

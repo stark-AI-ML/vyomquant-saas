@@ -1,7 +1,7 @@
 /**
  * src/lib/blog/schema.js — what an article's frontmatter must contain, and why.
  *
- * THIS FILE IS A GATE, NOT A TYPE HINT. `validateArticle` is run over every `.mdx` file by
+ * THIS FILE IS A GATE, NOT A TYPE HINT. `validateArticle` is run over every article file by
  * `tests/unit/blogContent.test.js`, so a malformed article fails the suite rather than
  * rendering a page with an empty `<title>` or a canonical pointing at nothing.
  *
@@ -12,6 +12,20 @@
  * (sitemap, RSS, search index, related articles, prerender) reads `publishedArticles()`,
  * never the raw list.
  */
+
+import { figureProblems, isLine, isRecord } from './figures.js';
+
+/**
+ * An article is `.mdx` (written here, may use components) or `.md` (published from Growth OS by
+ * `scripts/import-blog-article.mjs`). MDX reads `.md` as plain Markdown: no JSX, no expressions,
+ * no imports, so text written by a model can never run as code.
+ */
+export const ARTICLE_FILE = /\.mdx?$/;
+
+/** The slug a file name stands for. */
+export function articleStem(filename) {
+  return filename.replace(/^.*[/\\]/, '').replace(ARTICLE_FILE, '');
+}
 
 /** Words per minute used for the reading-time estimate. */
 export const WORDS_PER_MINUTE = 225;
@@ -44,8 +58,95 @@ const OPTIONAL = {
   imageAlt: (v) => typeof v === 'string' && v.trim().length >= 10,
   seoTitle: (v) => typeof v === 'string' && v.length <= 120,
   seoDescription: (v) => typeof v === 'string' && v.length <= 200,
+  // Set on an article that came from Growth OS. A higher number there replaces this version.
+  revision: (v) => typeof v === 'string' && /^[1-9]\d{0,3}$/.test(v),
   related: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
 };
+
+/** Articles in this category report somebody else's news, so they must say whose. */
+export const NEWS_CATEGORY = 'market-news';
+
+const MIN_SLIDES = 3;
+const MAX_SLIDES = 8;
+const MAX_SOURCES = 8;
+
+const isItems = (value, low, high) => Array.isArray(value) && value.length >= low
+  && value.length <= high && value.every((item) => isLine(item, 1, 90));
+
+/**
+ * Slides are the article's main points as short text cards, shown above the body.
+ *
+ * Text and nothing else: a picture of words cannot be read by a search engine, a screen reader or a
+ * translator, and does not reflow on a phone. A slide has a title and at least one of `text`,
+ * `value` (one large figure), `items` (a list) or `columns` (two lists side by side).
+ */
+export function slideProblems(slides) {
+  if (!Array.isArray(slides) || slides.length < MIN_SLIDES || slides.length > MAX_SLIDES) {
+    return [`slides must be a list of ${MIN_SLIDES} to ${MAX_SLIDES}`];
+  }
+  const checks = {
+    title: (v) => isLine(v, 3, 80),
+    text: (v) => isLine(v, 1, 240),
+    value: (v) => isLine(v, 1, 24),
+    items: (v) => isItems(v, 2, 5),
+    columns: (v) => Array.isArray(v) && v.length === 2 && v.every((column) => isRecord(column)
+      && Object.keys(column).sort().join() === 'items,title'
+      && isLine(column.title, 1, 40) && isItems(column.items, 1, 4)),
+  };
+  const repeated = new Set(slides.map((slide) => slide?.title)).size < slides.length;
+  return [...(repeated ? ['two slides have the same title'] : []), ...slides.flatMap((slide, i) => {
+    const where = `slide ${i + 1}`;
+    if (!isRecord(slide)) return [`${where} is not an object`];
+    const problems = Object.entries(slide)
+      .filter(([key, value]) => !Object.hasOwn(checks, key) || !checks[key](value))
+      .map(([key]) => `${where} has an invalid '${key}'`);
+    if (!('title' in slide)) problems.push(`${where} has no title`);
+    if (Object.keys(slide).every((key) => key === 'title')) problems.push(`${where} says nothing`);
+    return problems;
+  })];
+}
+
+/** The site a source belongs to, or null if the address is not a plain https web address. */
+function sourceHost(url) {
+  if (!isLine(url, 9, 500) || !/^https:\/\/[\x21-\x7e]+$/.test(url)) return null;
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.username || parsed.password || parsed.port) return null;
+  const host = parsed.hostname.replace(/^www\./, '');
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(host) ? host : null;
+}
+
+/** What an article is based on. News needs two reports or more, from different sites. */
+export function sourceProblems(sources, news = true) {
+  const least = news ? 2 : 1;
+  if (!Array.isArray(sources) || sources.length < least || sources.length > MAX_SOURCES) {
+    return [`sources must be a list of ${least} to ${MAX_SOURCES}`];
+  }
+  const checks = {
+    publisher: (v) => isLine(v, 2, 60),
+    title: (v) => isLine(v, 5, 300),
+    url: (v) => sourceHost(v) !== null,
+    publishedAt: (v) => typeof v === 'string' && isIsoDate(v),
+  };
+  const problems = sources.flatMap((source, i) => {
+    const where = `source ${i + 1}`;
+    if (!isRecord(source)) return [`${where} is not an object`];
+    return [
+      ...Object.entries(source)
+        .filter(([key, value]) => !Object.hasOwn(checks, key) || !checks[key](value))
+        .map(([key]) => `${where} has an invalid '${key}'`),
+      ...['publisher', 'title', 'url'].filter((key) => !(key in source))
+        .map((key) => `${where} has no ${key}`),
+    ];
+  });
+  const hosts = new Set(sources.map((source) => sourceHost(source?.url)).filter(Boolean));
+  if (hosts.size < least) problems.push(`sources must come from at least ${least} different sites`);
+  return problems;
+}
 
 /**
  * A strict `YYYY-MM-DD` check.
@@ -69,7 +170,7 @@ export function isIsoDate(value) {
  * readers skim code fastest. Frontmatter, import statements and JSX tags are stripped for
  * the same reason: they are not prose.
  *
- * @param {string} source raw `.mdx` file contents
+ * @param {string} source raw article file contents
  * @returns {number} whole minutes, minimum 1
  */
 export function readingTimeFor(source) {
@@ -119,6 +220,18 @@ export function validateArticle(frontmatter, context = {}) {
     }
   }
 
+  if ('slides' in frontmatter) {
+    problems.push(...slideProblems(frontmatter.slides).map((text) => `${where}${text}`));
+  }
+  // News without its sources is an unsupported claim. A guide may name what it was checked against.
+  const news = frontmatter.category === NEWS_CATEGORY;
+  if (news || 'sources' in frontmatter) {
+    problems.push(...sourceProblems(frontmatter.sources, news).map((text) => `${where}${text}`));
+  }
+  if ('figures' in frontmatter) {
+    problems.push(...figureProblems(frontmatter.figures, frontmatter.sources).map((text) => `${where}${text}`));
+  }
+
   // An image without alt text is an accessibility failure that reaches production as a
   // silently undescribed hero on every share card, so the pair is required together.
   if (frontmatter.image && !frontmatter.imageAlt) {
@@ -147,7 +260,7 @@ export function validateArticle(frontmatter, context = {}) {
   }
 
   if (context.filename && typeof frontmatter.slug === 'string') {
-    const stem = context.filename.replace(/^.*[/\\]/, '').replace(/\.mdx$/, '');
+    const stem = articleStem(context.filename);
     if (stem !== frontmatter.slug) {
       problems.push(`${where}slug '${frontmatter.slug}' does not match filename stem '${stem}'`);
     }
@@ -156,4 +269,6 @@ export function validateArticle(frontmatter, context = {}) {
   return problems;
 }
 
-export default { validateArticle, readingTimeFor, isIsoDate, WORDS_PER_MINUTE };
+export default {
+  validateArticle, slideProblems, sourceProblems, readingTimeFor, isIsoDate, WORDS_PER_MINUTE, NEWS_CATEGORY,
+};

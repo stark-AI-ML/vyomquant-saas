@@ -1,115 +1,162 @@
 /**
- * Hero — the landing page's first screen (direction B, docs/redesign/IDENTITY.md D6, D8, D9).
+ * Hero — Solana-inspired dark obsidian brand-first hero.
  *
- * WHAT IS ON IT
- * -------------
- * The stage badge (a required disclosure, word for word), the headline and subline the owner
- * approved, ONE primary action into signup and one secondary into the public marketplace, the
- * four reassurances, and the strategy graph the rest of the page is organised around.
- *
- * WHAT LEFT, AND WHY
- * ------------------
- * * "Build It. Trade It. Earn From It." with a gradient on its last line. "Earn From It." on a
- *   trading product's first screen reads as an outcome, which D7 rules out, and the gradient
- *   was a decoration with no meaning.
- * * The Build / Discover / Earn cards. Their content now lives in the chapters it describes:
- *   building in "Logic", discovering and earning in "Marketplace", where the Pro Quant and
- *   Business qualifier still sits next to every earnings mention.
- * * The ambient blur blobs. /app has no gradients or glows, and Phase 1a adds none.
- * * The five-card pipeline, whose last card read "Limit + trailing". The registry has no trailing
- *   order (`block_specs.py` actions are market, limit, stop-market, stop-limit and the two
- *   take-profit types), so that card was false. The graph below is built only from real blocks.
- *
- * Still by design: the self-wiring animation is Phase 2 and must end on exactly this frame.
- * No figure in this file is a performance number (D5).
+ * Pure CSS frame-0 entrance + zero `motion` dependency in this critical path so
+ * first paint is instant. Houses the exclusive HeroLightField (dissolves cleanly
+ * when scrolled past) and a frameless, subtly pointer-tilted interactive StrategyGraph.
+ * No legal disclaimer caption, no boxy wrapper chrome, no background grid noise.
  */
 
-import React from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 
+import HeroLightField from './HeroLightField'
 import StrategyGraph from './StrategyGraph'
 
-const REASSURANCES = [
-  'Paper trading is the default mode',
-  'Your exchange keys, encrypted',
-  '10-day trial on every paid plan',
-  'Cancel any time',
-]
-
 export default function Hero() {
+  const stageRef = useRef(null)
+  const cueRef = useRef(null)
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches
+    const stage = stageRef.current
+    const cue = cueRef.current
+
+    // Fade scroll cue smoothly once the visitor begins scrolling
+    const onScroll = () => {
+      if (!cue) return
+      const fade = Math.max(0, 1 - window.scrollY / 140)
+      cue.style.opacity = String(fade)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    if (reduce || !fine || !stage) {
+      return () => window.removeEventListener('scroll', onScroll)
+    }
+
+    // Subtle spring-damped 3D tilt following cursor directly via DOM ref (0 React re-renders)
+    let rx = 0
+    let ry = 0
+    let tx = 0
+    let ty = 0
+    let raf = 0
+
+    const tick = () => {
+      rx += (tx - rx) * 0.08
+      ry += (ty - ry) * 0.08
+      stage.style.transform = `perspective(1200px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`
+      if (Math.abs(tx - rx) > 0.01 || Math.abs(ty - ry) > 0.01) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        raf = 0
+      }
+    }
+
+    const onMove = (e) => {
+      const rect = stage.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const nx = (e.clientX - rect.left) / rect.width - 0.5
+      const ny = (e.clientY - rect.top) / rect.height - 0.5
+      tx = -ny * 3.2
+      ty = nx * 3.8
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    const onLeave = () => {
+      tx = 0
+      ty = 0
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    stage.addEventListener('pointermove', onMove, { passive: true })
+    stage.addEventListener('pointerleave', onLeave, { passive: true })
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      stage.removeEventListener('pointermove', onMove)
+      stage.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
   return (
     <section
-      className="bg-surface-canvas pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-40"
+      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-surface-canvas pt-20 pb-6 sm:pt-24 sm:pb-8"
       aria-label="VyomQuant overview"
     >
-      <div className="section-container">
-        <div className="section-inner">
-          <div className="max-w-3xl">
-            {/* `Early access` is a fact — there is an `/admin/waitlist` surface and the desktop
-                app is still on a 0.1.x version — not a growth claim. */}
-            <span className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-brand/25 bg-brand-wash px-4 py-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-              <span className="text-xs font-semibold tracking-wide text-brand">
-                Early access · Paper trading by default
-              </span>
+      {/* Hero-only silk light-wave canvas — completely gone once you scroll past */}
+      <HeroLightField />
+
+      <div className="section-container relative z-10 w-full">
+        <div className="section-inner flex flex-col items-center text-center">
+          {/* Calm obsidian brand-state pill */}
+          <span
+            className="hero-fade mb-5 inline-flex items-center gap-2 rounded-full border border-line-strong/80 bg-surface-panel/70 px-3.5 py-1.5 backdrop-blur-md"
+          >
+            <span className="landing-dot-pulse h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+            <span className="text-xs font-medium text-content-secondary">
+              Early access · Paper trading by default
             </span>
+          </span>
 
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-content-primary sm:text-5xl lg:text-6xl">
-              Build crypto strategies you can see.
-            </h1>
+          {/* Monumental crisp display headline */}
+          <h1
+            style={{ '--hero-delay': '20ms' }}
+            className="hero-enter max-w-4xl text-4xl font-black leading-[0.98] tracking-[-0.04em] text-content-primary sm:text-5xl lg:text-[4.15rem]"
+          >
+            Build crypto strategies you can see.
+          </h1>
 
-            <p className="mt-6 text-lg leading-relaxed text-content-secondary sm:text-xl">
-              Test them on paper first. Connect an exchange only when you decide to.
-            </p>
+          {/* One tight, confident line */}
+          <p
+            style={{ '--hero-delay': '50ms' }}
+            className="hero-enter mt-4 max-w-[54ch] text-base leading-relaxed text-content-primary/85 sm:text-lg"
+          >
+            Design visually, stress-test on real history, and run on paper before risking capital.
+          </p>
 
-            <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link
-                to="/signup"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-8 py-4 text-base font-bold text-content-inverse shadow-raised transition-colors duration-150 hover:bg-brand-hover sm:w-auto"
-              >
-                Build your first strategy free
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/marketplace"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface-raised px-6 py-4 text-base font-semibold text-content-primary transition-colors duration-150 hover:border-brand/40 hover:bg-surface-inset sm:w-auto"
-              >
-                Browse strategies
-              </Link>
-            </div>
-
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5">
-              {REASSURANCES.map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-content-secondary">
-                  <Check className="h-4 w-4 shrink-0 text-status-profit" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+          {/* Crafted tactile CTAs — clean solid cyan primary (no black circle badge) + glass secondary */}
+          <div
+            style={{ '--hero-delay': '80ms' }}
+            className="hero-enter mt-7 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
+          >
+            <Link
+              to="/signup"
+              className="landing-press landing-btn-primary landing-arrow-link inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 text-sm font-bold sm:w-auto sm:text-base"
+            >
+              <span>Build your first strategy free</span>
+              <ArrowRight className="landing-arrow-glyph h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/marketplace"
+              className="landing-press landing-btn-ghost inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold backdrop-blur-md sm:w-auto sm:text-base"
+            >
+              Browse strategies
+            </Link>
           </div>
 
-          {/* The graph. Captioned as a diagram, never as a screenshot or a result. */}
-          <div className="mt-14 overflow-hidden rounded-2xl border border-line-default bg-surface-panel lg:mt-16">
-            <div className="flex flex-wrap items-center gap-3 border-b border-line-default bg-surface-raised px-5 py-3">
-              <p className="text-sm text-content-secondary">
-                Every strategy compiles to a typed graph — each stage validated before it runs.
-              </p>
-              <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-env-paper/30 bg-env-paper-wash px-2 py-0.5">
-                <ShieldCheck className="h-3 w-3 text-env-paper" aria-hidden="true" />
-                <span className="font-mono text-micro font-semibold uppercase tracking-wider text-env-paper">
-                  Paper
-                </span>
-              </span>
-            </div>
-            <div className="p-4 sm:p-6">
+          {/* Frameless interactive strategy graph — floating over the silk light wave */}
+          <div
+            style={{ '--hero-delay': '110ms' }}
+            className="hero-enter mt-7 w-full max-w-[58rem] lg:mt-8"
+          >
+            <div ref={stageRef} className="will-change-transform">
               <StrategyGraph />
-              <p className="mt-5 border-t border-line-subtle pt-4 text-xs text-content-secondary">
-                Illustrative graph — a diagram of the node stages, not a screenshot and not a
-                backtest result.
-              </p>
             </div>
           </div>
+
+          {/* Quiet scroll cue fading automatically on scroll */}
+          <a
+            ref={cueRef}
+            href="#story"
+            aria-label="Scroll to see how VyomQuant works"
+            className="landing-scroll-cue mt-4 hidden items-center gap-1.5 font-mono text-micro text-content-secondary transition-colors hover:text-content-primary lg:inline-flex"
+          >
+            <span>See how it works</span>
+            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

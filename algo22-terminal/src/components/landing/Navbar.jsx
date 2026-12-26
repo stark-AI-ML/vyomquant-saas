@@ -1,79 +1,60 @@
 /**
- * Navbar — the landing page's fixed header.
+ * Navbar — Solana-inspired minimal, full-width dark top bar.
  *
- * WHAT CAME OUT
- * -------------
- * Two "Windows" and "macOS" buttons sat beside the primary call to action, and two more inside
- * the mobile menu under a "Download Desktop App" heading. All four pointed at `/download#windows`
- * and `/download#macos`, where every artifact renders an `unavailable` panel — the installers are
- * not published. Four of the header's seven controls led to a dead end, in the most trusted
- * region of the page.
- *
- * Desktop is a real roadmap item and `DownloadSection` announces it properly, with each artifact
- * reporting its own status. A nav button is the wrong instrument for a nuanced status: it promises
- * a file.
- *
- * The section links now match the ids that exist. `Architecture` and `Security` were replaced by
- * `How it works` and `Marketplace` — the second because `/marketplace` is a public route that the
- * old page never linked to even once, and a visitor who can browse real strategies without an
- * account should be told so in the header.
- *
- * SCROLL BEHAVIOUR
- * ----------------
- * The section entries are real links to `/#<id>`, not buttons. This header is also on `/download`,
- * `/marketplace` and `/features/backtesting`, where the sections do not exist: a button that looked
- * for `#pricing` there did nothing, and a crawler could not follow it anywhere. `LandingPage` owns
- * the scroll, through `useHashScroll`.
- *
- * The mobile sheet closes on Escape and locks body scroll while open — it covers the viewport, so
- * a page scrolling behind it is a trap rather than an affordance.
+ * ZERO `motion` dependency so every public route renders instantaneously.
+ * Exact layout from reference:
+ *   - Full-width seamless dark bar (NO rounded floating box!), bottom hairline only on scroll
+ *   - Left group: exact vector `vyomquant-logo.svg` + `VyomQuant` wordmark, followed by nav links
+ *   - Right group: restrained `Sign In` + subtle crisp `Start free` outline/pill (never loud cyan)
+ *   - Thin GPU `scaleX` scroll progress hairline along the bottom edge
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
+import { HAS_PUBLISHED_ARTICLES } from 'virtual:blog-status'
 
-// BRAND-01 — the navbar lockup and the sheet's community row. Static imports rather than
-// lazy: both are above the fold on every public route and neither carries runtime state.
 import SocialMediaLinks from '../brand/SocialMediaLinks'
-import VyomQuantLogo from '../brand/VyomQuantLogo'
 import { sectionPath } from './sectionLinks'
 import SkipLink from './SkipLink'
 
-/**
- * The page's bands, in order (direction B, docs/redesign/phase1-plan.md). Every `href` must
- * resolve on `/`; `landingSections.test.jsx` › `resolves every in-page scroll target` holds that.
- *
- * Seven links plus Download do not fit beside the brand and the two account controls below
- * 1024px, so from 768px to 1023px the burger menu carries them and only the account controls
- * stay in the bar. That band used to fit five buttons (LAYOUT-OVF-05, below).
- */
 const SECTIONS = [
-  { label: 'Market data', href: '#market-data' },
-  { label: 'Logic', href: '#logic' },
-  { label: 'Checks', href: '#checks' },
-  { label: 'Paper then live', href: '#paper-live' },
+  { label: 'How it works', href: '#story' },
   { label: 'Marketplace', href: '#marketplace' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ]
 
-/** D8: the desktop app is offered from the nav and the footer only, as a route, never a file. */
 const DOWNLOAD = { label: 'Download', to: '/download' }
+const LOGO_SVG = '/assets/branding/vyomquant-logo.svg'
 
-/** A route, like Download. In the bar from 1280px, where the row has room for a ninth entry. */
-const BACKTESTING = { label: 'Backtesting', to: '/features/backtesting' }
+/** Shown once an article is published: until then the page behind it is empty. */
+const BLOG = { label: 'Blog', to: '/blog' }
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
+  const [overLight, setOverLight] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const update = () => {
+      setScrolled(window.scrollY > 24)
+      const lightBand = document.querySelector('[data-nav-tone="light"]')
+      if (lightBand) {
+        const rect = lightBand.getBoundingClientRect()
+        setOverLight(rect.top <= 32 && rect.bottom >= 64)
+      } else {
+        setOverLight(false)
+      }
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
   useEffect(() => {
@@ -83,7 +64,6 @@ export default function Navbar() {
       setMenuOpen(false)
       menuButton.current?.focus()
     }
-    // The sheet covers the page, so the page must not take focus behind it.
     const covered = [...document.querySelectorAll('#main-content, footer')]
     covered.forEach((element) => element.setAttribute('inert', ''))
     const previousOverflow = document.body.style.overflow
@@ -99,58 +79,45 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        data-theme={overLight ? 'light' : undefined}
+        data-nav-surface={overLight ? 'light' : 'dark'}
+        className={`landing-nav fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200 ${
           scrolled
-            ? 'border-b border-line-default bg-surface-overlay backdrop-blur-xl'
-            : 'border-b border-transparent'
+            ? overLight
+              ? 'border-line-default bg-surface-canvas/92 backdrop-blur-xl'
+              : 'border-line-default/80 bg-surface-canvas/88 backdrop-blur-xl'
+            : 'border-transparent bg-surface-canvas/45 backdrop-blur-sm'
         }`}
         role="navigation"
         aria-label="Main Navigation"
       >
         <SkipLink />
-        <div className="section-container">
-          <div className="section-inner flex h-16 items-center justify-between gap-6">
-            {/* BRAND-01 — the real mark replaces the `VQ`-in-a-rounded-square placeholder.
-
-                This is the first brand statement a visitor sees and it was still the letters
-                VQ set in `font-mono` beside a text wordmark. 36px matches the previous
-                lockup's height, so the 64px bar geometry is unchanged.
-
-                It also helps LAYOUT-OVF-05 below rather than working against it: the mark is
-                narrower than the badge-plus-wordmark it replaces, so the row it sits in gets
-                back horizontal space at exactly the width that was tight. The gap tightening
-                that fixed 768px is left exactly as it was. */}
+        <div className="mx-auto flex h-[4.25rem] max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+          {/* Left cluster: Logo + Wordmark directly followed by links (Solana layout) */}
+          <div className="flex items-center gap-8 lg:gap-10">
             <Link
               to="/"
-              className="flex shrink-0 items-center"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               aria-label="VyomQuant home"
             >
-              <VyomQuantLogo height={36} alt="" />
+              <img
+                src={LOGO_SVG}
+                alt=""
+                width={38}
+                height={27}
+                loading="eager"
+                decoding="async"
+                style={{ width: '38px', height: '27px' }}
+                className="block shrink-0 select-none"
+                aria-hidden="true"
+                data-brand="vyomquant-logo"
+              />
+              <span className="text-[1rem] font-bold tracking-[-0.025em] text-content-primary">
+                VyomQuant
+              </span>
             </Link>
 
-            {/*
-              LAYOUT-OVF-05 — THE NAV ROW DID NOT FIT AT EXACTLY 768px.
-
-              `landingResponsive.spec.ts:210` reported one element clipped by the viewport
-              edge: the "Start free" CTA at left=670 right=787 against a 768 viewport, 19px
-              over. Tailwind's `md:` is `min-width: 768px`, so at exactly that width the
-              desktop nav switches on -- brand, five section links at `gap-7`, "Sign In" and
-              the CTA -- and there is not room for it. One pixel narrower the burger menu
-              handles it and the row is fine, which is why this only ever failed at 768.
-
-              Four gaps at `gap-7` (28px) are 112px of the row. `gap-5` (20px) at the md tier
-              returns 32px, comfortably more than the 19px deficit, and `lg:gap-7` restores
-              the original spacing from 1024px up where the room exists.
-
-              NOT moving the whole nav to `lg:`. The burger, the drawer and both desktop
-              groups are all keyed to `md:` as a set; moving only some of them would leave
-              768-1023px with no navigation at all, and moving all of them would hand tablets
-              a mobile menu to win 19 pixels.
-
-              NOT shrinking the CTA. `shrink-0` on that group is deliberate -- "Start free"
-              wrapping or compressing is a worse outcome than slightly tighter link spacing.
-            */}
-            <div className="hidden items-center gap-4 lg:flex xl:gap-6">
+            <div className="hidden items-center gap-6 lg:gap-7 md:flex">
               {SECTIONS.map(({ label, href }) => (
                 <Link
                   key={label}
@@ -166,109 +133,116 @@ export default function Navbar() {
               >
                 {BACKTESTING.label}
               </Link>
+              {HAS_PUBLISHED_ARTICLES && (
+                <Link
+                  to={BLOG.to}
+                  className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
+                >
+                  {BLOG.label}
+                </Link>
+              )}
               <Link
                 to={DOWNLOAD.to}
-                className="text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
+                className="whitespace-nowrap text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
               >
                 {DOWNLOAD.label}
               </Link>
             </div>
-
-            <div className="hidden shrink-0 items-center gap-3 md:flex">
-              <Link
-                to="/signin"
-                className="px-2 py-1.5 text-sm font-semibold text-content-secondary transition-colors duration-150 hover:text-content-primary"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-content-inverse transition-colors duration-150 hover:bg-brand-hover"
-              >
-                Start free
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <button
-              ref={menuButton}
-              type="button"
-              className="rounded-lg p-2 text-content-primary lg:hidden"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {menuOpen && (
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-canvas px-6 pb-10 pt-24 lg:hidden">
-          <div className="flex flex-col gap-1">
-            {SECTIONS.map(({ label, href }) => (
-              <Link
-                key={label}
-                to={sectionPath(href)}
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
-              >
-                {label}
-              </Link>
-            ))}
-            <Link
-              to={BACKTESTING.to}
-              onClick={() => setMenuOpen(false)}
-              className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
-            >
-              {BACKTESTING.label}
-            </Link>
-            <Link
-              to={DOWNLOAD.to}
-              onClick={() => setMenuOpen(false)}
-              className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
-            >
-              {DOWNLOAD.label}
-            </Link>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3">
-            <Link
-              to="/signup"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand py-4 text-sm font-bold text-content-inverse"
-            >
-              Start free — no card required
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          {/* Right cluster: calm minimal actions matching Solana's restraint */}
+          <div className="hidden shrink-0 items-center gap-3 md:flex">
             <Link
               to="/signin"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center rounded-xl border border-line-strong py-4 text-sm font-semibold text-content-primary"
+              className="whitespace-nowrap px-3 py-1.5 text-sm font-medium text-content-secondary transition-colors duration-150 hover:text-content-primary"
             >
               Sign In
             </Link>
+            {HAS_PUBLISHED_ARTICLES && (
+              <Link
+                to={BLOG.to}
+                onClick={() => setMenuOpen(false)}
+                className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary"
+              >
+                {BLOG.label}
+              </Link>
+            )}
+            <Link
+              to="/signup"
+              className="landing-press landing-btn-ghost inline-flex items-center whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-semibold"
+            >
+              Start free
+            </Link>
           </div>
 
-          {/* BRAND-01 — the profiles live in the sheet and NOT in the desktop bar.
-
-              LAYOUT-OVF-05 above records that the bar did not fit at 768px even with five
-              section links and two actions; a sixth group there would reopen exactly that
-              defect. The sheet has the room, it is the only navigation shown below `md`, and
-              someone looking for the accounts is looking in a menu rather than scanning a
-              header.
-
-              `tests/e2e/brandingSmoke.spec.ts` asserts this arrangement — reachable from the
-              mobile menu, absent from the desktop bar — rather than assuming it. */}
-          <div className="mt-8 border-t border-line-subtle pt-6">
-            <p className="mb-3 text-micro font-semibold uppercase tracking-widest text-content-secondary">
-              Community
-            </p>
-            <SocialMediaLinks variant="icons" label="VyomQuant on social media" />
-          </div>
+          <button
+            ref={menuButton}
+            type="button"
+            className="landing-press rounded-lg p-2 text-content-primary md:hidden"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      )}
+      </nav>
+
+      {/* Pure CSS slide-in mobile sheet */}
+      <div
+        data-open={menuOpen ? 'true' : 'false'}
+        aria-hidden={menuOpen ? undefined : 'true'}
+        className="landing-nav-drawer fixed inset-0 z-40 overflow-y-auto bg-surface-canvas px-6 pb-10 pt-24 md:hidden"
+      >
+        <div className="flex flex-col gap-1">
+          {SECTIONS.map(({ label, href }) => (
+            <Link
+              key={label}
+              to={sectionPath(href)}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => setMenuOpen(false)}
+              className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary transition-colors hover:text-brand"
+            >
+              {label}
+            </Link>
+          ))}
+          <Link
+            to={DOWNLOAD.to}
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="border-b border-line-subtle py-4 text-left text-xl font-bold text-content-primary transition-colors hover:text-brand"
+          >
+            {DOWNLOAD.label}
+          </Link>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3">
+          <Link
+            to="/signup"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="landing-press landing-btn-primary inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold"
+          >
+            Start free — no card required
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/signin"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="landing-press landing-btn-ghost inline-flex items-center justify-center rounded-full py-3.5 text-sm font-semibold"
+          >
+            Sign In
+          </Link>
+        </div>
+
+        <div className="mt-8 border-t border-line-subtle pt-6">
+          <p className="mb-3 text-micro font-semibold uppercase tracking-widest text-content-secondary">
+            Community
+          </p>
+          <SocialMediaLinks variant="icons" label="VyomQuant on social media" />
+        </div>
+      </div>
     </>
   )
 }

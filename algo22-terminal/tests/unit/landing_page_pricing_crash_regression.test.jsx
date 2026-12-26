@@ -685,43 +685,38 @@ describe('Landing Page & Pricing — the published plan contract', () => {
       await waitFor(() => {
         expect(screen.getByText('Build crypto strategies you can see.')).toBeDefined();
       });
-      expect(screen.getByText(/Test them on paper first/)).toBeDefined();
+      expect(screen.getByText(/run on paper before risking capital/)).toBeDefined();
       expect(screen.queryByText(/Earn From It/)).toBeNull();
     });
 
     it('offers the marketplace and the creator economy as first-class sections', async () => {
-      render(
+      const { container } = render(
         <MemoryRouter>
           <LandingPage />
         </MemoryRouter>
       );
 
       await waitFor(() => {
-        expect(screen.getByText(/Don’t Build Everything From Scratch\./)).toBeDefined();
+        expect(screen.getByText(/Trade proven blueprints/)).toBeDefined();
       });
-      expect(screen.getByText('Publish a strategy. Subscribers pay for it.')).toBeDefined();
-      expect(screen.getByText('From Idea to Trading System')).toBeDefined();
+      expect(container.textContent).toContain('From raw idea to live execution.');
 
       // The split is stated as a published commercial term. No earnings figure is claimed.
-      //
-      // `getAllByText`: 90% appears in the creator section's split AND in the pricing table's
-      // "Creator revenue share" row, for Pro Quant, Business and Enterprise. The two surfaces
-      // quoting one number is the point.
       expect(screen.getAllByText('90%').length).toBeGreaterThan(0);
       expect(screen.getAllByText('10%').length).toBeGreaterThan(0);
     });
 
     it('qualifies publishing as a Pro Quant and Business capability wherever it is offered', async () => {
-      render(
+      const { container } = render(
         <MemoryRouter>
           <LandingPage />
         </MemoryRouter>
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText('Marketplace publishing is available to Pro Quant and Business users.'),
-        ).toBeDefined();
+        expect(container.textContent).toContain(
+          'Marketplace publishing is available to Pro Quant and Business users.',
+        );
       });
     });
 

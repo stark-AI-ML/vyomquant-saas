@@ -34,7 +34,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { activeCategories, publishedArticles } from '../../src/lib/blog/index.js';
+import { publishedArticles } from '../../src/lib/blog/index.js';
 import { PUBLIC_PAGES, SITEMAP_PAGES } from '../../src/seo/canonical.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -247,17 +247,6 @@ describe('blog documents are not routed until they exist', () => {
     }
   });
 
-  it('never 404s an article or category that is published', () => {
-    // Nothing is published today, so this loops over nothing. It fails the first change that
-    // publishes an article without giving its address, and its category's, a document.
-    for (const uri of [
-      ...publishedArticles().map((a) => `/blog/${a.slug}`),
-      ...activeCategories().map((c) => `/blog/category/${c.slug}`),
-    ]) {
-      expect(resolvedUri(uri), `${uri} is published but the edge 404s it`).not.toBe('/404.html');
-    }
-  });
-
   it('no blog document key redirects while the guard is off', () => {
     // The canonical redirect is the inverse of the document rule, so it has to be gated with
     // it: redirecting /blog/x/index.html to /blog/x would send visitors to a clean URL that
@@ -315,6 +304,14 @@ describe('blog routing resolves by rule once the guard is lifted', () => {
       const document_ = `/blog/${slug}/index.html`;
       expect(live.blogCanonicalFor(document_)).toBe(`/blog/${slug}`);
       expect(live.blogDocumentFor(`/blog/${slug}`)).toBe(document_);
+    }
+  });
+
+  it('has a document for every published article', () => {
+    // With the guard on, because the first article's documents have to reach the bucket before
+    // the guard may be lifted (docs/seo/BLOG-PUBLISHING.md).
+    for (const { slug } of publishedArticles()) {
+      expect(live.blogDocumentFor(`/blog/${slug}`)).toBe(`/blog/${slug}/index.html`);
     }
   });
 

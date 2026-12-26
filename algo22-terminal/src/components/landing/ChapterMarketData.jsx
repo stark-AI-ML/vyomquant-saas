@@ -1,19 +1,15 @@
 /**
- * Chapter 2, "Market data": where prices come from and how an order reaches an exchange.
+ * ChapterMarketData — compact hairline-ruled infrastructure ledger (`#market-data`).
  *
- * Holds what was `ProofStrip.jsx` (the six named-infrastructure facts, word for word) and the
- * "Direct exchange routing" card that was in `TrustSection.jsx`. The six facts stay together
- * because they read as one statement: every name on them is a file in the backend, and this
- * repository contains no customer count, testimonial or certification to put in their place.
- *
- * "Sandbox-verified routing" is still the true claim for Binance. `core/exchange_certification.py`
- * has no venue at production certification, so nothing here says "production-certified".
+ * Replaces the 6-card proof grid with a dense terminal strip on the open canvas,
+ * paired with a concise Direct Exchange Routing statement.
  */
 
-import React from 'react'
 import { Activity, Fingerprint, KeyRound, Plug, ScrollText, Sigma, Waypoints } from 'lucide-react'
+import { motion } from 'motion/react'
 
-import { Chapter, Fact } from './chapterParts'
+import { Chapter } from './chapterParts'
+import { viewRevealProps } from './landingMotion'
 
 const PROOF = [
   { icon: Fingerprint, label: 'Binance', detail: 'Sandbox-verified routing', tone: 'text-brand' },
@@ -32,22 +28,47 @@ export default function ChapterMarketData() {
       title="Built on named, inspectable infrastructure"
       tone="panel"
     >
-      <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-        {PROOF.map(({ icon: Icon, label, detail, tone }) => (
-          <li key={label} className="flex flex-col gap-2">
-            <Icon className={`h-5 w-5 ${tone}`} aria-hidden="true" />
-            <span className="text-base font-bold text-content-primary">{label}</span>
+      {/* Dense hairline-ruled horizontal ledger instead of floating rounded cards */}
+      <ul className="mt-10 grid grid-cols-2 border-y border-line-default sm:grid-cols-3 lg:grid-cols-6">
+        {PROOF.map(({ icon: Icon, label, detail, tone }, index) => (
+          <motion.li
+            key={label}
+            {...viewRevealProps({ y: 10, duration: 0.36, delay: index * 0.045 })}
+            className="landing-row-hover flex flex-col gap-1.5 border-b border-r border-line-subtle px-4 py-5 last:border-b-0 sm:px-5 lg:border-b-0 lg:last:border-r-0"
+          >
+            <Icon className={`h-4 w-4 ${tone}`} aria-hidden="true" />
+            <span className="mt-1 text-sm font-bold text-content-primary sm:text-base">{label}</span>
             <span className="text-xs leading-snug text-content-secondary">{detail}</span>
-          </li>
+          </motion.li>
         ))}
       </ul>
 
-      <div className="mt-12 max-w-xl">
-        <Fact
-          icon={Waypoints}
-          title="Direct exchange routing"
-          body="Orders go from your strategy to your exchange over CCXT.pro websockets using your own API keys. No third-party trading platform sits in the path."
-        />
+      {/* Compact single-row Direct Exchange Routing strip */}
+      <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex max-w-2xl items-start gap-3.5">
+          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand/25 bg-brand-wash">
+            <Waypoints className="h-4 w-4 text-brand" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="text-base font-bold text-content-primary">Direct exchange routing</h3>
+            <p className="mt-1 text-sm leading-relaxed text-content-secondary">
+              Orders go from your strategy to your exchange over CCXT.pro websockets using your own
+              API keys. No third-party trading platform sits in the path.
+            </p>
+          </div>
+        </div>
+
+        {/* Minimal visual path cue */}
+        <div
+          aria-hidden="true"
+          className="hidden shrink-0 items-center gap-2 rounded-lg border border-line-default bg-surface-raised/70 px-3.5 py-2 font-mono text-micro text-content-secondary xl:flex"
+        >
+          <span className="text-content-primary">Strategy</span>
+          <span className="text-brand">→</span>
+          <span>CCXT.pro WS</span>
+          <span className="text-brand">→</span>
+          <span className="text-status-profit">Exchange</span>
+        </div>
       </div>
     </Chapter>
   )

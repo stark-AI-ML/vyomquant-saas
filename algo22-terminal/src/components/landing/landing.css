@@ -1,18 +1,360 @@
 /*
- * The landing page is about twenty phone screens tall. Without this the browser lays out and paints
- * all of it before the first screen is usable, and again when React takes over the static page.
- *
- * Sections below the first two are skipped until they are near the viewport. They stay in the
- * document: search engines, find-in-page, screen readers and `#pricing` links still reach them.
- * The size is about the average section, and a stand-in until a section has been drawn once; `auto` then remembers the real one.
+ * Landing page stylesheet — scoped strictly to `/` and landing components.
+ * Uses VyomQuant tokens only (zero colour literals).
+ * Zero noisy full-page grids — atmosphere lives exclusively in the Hero and FinalCTA.
  */
-.landing-bands > :nth-child(n + 3) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 2200px;
+
+.landing-root {
+  --landing-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --landing-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --landing-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --landing-fast: 140ms;
+  --landing-base: 240ms;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Crisp tactile button press (Emil Kowalski: 140ms ease-out, scale 0.97 on active, exact properties) */
+.landing-press {
+  transition:
+    transform var(--landing-fast) var(--landing-ease-out),
+    background-color var(--landing-fast) ease,
+    border-color var(--landing-fast) ease,
+    color var(--landing-fast) ease,
+    box-shadow var(--landing-fast) ease,
+    opacity var(--landing-fast) ease;
+}
+
+.landing-press:active {
+  transform: scale(0.97);
+}
+
+/* Primary jewel CTA — crisp inner top highlight, grounding shadow, optional arrow-disc glide */
+.landing-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-brand-hover) 0%, var(--color-brand) 100%);
+  color: var(--color-content-inverse);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-content-primary) 55%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-surface-canvas) 65%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--color-brand) 55%, transparent);
+}
+
+.landing-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    color-mix(in srgb, var(--color-content-primary) 34%, transparent) 50%,
+    transparent 76%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+/* Quiet glass secondary / ghost CTA — top hairline specular bevel, never fights primary */
+.landing-btn-ghost {
+  background-color: color-mix(in srgb, var(--color-surface-panel) 84%, transparent);
+  color: var(--color-content-primary);
+  border: 1px solid color-mix(in srgb, var(--color-line-strong) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-content-primary) 8%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-surface-canvas) 45%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-btn-primary:hover::after {
+    transform: translateX(110%);
+    transition: transform 560ms var(--landing-ease-out);
+  }
+  .landing-btn-ghost:hover {
+    background-color: color-mix(in srgb, var(--color-surface-raised) 94%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand) 48%, var(--color-line-strong));
+  }
+  .landing-arrow-glyph {
+    transition: transform var(--landing-fast) var(--landing-ease-out);
+  }
+  .landing-arrow-link:hover .landing-arrow-glyph {
+    transform: translateX(3px);
+  }
+  .landing-row-hover {
+    transition:
+      background-color var(--landing-fast) ease,
+      border-color var(--landing-fast) ease;
+  }
+  .landing-row-hover:hover {
+    background-color: color-mix(in srgb, var(--color-surface-raised) 78%, transparent);
+  }
+}
+
+/* Pure-CSS mobile navigation drawer (keeps motion library off Navbar critical path) */
+.landing-nav-drawer {
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 260ms var(--landing-ease-drawer),
+    opacity 200ms ease,
+    visibility 0ms linear 260ms;
+}
+
+.landing-nav-drawer[data-open='true'] {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 260ms var(--landing-ease-drawer),
+    opacity 200ms ease,
+    visibility 0ms linear 0ms;
+}
+
+/* Smooth FAQ & Pricing capacity table grid-row disclosure (no height thrashing) */
+.landing-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--landing-ease-out),
+    opacity 200ms ease;
+}
+
+.landing-disclosure[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.landing-disclosure-inner {
+  overflow: hidden;
+}
+
+/* Hero scroll cue bounce */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-scroll-cue {
+    animation: landing-cue-bob 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+  @keyframes landing-cue-bob {
+    0%, 100% { transform: translateY(0); opacity: 0.65; }
+    50% { transform: translateY(5px); opacity: 1; }
+  }
+  .landing-dot-pulse {
+    animation: landing-dot-breathe 3s ease-in-out infinite;
+  }
+  @keyframes landing-dot-breathe {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.88); }
+  }
+}
+
+/* Clean horizon fade at bottom of hero field into next section */
+.hero-field-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--color-surface-canvas) 0%,
+    var(--color-surface-canvas) 74%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-surface-canvas) 0%,
+    var(--color-surface-canvas) 74%,
+    transparent 100%
+  );
+}
+
+/* Static fallback aurora when reduced motion or no canvas */
+.hero-fallback-aurora {
+  background:
+    radial-gradient(
+      ellipse 70% 52% at 50% 42%,
+      color-mix(in srgb, var(--color-brand) 22%, transparent) 0%,
+      color-mix(in srgb, var(--color-env-paper) 12%, transparent) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 40% at 22% 72%,
+      color-mix(in srgb, var(--color-status-live) 14%, transparent) 0%,
+      transparent 70%
+    );
+}
+
+/* FinalCTA calm wave echo backdrop */
+.final-cta-glow {
+  background:
+    radial-gradient(
+      ellipse 68% 60% at 50% 100%,
+      color-mix(in srgb, var(--color-brand) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-env-paper) 10%, transparent) 45%,
+      transparent 74%
+    );
+}
+
+/* Hide scrollbars on horizontal pill rails */
+.landing-rail-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.landing-rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hero initial entrance — 100% readable at Frame 0 (instant LCP, zero invisible flash) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-rise 480ms var(--landing-ease-out) both;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+  @keyframes hero-rise {
+    from {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  .hero-fade {
+    animation: hero-opacity 360ms var(--landing-ease-out) both;
+  }
+  @keyframes hero-opacity {
+    from { transform: translateY(4px); }
+    to { transform: translateY(0); }
+  }
+}
+
+/* Navbar adaptive surface when over the crisp light story band */
+.landing-nav[data-nav-surface='light'] {
+  background-color: color-mix(in srgb, var(--color-surface-canvas) 88%, transparent);
+  border-color: var(--color-line-default);
+}
+
+/* Story band pure dark black trial (easily reverted via git checkout) */
+.story-band-shell {
+  position: relative;
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--color-surface-canvas) 0%, black);
+}
+
+/* Elevated dark-glass sticky showcase card */
+.story-stage-card {
+  position: relative;
+  background:
+    radial-gradient(
+      circle at 86% 0%,
+      color-mix(in srgb, var(--color-brand) 9%, transparent) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 12% 100%,
+      color-mix(in srgb, var(--color-env-paper) 8%, transparent) 0%,
+      transparent 55%
+    ),
+    color-mix(in srgb, var(--color-surface-panel) 94%, transparent);
+}
+
+/* Auto-advance tab timer bar inside active StoryShowcase visual */
+@media (prefers-reduced-motion: no-preference) {
+  .story-tab-progress {
+    transform-origin: left center;
+    animation: story-progress-fill var(--story-cycle, 4400ms) linear both;
+  }
+  .story-tab-progress[data-paused='true'] {
+    animation-play-state: paused;
+  }
+  @keyframes story-progress-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-tab-progress {
+    transform: scaleX(1);
+    opacity: 0.4;
+  }
+}
+
+@media (min-width: 768px) {
+  .story-band-shell {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* StoryShowcase sticky visual panels — stacked via CSS grid for instant, zero-blank transitions */
+.story-stage-grid {
+  display: grid;
+}
+
+.story-stage-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 260ms var(--landing-ease-out),
+    transform 320ms var(--landing-ease-out),
+    visibility 0ms linear 260ms;
+}
+
+.story-stage-panel[data-active='true'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 280ms var(--landing-ease-out),
+    transform 340ms var(--landing-ease-out),
+    visibility 0ms linear 0ms;
+}
+
+/* Synchronized left editorial copy — stacks naturally on mobile, crossfades in lockstep on lg+ */
+.story-copy-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
 }
 
 @media (min-width: 1024px) {
-  .landing-bands > :nth-child(n + 3) {
-    contain-intrinsic-size: auto 1300px;
+  .story-copy-grid {
+    display: grid;
+    align-items: center;
+  }
+
+  .story-copy-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 240ms var(--landing-ease-out),
+      transform 300ms var(--landing-ease-out),
+      visibility 0ms linear 240ms;
+  }
+
+  .story-copy-panel[data-active='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+      opacity 260ms var(--landing-ease-out),
+      transform 320ms var(--landing-ease-out),
+      visibility 0ms linear 0ms;
+  }
+}
+
+/* Subtle interactive spotlight border for cards on fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .landing-card-spotlight {
+    position: relative;
+    transition: border-color 180ms ease, box-shadow 220ms ease;
+  }
+  .landing-card-spotlight:hover {
+    border-color: color-mix(in srgb, var(--color-brand) 45%, var(--color-line-default));
   }
 }

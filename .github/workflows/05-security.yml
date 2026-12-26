@@ -8,6 +8,8 @@ on:
     branches: [main, master]
   schedule:
     - cron: '0 4 * * *' # Daily at 04:00 UTC
+  # `16 Publish Article` starts this for an article's commit, which a push event does not cover.
+  workflow_dispatch:
 
 env:
   PYTHON_VERSION: '3.11'

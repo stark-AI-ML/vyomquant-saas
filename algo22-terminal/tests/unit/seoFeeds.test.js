@@ -33,11 +33,11 @@ const RSS = fs.readFileSync(path.join(PUBLIC, 'feed.xml'), 'utf-8');
 const ATOM = fs.readFileSync(path.join(PUBLIC, 'atom.xml'), 'utf-8');
 const INDEX_HTML = fs.readFileSync(path.join(REPO, 'index.html'), 'utf-8');
 
-/** Frontmatter of every `.mdx`, read the way the generator reads it. */
+/** Frontmatter of every article, read the way the generator reads it. */
 function articles() {
   if (!fs.existsSync(CONTENT_DIR)) return [];
   return fs.readdirSync(CONTENT_DIR)
-    .filter((n) => n.endsWith('.mdx'))
+    .filter((n) => /\.mdx?$/.test(n))
     .map((name) => {
       const text = fs.readFileSync(path.join(CONTENT_DIR, name), 'utf-8')
         .replace(/\r\n/g, '\n');

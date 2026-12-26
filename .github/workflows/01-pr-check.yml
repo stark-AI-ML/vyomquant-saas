@@ -11,6 +11,8 @@ on:
   # refused for lack of a run - and a deploy without one would be ungated.
   push:
     branches: [main, master]
+  # `16 Publish Article` starts this for an article's commit, which a push event does not cover.
+  workflow_dispatch:
 
 env:
   PYTHON_VERSION: '3.11'
@@ -866,8 +868,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            # CI-01: no base/head pair on a push; the commit being deployed is always tested.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            # CI-01: no base/head pair on a push or a dispatch; the commit being deployed is always tested.
             CHANGED="push-to-default-branch"
           else
             CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- \

@@ -11,6 +11,8 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 // registered only here is absent during tests, which produced a RollupError on every `.mdx`
 // import while `vite build` succeeded. One module imported twice cannot drift.
 import { mdxPlugin } from "./mdx.config.mjs";
+import { blogStatusPlugin } from "./blogStatus.config.mjs";
+import { blogBuildPlugin } from "./blogBuild.config.mjs";
 const host = process.env.TAURI_DEV_HOST;
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 
@@ -129,6 +131,8 @@ export default defineConfig(async () => ({
   plugins: [
     // BEFORE react(): MDX compiles to JSX that react() must still transform.
     mdxPlugin(),
+    blogStatusPlugin(),
+    blogBuildPlugin(),
     react(),
     visualizer({ open: false, filename: 'bundle-analysis.html' }),
     sentryAuthToken && sentryVitePlugin({

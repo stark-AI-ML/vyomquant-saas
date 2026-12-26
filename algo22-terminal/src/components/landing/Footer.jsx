@@ -52,13 +52,13 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { Globe, MonitorDown } from 'lucide-react'
+import { HAS_PUBLISHED_ARTICLES } from 'virtual:blog-status'
 
 // LEGAL-01: the risk paragraph is single-sourced rather than literal JSX here,
 // and the cookie control makes the Privacy Policy's withdrawal promise real.
 import { SUMMARY_DISCLAIMER } from '../../legal/summary'
 // BRAND-01 — the footer lockup and the five verified profiles, on every public page.
 import SocialMediaLinks from '../brand/SocialMediaLinks'
-import VyomQuantLogo from '../brand/VyomQuantLogo'
 import { CookieSettingsLink } from '../legal/CookieConsent'
 import { sectionPath } from './sectionLinks'
 
@@ -108,6 +108,8 @@ const COLUMNS = [
     heading: 'Company',
     links: [
       { label: 'About', to: '/about' },
+      // Only once there is an article to read.
+      ...(HAS_PUBLISHED_ARTICLES ? [{ label: 'Blog', to: '/blog' }] : []),
       { label: 'Privacy Policy', to: '/legal/privacy' },
       { label: 'Terms of Service', to: '/legal/terms' },
       { label: 'Risk Disclosure', to: '/legal/risk' },
@@ -134,8 +136,22 @@ export default function Footer() {
                   public page. `tests/e2e/brandingSmoke.spec.ts` asserts the mark decodes on
                   each public route, which is what caught that the landing surfaces were still
                   rendering the placeholder after the rest of the app had moved on. */}
-              <Link to="/" className="mb-4 flex items-center" aria-label="VyomQuant home">
-                <VyomQuantLogo height={32} />
+              <Link to="/" className="mb-4 inline-flex items-center gap-2.5" aria-label="VyomQuant home">
+                <img
+                  src="/assets/branding/vyomquant-logo.svg"
+                  alt=""
+                  width={45}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: '45px', height: '32px' }}
+                  className="block shrink-0 select-none"
+                  aria-hidden="true"
+                  data-brand="vyomquant-logo"
+                />
+                <span className="text-lg font-bold tracking-[-0.025em] text-content-primary">
+                  VyomQuant
+                </span>
               </Link>
               <p className="mb-6 max-w-xs text-body leading-relaxed text-content-secondary">
                 Visual, no-code infrastructure for systematic crypto trading. Build it, prove it,

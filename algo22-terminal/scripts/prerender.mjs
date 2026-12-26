@@ -49,10 +49,20 @@ import { chromium } from '@playwright/test';
 
 import { CANONICAL_ORIGIN } from '../src/seo/canonical.js';
 import { findErrorStates } from '../src/seo/prerenderedChecks.js';
+import { CARD_SIZE } from './lib/articleCovers.mjs';
+import { shareImage } from './lib/articleImages.mjs';
 import { documentPathFor, prerenderRoutes } from './lib/prerenderRoutes.mjs';
+import { publishedArticles } from './lib/publishedArticles.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
+
+/** The site's own typeface, so a share card does not depend on what the build machine has. */
+const cardFont = () => {
+  const file = path.join(ROOT, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+  return `@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,${
+    fs.readFileSync(file).toString('base64')})}`;
+};
 
 /** The address an unknown path is rendered at, to capture the 404 document. */
 const NOT_FOUND_PROBE = '/__prerender_404_probe__';
@@ -286,6 +296,19 @@ async function main() {
     fs.writeFileSync(path.join(DIST, '404.html'), notFoundHtml, 'utf-8');
     written.push('404.html');
     console.log(`${'(404)'.padEnd(16)} -> dist/404.html  (${(notFoundHtml.length / 1024).toFixed(1)} kB)`);
+
+    // The picture other sites show beside a link to an article. It has to be a PNG, and this is the
+    // one step of the build that has a browser.
+    const camera = await browser.newPage({ viewport: CARD_SIZE });
+    for (const article of publishedArticles().articles) {
+      const card = shareImage(article);
+      const target = path.join(DIST, card.path);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      await camera.setContent(`<style>${cardFont()}body{margin:0}svg{display:block}</style>${card.svg}`);
+      await camera.evaluate(() => document.fonts.ready);
+      await camera.screenshot({ path: target });
+      console.log(`share card       -> dist${card.path}`);
+    }
   } finally {
     await browser.close();
     server.close();

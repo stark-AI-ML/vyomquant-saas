@@ -2,12 +2,13 @@
  * Head metadata for the blog, built from frontmatter. Applied by `usePageMetadata`.
  *
  * An empty blog, a draft and a topic page are all `noindex` with no canonical. Topic pages stay that
- * way after publication for now: they are not prerendered, and the edge function answers
- * `/blog/category/*` with a 404 once blog routing is on.
+ * way after publication: nothing links to them (`topicPath` filters `/blog` instead), they are not
+ * prerendered, and the edge function answers `/blog/category/*` with a 404.
  */
 
 import { authorByName } from '../lib/blog/authors.js';
 import { categoryBySlug } from '../lib/blog/categories.js';
+import { NEWS_CATEGORY } from '../lib/blog/schema.js';
 import { CANONICAL_ORIGIN, DEFAULT_SHARE_IMAGE } from './canonical.js';
 import { BLOG_URL, ORGANIZATION_ID, pageGraph } from './structuredData.js';
 
@@ -73,14 +74,17 @@ function authorEntity(name) {
 
 /** @param {object} article An article from `lib/blog/index.js`. */
 export function blogArticleMetadata(article) {
-  const title = article.seoTitle ?? `${article.title} — VyomQuant Research`;
+  // A search result shows about 60 characters, so a long title keeps the room for itself.
+  const branded = `${article.title} — VyomQuant Research`;
+  const title = article.seoTitle ?? (branded.length > 65 ? article.title : branded);
   const description = article.seoDescription ?? article.description;
   const section = categoryBySlug(article.category)?.name ?? article.category;
+  const image = article.image ?? article.images?.share;
   const base = {
     title,
     description,
-    image: article.image,
-    imageAlt: article.imageAlt,
+    image,
+    imageAlt: article.image ? article.imageAlt : image && `Cover of the article: ${article.title}`,
     canonical: null,
     noindex: true,
   };
@@ -89,12 +93,12 @@ export function blogArticleMetadata(article) {
   const url = `${BLOG_URL}/${article.slug}`;
   const modified = article.updatedAt ?? article.publishedAt;
   const posting = {
-    '@type': 'BlogPosting',
+    '@type': article.category === NEWS_CATEGORY ? 'NewsArticle' : 'BlogPosting',
     '@id': `${url}#article`,
     url,
     headline: article.title,
     description,
-    image: `${CANONICAL_ORIGIN}${article.image ?? DEFAULT_SHARE_IMAGE}`,
+    image: `${CANONICAL_ORIGIN}${image ?? DEFAULT_SHARE_IMAGE}`,
     datePublished: article.publishedAt,
     dateModified: modified,
     author: authorEntity(article.author),
@@ -104,6 +108,7 @@ export function blogArticleMetadata(article) {
     articleSection: section,
     keywords: article.tags,
     inLanguage: 'en',
+    ...(article.sources ? { citation: article.sources.map((source) => source.url) } : {}),
   };
   return {
     ...base,
